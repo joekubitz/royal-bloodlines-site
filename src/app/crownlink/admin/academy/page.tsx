@@ -596,6 +596,13 @@ export default function AcademyAdminPage() {
     </Link>
   )}
 
+<Link
+  href={`/crownlink/admin/academy/${item.id}/attendance`}
+  className="rounded-lg border border-amber-500/40 px-4 py-2 text-sm font-semibold text-amber-400 transition hover:bg-amber-500/10"
+>
+  📋 Attendance Report
+</Link>
+
                           {item.status === "draft" && (
                             <button
                               type="button"
