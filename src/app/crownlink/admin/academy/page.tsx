@@ -2,6 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 
 type Agency = {
   id: string;
@@ -579,6 +580,22 @@ export default function AcademyAdminPage() {
 
                         {/* Class Actions */}
                         <div className="mt-4 flex flex-wrap gap-2">
+
+{/* Join Classroom */}
+{item.status === "published" &&
+  Date.now() >=
+    new Date(item.starts_at).getTime() -
+      15 * 60 * 1000 &&
+  Date.now() <
+    new Date(item.ends_at).getTime() && (
+    <Link
+      href={`/crownlink/academy/${item.id}/room`}
+      className="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-500"
+    >
+      🎥 Enter Classroom
+    </Link>
+  )}
+
                           {item.status === "draft" && (
                             <button
                               type="button"
