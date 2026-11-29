@@ -13,7 +13,6 @@ type BusyAction = "cancel" | "rematch" | null;
 
 export default function MatchActions({
   matchId,
-  eventId,
   status,
 }: MatchActionsProps) {
   const router = useRouter();
@@ -86,52 +85,32 @@ export default function MatchActions({
   }
 
   async function handleRematch() {
-    const confirmed =
-      window.confirm(
-        "Rematch this battle? Bloodline Arena will cancel this matchup and automatically generate a replacement while preserving the other scheduled matches."
-      );
+    const confirmed = window.confirm(
+      "Rematch this battle? Bloodline Arena will find another compatible battle on the same date and swap opponents. Both battles may change."
+    );
 
-    if (!confirmed) {
-      return;
-    }
+    if (!confirmed) return;
 
     setBusyAction("rematch");
     setError("");
 
     try {
-      /*
-       * First remove the current matchup.
-       * The creators remain signed up.
-       */
-      await cancelMatch(false);
-
-      /*
-       * Then run the existing generator.
-       * It preserves all other active
-       * matches and fills the newly open
-       * spots where possible.
-       */
       const response = await fetch(
-        "/api/crownlink/admin/matchmaking/generate",
+        "/api/crownlink/admin/matchmaking/rematch",
         {
           method: "POST",
           headers: {
-            "Content-Type":
-              "application/json",
+            "Content-Type": "application/json",
           },
-          body: JSON.stringify({
-            eventId,
-          }),
+          body: JSON.stringify({ matchId }),
         }
       );
 
-      const result =
-        await response.json();
+      const result = await response.json();
 
       if (!response.ok) {
         throw new Error(
-          result.error ||
-            "The match was cancelled, but Bloodline Arena could not generate a replacement."
+          result.error || "Could not rematch this battle."
         );
       }
 
@@ -142,13 +121,6 @@ export default function MatchActions({
           ? error.message
           : "Could not rematch this battle."
       );
-
-      /*
-       * Refresh even after an error because
-       * the original match may already have
-       * been successfully cancelled.
-       */
-      router.refresh();
     } finally {
       setBusyAction(null);
     }

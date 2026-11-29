@@ -43,13 +43,13 @@ type Plan = {
 const normalizeTime = (value: string) => value.slice(0, 8);
 const pairKey = (a: string, b: string) => [a, b].sort().join("|");
 
-function pairPenalty(a: Creator, b: Creator, priorPairs: Set<string>): number {
+function pairPenalty(a: Creator, b: Creator): number {
   const diamondGap = Math.abs(a.diamonds - b.diamonds);
-  const repeat = priorPairs.has(pairKey(a.userId, b.userId)) ? 25000 : 0;
+  
   const sameAgency = a.agencyId && b.agencyId && a.agencyId === b.agencyId
     ? 10000
     : 0;
-  return diamondGap + repeat + sameAgency;
+  return diamondGap + sameAgency;
 }
 
 /**
@@ -68,28 +68,157 @@ function planDate(
   priorPairs: Set<string>
 ): Plan {
   if (creators.length > 18 || slots.length > 18) {
-    throw new Error(
-      "This event exceeds the safe automatic matching limit (18 remaining creators or 18 open slots per date). No new matches were saved."
+    const canUse = (creator: Creator, slot: Slot) =>
+      !blocked.get(`${eventDateId}|${creator.userId}`)
+        ?.has(normalizeTime(slot.slot_time));
+
+    type Candidate = {
+      first: Creator;
+      second: Creator;
+      slot: Slot;
+      repeat: number;
+      penalty: number;
+      flexibility: number;
+    };
+
+    let bestMatches: ProposedMatch[] = [];
+    let bestRepeats = Infinity;
+    let bestPenalty = Infinity;
+
+    for (let attempt = 0; attempt < 100; attempt++) {
+      const remaining = [...creators];
+      const openSlots = [...slots];
+      const matches: ProposedMatch[] = [];
+      let repeats = 0;
+      let penalty = 0;
+
+      while (remaining.length >= 2 && openSlots.length) {
+        const candidates: Candidate[] = [];
+
+        const flexibility = new Map(
+          remaining.map(c => [
+            c.userId,
+            openSlots.filter(s => canUse(c, s)).length
+          ])
+        );
+
+        for (const slot of openSlots) {
+          const available = remaining.filter(c => canUse(c, slot));
+
+          for (let i = 0; i < available.length; i++) {
+            for (let j = i + 1; j < available.length; j++) {
+              const first = available[i];
+              const second = available[j];
+
+              candidates.push({
+                first,
+                second,
+                slot,
+                repeat: priorPairs.has(
+                  pairKey(first.userId, second.userId)
+                ) ? 1 : 0,
+                penalty: pairPenalty(first, second),
+                flexibility:
+                  (flexibility.get(first.userId) ?? 0) +
+                  (flexibility.get(second.userId) ?? 0)
+              });
+            }
+          }
+        }
+
+        if (!candidates.length) break;
+
+        candidates.sort((a, b) =>
+          a.repeat - b.repeat ||
+          a.flexibility - b.flexibility ||
+          a.penalty - b.penalty
+        );
+
+        const pool = candidates
+          .filter(c => c.repeat === candidates[0].repeat)
+          .slice(0, 12);
+
+        const chosen = attempt === 0
+          ? pool[0]
+          : pool[Math.floor(Math.random() * pool.length)];
+
+        matches.push({
+          event_id: eventId,
+          event_date_id: eventDateId,
+          schedule_slot_id: chosen.slot.id,
+          creator_one_id: chosen.first.userId,
+          creator_two_id: chosen.second.userId,
+          status: "approved",
+          approved_at: new Date().toISOString()
+        });
+
+        repeats += chosen.repeat;
+        penalty += chosen.penalty;
+
+        for (const id of [
+          chosen.first.userId,
+          chosen.second.userId
+        ]) {
+          const index = remaining.findIndex(c => c.userId === id);
+          remaining.splice(index, 1);
+        }
+
+        openSlots.splice(
+          openSlots.findIndex(s => s.id === chosen.slot.id),
+          1
+        );
+      }
+
+      if (
+        matches.length > bestMatches.length ||
+        (
+          matches.length === bestMatches.length &&
+          repeats < bestRepeats
+        ) ||
+        (
+          matches.length === bestMatches.length &&
+          repeats === bestRepeats &&
+          penalty < bestPenalty
+        )
+      ) {
+        bestMatches = matches;
+        bestRepeats = repeats;
+        bestPenalty = penalty;
+      }
+    }
+
+    const matchedIds = new Set(
+      bestMatches.flatMap(m => [
+        m.creator_one_id,
+        m.creator_two_id
+      ])
     );
+
+    return {
+      matches: bestMatches,
+      unmatchedCreatorIds: creators
+        .filter(c => !matchedIds.has(c.userId))
+        .map(c => c.userId)
+    };
   }
 
   const canUse = (creator: Creator, slot: Slot) =>
     !blocked.get(`${eventDateId}|${creator.userId}`)?.has(normalizeTime(slot.slot_time));
 
   type Choice = { first: number; second: number } | null;
-  type State = { matched: number; penalty: number; choice: Choice };
+  type State = { matched: number; repeats: number; penalty: number; choice: Choice };
   const memo = new Map<string, State>();
 
   function solve(slotIndex: number, usedMask: number): State {
     if (slotIndex === slots.length) {
-      return { matched: 0, penalty: 0, choice: null };
+      return { matched: 0, repeats: 0, penalty: 0, choice: null };
     }
     const key = `${slotIndex}|${usedMask}`;
     const cached = memo.get(key);
     if (cached) return cached;
 
     const skip = solve(slotIndex + 1, usedMask);
-    let best: State = { matched: skip.matched, penalty: skip.penalty, choice: null };
+    let best: State = { matched: skip.matched, repeats: skip.repeats, penalty: skip.penalty, choice: null };
     const slot = slots[slotIndex];
 
     for (let i = 0; i < creators.length; i++) {
@@ -98,9 +227,17 @@ function planDate(
         if ((usedMask & (1 << j)) || !canUse(creators[j], slot)) continue;
         const next = solve(slotIndex + 1, usedMask | (1 << i) | (1 << j));
         const matched = next.matched + 2;
-        const penalty = next.penalty + pairPenalty(creators[i], creators[j], priorPairs);
-        if (matched > best.matched || (matched === best.matched && penalty < best.penalty)) {
-          best = { matched, penalty, choice: { first: i, second: j } };
+        const penalty = next.penalty + pairPenalty(creators[i], creators[j]);
+        const repeats = next.repeats + (
+          priorPairs.has(pairKey(creators[i].userId, creators[j].userId)) ? 1 : 0
+        );
+
+        if (
+          matched > best.matched ||
+          (matched === best.matched && repeats < best.repeats) ||
+          (matched === best.matched && repeats === best.repeats && penalty < best.penalty)
+        ) {
+          best = { matched, repeats, penalty, choice: { first: i, second: j } };
         }
       }
     }

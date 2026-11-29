@@ -924,6 +924,10 @@ export async function POST(
              * matchup instead of forcing something
              * extremely uneven like 25K vs 175K.
              */
+            if (a.hasRepeat !== b.hasRepeat) {
+              return a.hasRepeat ? 1 : -1;
+            }
+
             const aScore =
               a.diamondDifference +
               (a.hasRepeat ? 25000 : 0) +
