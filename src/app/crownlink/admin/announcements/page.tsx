@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/supabase/server";
 import { createAdminClient } from "@/app/supabase/admin";
-import { createAnnouncement } from "./actions";
+import NotificationComposer from "./NotificationComposer";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -26,6 +26,9 @@ function audienceLabel(
   agencyName?: string | null
 ) {
   switch (audience) {
+    case "self":
+      return "Self Test";
+
     case "creators":
       return "Creators";
 
@@ -96,6 +99,10 @@ export default async function AnnouncementsPage() {
       href,
       send_notification,
       send_discord,
+      send_ios_push,
+      ios_push_sent_count,
+      ios_push_failed_count,
+      ios_push_attempted_count,
       status,
       published_at,
       created_at
@@ -111,6 +118,13 @@ export default async function AnnouncementsPage() {
       error
     );
   }
+
+  const { data: upcomingEvents } = await db
+    .from("crownlink_events")
+    .select("id, name, event_date")
+    .eq("status", "active")
+    .gte("event_date", new Date().toISOString().slice(0, 10))
+    .order("event_date", { ascending: true });
 
   const agencyMap =
     new Map(
@@ -183,7 +197,7 @@ export default async function AnnouncementsPage() {
               letterSpacing: -1.5,
             }}
           >
-            Agency Announcements
+            Notification Center
           </h1>
 
           <p
@@ -234,7 +248,7 @@ export default async function AnnouncementsPage() {
                   "uppercase",
               }}
             >
-              New Announcement
+              New Notification
             </p>
 
             <h2
@@ -244,20 +258,10 @@ export default async function AnnouncementsPage() {
                 fontWeight: 950,
               }}
             >
-              Publish Update
+              Compose Notification
             </h2>
 
-           <form
-  action={async (formData: FormData) => {
-    "use server";
-
-    await createAnnouncement(formData);
-  }}
-  style={{
-    display: "grid",
-    gap: 16,
-  }}
->
+           <NotificationComposer>
               <label>
                 <span style={labelStyle}>
                   Title
@@ -298,9 +302,13 @@ export default async function AnnouncementsPage() {
 
                 <select
                   name="audience"
-                  defaultValue="everyone"
+                  defaultValue="self"
                   style={inputStyle}
                 >
+                  <option value="self">
+                    Send to Myself (Test)
+                  </option>
+
                   <option value="everyone">
                     Everyone
                   </option>
@@ -348,7 +356,29 @@ export default async function AnnouncementsPage() {
 
               <label>
                 <span style={labelStyle}>
-                  Link
+                  Promote Battle Event
+                </span>
+
+                <select
+                  name="event_id"
+                  style={inputStyle}
+                  defaultValue=""
+                >
+                  <option value="">
+                    No specific battle event
+                  </option>
+
+                  {(upcomingEvents ?? []).map((event) => (
+                    <option key={event.id} value={event.id}>
+                      {event.name} — {event.event_date}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                <span style={labelStyle}>
+                  Custom Link (Optional)
                 </span>
 
                 <input
@@ -389,28 +419,16 @@ export default async function AnnouncementsPage() {
                 </label>
               </div>
 
-              <button
-                type="submit"
-                style={{
-                  marginTop: 4,
-                  width: "fit-content",
-                  cursor: "pointer",
-                  padding: "12px 18px",
-                  borderRadius: 999,
-                  border:
-                    "1px solid rgba(232,111,0,0.42)",
-                  background:
-                    "linear-gradient(180deg, rgba(232,111,0,0.22), rgba(76,18,0,0.28))",
-                  color: "#e98322",
-                  fontSize: 10,
-                  fontWeight: 950,
-                  textTransform:
-                    "uppercase",
-                }}
-              >
-                Publish Announcement
-              </button>
-            </form>
+              <label style={checkLabelStyle}>
+                <input
+                  type="checkbox"
+                  name="send_ios_push"
+                />
+                Send iOS push notification
+              </label>
+
+
+            </NotificationComposer>
           </section>
 
           {/* HISTORY */}
@@ -452,7 +470,7 @@ export default async function AnnouncementsPage() {
                   fontWeight: 950,
                 }}
               >
-                Recent Announcements
+                Notification History
               </h2>
             </div>
 
@@ -530,6 +548,17 @@ export default async function AnnouncementsPage() {
                               }
                             >
                               Website
+                            </span>
+                          )}
+
+                          {announcement.send_ios_push && (
+                            <span style={badgeStyle}>
+                              iOS: {announcement.ios_push_sent_count ?? 0}
+                              {" accepted / "}
+                              {announcement.ios_push_failed_count ?? 0}
+                              {" failed / "}
+                              {announcement.ios_push_attempted_count ?? 0}
+                              {" attempted"}
                             </span>
                           )}
 

@@ -126,6 +126,13 @@ export default async function CrownLinkAdminPage() {
               flexWrap: "wrap",
             }}
           >
+            <Link
+              href="/bloodline-arena/admin/announcements"
+              style={portalButtonStyle}
+            >
+              🔔 Notification Center
+            </Link>
+
             <Link href="/portal" style={portalButtonStyle}>
               <span style={{ fontSize: 14 }}>←</span>
               Portal

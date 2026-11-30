@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import LiveNotifications from "./LiveNotifications";
 
 export const metadata: Metadata = {
   title: {
@@ -23,5 +24,10 @@ export const metadata: Metadata = {
 };
 
 export default function ArenaLayout({ children }: { children: ReactNode }) {
-  return children;
+  return (
+    <>
+      {children}
+      <LiveNotifications />
+    </>
+  );
 }

@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { sendApplePush } from "@/app/lib/apns";
 import { createClient } from "@/app/supabase/server";
 import { createAdminClient } from "@/app/supabase/admin";
 
 type Audience =
+  | "self"
   | "everyone"
   | "creators"
   | "agents"
@@ -49,118 +51,47 @@ async function getRecipients({
   audience,
   agencyId,
 }: {
-  db: ReturnType<
-    typeof createAdminClient
-  >;
+  db: ReturnType<typeof createAdminClient>;
   audience: Audience;
   agencyId: string | null;
 }) {
-  if (audience === "agency") {
-    if (!agencyId) {
-      throw new Error(
-        "An agency is required."
-      );
+  if (audience === "agency" && !agencyId) {
+    throw new Error("An agency is required.");
+  }
+
+  const recipients = [];
+  const pageSize = 500;
+
+  for (let offset = 0; ; offset += pageSize) {
+    let query = db
+      .from("user_roles")
+      .select("user_id, role, agency_id")
+      .eq("status", "active");
+
+    if (audience === "agency") {
+      query = query.eq("agency_id", agencyId);
+    } else if (audience === "creators") {
+      query = query.eq("role", "creator");
+    } else if (audience === "agents") {
+      query = query.eq("role", "agent");
     }
 
-    const {
-      data,
-      error,
-    } = await db
-      .from("user_roles")
-      .select(
-        "user_id, role, agency_id"
-      )
-      .eq("status", "active")
-      .eq("agency_id", agencyId);
+    const { data, error } = await query
+      .order("user_id", { ascending: true })
+      .order("role", { ascending: true })
+      .order("agency_id", { ascending: true })
+      .range(offset, offset + pageSize - 1);
 
     if (error) {
-      console.error(
-        "AGENCY RECIPIENT QUERY ERROR:",
-        error
-      );
-
-      throw new Error(
-        `Could not load agency recipients: ${error.message}`
-      );
+      throw new Error("Could not load notification recipients.");
     }
 
-    return data ?? [];
+    recipients.push(...(data ?? []));
+
+    if (!data || data.length < pageSize) break;
   }
 
-  if (audience === "creators") {
-    const {
-      data,
-      error,
-    } = await db
-      .from("user_roles")
-      .select(
-        "user_id, role, agency_id"
-      )
-      .eq("status", "active")
-      .eq("role", "creator");
-
-    if (error) {
-      console.error(
-        "CREATOR RECIPIENT QUERY ERROR:",
-        error
-      );
-
-      throw new Error(
-        `Could not load creator recipients: ${error.message}`
-      );
-    }
-
-    return data ?? [];
-  }
-
-  if (audience === "agents") {
-    const {
-      data,
-      error,
-    } = await db
-      .from("user_roles")
-      .select(
-        "user_id, role, agency_id"
-      )
-      .eq("status", "active")
-      .eq("role", "agent");
-
-    if (error) {
-      console.error(
-        "AGENT RECIPIENT QUERY ERROR:",
-        error
-      );
-
-      throw new Error(
-        `Could not load agent recipients: ${error.message}`
-      );
-    }
-
-    return data ?? [];
-  }
-
-  const {
-    data,
-    error,
-  } = await db
-    .from("user_roles")
-    .select(
-      "user_id, role, agency_id"
-    )
-    .eq("status", "active");
-
-  if (error) {
-    console.error(
-      "EVERYONE RECIPIENT QUERY ERROR:",
-      error
-    );
-
-    throw new Error(
-      `Could not load recipients: ${error.message}`
-    );
-  }
-
-  return data ?? [];
+  return recipients;
 }
 
 async function sendDiscordDM({
@@ -348,6 +279,9 @@ export async function createAnnouncement(
       "send_notification"
     ) === "on";
 
+  const sendIosPush =
+    formData.get("send_ios_push") === "on";
+
   const sendDiscord =
     formData.get(
       "send_discord"
@@ -373,6 +307,7 @@ export async function createAnnouncement(
 
   if (
     ![
+      "self",
       "everyone",
       "creators",
       "agents",
@@ -393,14 +328,83 @@ export async function createAnnouncement(
     );
   }
 
+  if (sendIosPush) {
+    const payloadSize = Buffer.byteLength(
+      JSON.stringify({
+        aps: {
+          alert: { title, body: message },
+          sound: "default",
+        },
+      }),
+      "utf8"
+    );
+
+    if (payloadSize > 4096) {
+      throw new Error("The iOS notification message is too long.");
+    }
+  }
+
   const agencyId =
     audience === "agency"
       ? agencyIdRaw
       : null;
 
-  const href =
+  const selectedEventId = String(
+    formData.get("event_id") || ""
+  ).trim();
+
+  let href =
     hrefRaw ||
     "/bloodline-arena/notifications";
+
+  if (selectedEventId) {
+    const { data: selectedEvent, error: eventError } =
+      await db
+        .from("crownlink_events")
+        .select("id")
+        .eq("id", selectedEventId)
+        .eq("status", "active")
+        .gte("event_date", new Date().toISOString().slice(0, 10))
+        .maybeSingle();
+
+    if (eventError || !selectedEvent) {
+      throw new Error("Selected battle event is unavailable.");
+    }
+
+    href = `/bloodline-arena/events#event-${selectedEvent.id}`;
+  }
+
+  const safeDestination = (() => {
+    try {
+      if (!href.startsWith("/") || href.startsWith("//")) {
+        return false;
+      }
+
+      if (
+        Array.from(href).some((char) =>
+          char.charCodeAt(0) < 32 ||
+          char.charCodeAt(0) === 127 ||
+          char.charCodeAt(0) === 92
+        )
+      ) {
+        return false;
+      }
+
+      const url = new URL(href, "https://internal.invalid");
+
+      return url.origin === "https://internal.invalid";
+    } catch {
+      return false;
+    }
+  })();
+
+  if (!safeDestination) {
+    throw new Error("Please enter a valid internal website link.");
+  }
+
+  if (!sendNotification && !sendIosPush && !sendDiscord) {
+    throw new Error("Select at least one delivery method.");
+  }
 
   /*
    * STEP 1:
@@ -411,12 +415,22 @@ export async function createAnnouncement(
    * announcement for an audience that
    * resolves to nobody without knowing.
    */
+  const requestId = String(
+    formData.get("request_id") || ""
+  );
+
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId)) {
+    throw new Error("Invalid notification request.");
+  }
+
   const recipients =
-    await getRecipients({
-      db,
-      audience,
-      agencyId,
-    });
+    audience === "self"
+      ? [{ user_id: user.id }]
+      : await getRecipients({
+          db,
+          audience,
+          agencyId,
+        });
 
   const uniqueUserIds =
     Array.from(
@@ -438,6 +452,19 @@ export async function createAnnouncement(
     );
   }
 
+  // Initial broadcast safety limits.
+  if (uniqueUserIds.length > 500) {
+    throw new Error("Maximum 500 recipients per announcement.");
+  }
+
+  if (sendIosPush && uniqueUserIds.length > 100) {
+    throw new Error("iOS broadcasts are limited to 100 accounts.");
+  }
+
+  if (sendDiscord && uniqueUserIds.length > 10) {
+    throw new Error("Discord broadcasts are limited to 10 accounts.");
+  }
+
   /*
    * STEP 2:
    * Create announcement.
@@ -453,6 +480,7 @@ export async function createAnnouncement(
       title,
       message,
       created_by: user.id,
+      request_id: requestId,
       audience,
       agency_id: agencyId,
       href,
@@ -460,6 +488,7 @@ export async function createAnnouncement(
         sendNotification,
       send_discord:
         sendDiscord,
+      send_ios_push: sendIosPush,
       status: "published",
       published_at:
         new Date().toISOString(),
@@ -484,6 +513,10 @@ export async function createAnnouncement(
 
   let websiteNotificationCount =
     0;
+
+  let iosPushSentCount = 0;
+  let iosPushFailedCount = 0;
+  let iosPushAttemptedCount = 0;
 
   let discordSentCount = 0;
 
@@ -539,6 +572,81 @@ export async function createAnnouncement(
    * STEP 4:
    * Discord DMs.
    */
+  // Manual iOS push notifications.
+  if (sendIosPush) {
+    const tokens = new Set<string>();
+
+    for (let i = 0; i < uniqueUserIds.length; i += 100) {
+      const { data: devices, error: deviceError } = await db
+        .from("push_device_tokens")
+        .select("token")
+        .in("user_id", uniqueUserIds.slice(i, i + 100))
+        .eq("platform", "ios")
+        .eq("enabled", true);
+
+      if (deviceError) {
+        throw new Error(
+          "Announcement saved, but iOS devices could not be loaded."
+        );
+      }
+
+      for (const device of devices ?? []) {
+        if (device.token) tokens.add(device.token);
+      }
+    }
+
+    const deviceTokens = Array.from(tokens);
+    iosPushAttemptedCount = deviceTokens.length;
+
+    for (let i = 0; i < deviceTokens.length; i += 10) {
+      const results = await Promise.allSettled(
+        deviceTokens.slice(i, i + 10).map((token) =>
+          sendApplePush({
+            token,
+            title,
+            body: message,
+            environment:
+              audience === "self" &&
+              process.env.APNS_SELF_TEST_ENV === "sandbox"
+                ? "sandbox"
+                : "production",
+          })
+        )
+      );
+
+      for (const result of results) {
+        if (
+          result.status === "fulfilled" &&
+          result.value.success
+        ) {
+          iosPushSentCount++;
+        } else {
+          iosPushFailedCount++;
+
+          console.error(
+            "MANUAL IOS PUSH FAILED:",
+            result.status === "rejected"
+              ? result.reason
+              : result.value
+          );
+        }
+      }
+    }
+
+    const { error: countError } = await db
+      .from("crownlink_announcements")
+      .update({
+        ios_push_sent_count: iosPushSentCount,
+        ios_push_failed_count: iosPushFailedCount,
+        ios_push_attempted_count: iosPushAttemptedCount,
+      })
+      .eq("id", announcement.id);
+
+    if (countError) {
+      console.error("PUSH DELIVERY HISTORY ERROR:", countError);
+    }
+  }
+
   if (sendDiscord) {
     const {
       data: profiles,
@@ -630,9 +738,49 @@ export async function createAnnouncement(
       uniqueUserIds.length,
 
     websiteNotificationCount,
+    iosPushSentCount,
+    iosPushFailedCount,
+    iosPushAttemptedCount,
 
     discordSentCount,
     discordSkippedCount,
     discordFailedCount,
+  };
+}
+
+export async function previewRecipients(formData: FormData) {
+  const user = await requireAdmin();
+  const db = createAdminClient();
+
+  const audience = String(
+    formData.get("audience") || "self"
+  ) as Audience;
+
+  const agencyId = String(
+    formData.get("agency_id") || ""
+  ).trim() || null;
+
+  if (
+    !["self", "everyone", "creators", "agents", "agency"]
+      .includes(audience)
+  ) {
+    throw new Error("Invalid audience.");
+  }
+
+  if (audience === "self") {
+    return { count: 1 };
+  }
+
+  const recipients = await getRecipients({
+    db,
+    audience,
+    agencyId: audience === "agency" ? agencyId : null,
+  });
+
+  return {
+    count: new Set(
+      recipients.map((recipient) => recipient.user_id)
+        .filter(Boolean)
+    ).size,
   };
 }

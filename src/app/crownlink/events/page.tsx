@@ -319,6 +319,7 @@ export default async function CrownLinkEventsPage() {
               return (
                 <div
                   key={event.id}
+                  id={`event-${event.id}`}
                   style={{
                     padding: 24,
                     borderRadius: 18,
