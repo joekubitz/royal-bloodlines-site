@@ -63,7 +63,7 @@ export async function GET(request: NextRequest) {
     const discover =
       request.nextUrl.searchParams.get("discover") === "true";
 
-    let discoveredGroups = [];
+    let discoveredGroups: Awaited<ReturnType<typeof listLarkGroups>> = [];
     let discoveryError: string | null = null;
 
     if (discover) {
