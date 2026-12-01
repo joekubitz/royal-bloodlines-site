@@ -142,27 +142,125 @@ export async function generateScheduledAgentReports(
   summary.eligible = agents.length;
 
   for (const userId of agents) {
+    let runId: string | null = null;
+    let attempts = 0;
+    let maxAttempts = 3;
+
     try {
-      const { count, error } = await db
-        .from("lark_notification_queue")
-        .select("id", { count: "exact", head: true })
-        .eq("notification_type", "agent_performance_reports")
-        .eq("report_agent_user_id", userId)
-        .eq("report_trigger", "scheduled")
-        .eq("report_schedule_key", scheduleKey);
+      const { error: seedError } = await db
+        .from("lark_report_schedule_runs")
+        .upsert({
+          agent_user_id: userId,
+          schedule_key: scheduleKey,
+        }, {
+          onConflict: "agent_user_id,schedule_key",
+          ignoreDuplicates: true,
+        });
 
-      if (error) throw error;
+      if (seedError) throw seedError;
 
-      if (count) {
+      const { data: run, error: runError } = await db
+        .from("lark_report_schedule_runs")
+        .select("*")
+        .eq("agent_user_id", userId)
+        .eq("schedule_key", scheduleKey)
+        .single();
+
+      if (runError) throw runError;
+
+      if (
+        ["queued", "skipped", "failed"].includes(run.status)
+      ) {
         summary.skipped++;
         continue;
       }
+
+      if (
+        run.status === "processing" &&
+        run.processing_started_at &&
+        Date.now() -
+          new Date(run.processing_started_at).getTime()
+          < 10 * 60 * 1000
+      ) {
+        summary.skipped++;
+        continue;
+      }
+
+      if (run.attempts >= run.max_attempts) {
+        const { error } = await db
+          .from("lark_report_schedule_runs")
+          .update({
+            status: "failed",
+            processing_started_at: null,
+            last_error: "Maximum attempts reached.",
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", run.id);
+
+        if (error) throw error;
+
+        summary.failed++;
+        continue;
+      }
+
+      if (
+        new Date(run.next_attempt_at).getTime() > Date.now()
+      ) {
+        summary.skipped++;
+        continue;
+      }
+
+      attempts = run.attempts + 1;
+      maxAttempts = run.max_attempts;
+
+      const { data: claimed, error: claimError } =
+        await db
+          .from("lark_report_schedule_runs")
+          .update({
+            status: "processing",
+            attempts,
+            processing_started_at:
+              new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", run.id)
+          .eq("attempts", run.attempts)
+          .eq("status", run.status)
+          .select("id")
+          .maybeSingle();
+
+      if (claimError) throw claimError;
+
+      if (!claimed) {
+        summary.skipped++;
+        continue;
+      }
+
+      runId = claimed.id;
 
       const result = await queueAgentPerformanceReport({
         userId,
         trigger: "scheduled",
         scheduleKey,
       });
+
+      const { error: finishError } = await db
+        .from("lark_report_schedule_runs")
+        .update({
+          status: result.queued ? "queued" : "skipped",
+          queue_id: result.queued
+            ? result.queueId
+            : null,
+          processing_started_at: null,
+          last_error: result.queued
+            ? null
+            : result.reason,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", runId)
+        .eq("attempts", attempts);
+
+      if (finishError) throw finishError;
 
       if (result.queued) {
         summary.queued++;
@@ -172,6 +270,31 @@ export async function generateScheduledAgentReports(
 
     } catch (error) {
       summary.failed++;
+
+      if (runId) {
+        const exhausted = attempts >= maxAttempts;
+
+        const { error: retryError } = await db
+          .from("lark_report_schedule_runs")
+          .update({
+            status: exhausted ? "failed" : "pending",
+            processing_started_at: null,
+            next_attempt_at: new Date(
+              Date.now() + attempts * 10 * 60 * 1000
+            ).toISOString(),
+            last_error: "Report generation failed.",
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", runId)
+          .eq("attempts", attempts);
+
+        if (retryError) {
+          console.error(
+            "LARK REPORT RETRY UPDATE ERROR:",
+            retryError
+          );
+        }
+      }
 
       console.error(
         "SCHEDULED LARK REPORT ERROR:",

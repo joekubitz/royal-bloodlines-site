@@ -14,6 +14,7 @@ const features = [
 
 const availableFeatures = [
   "automated_announcements",
+  "agent_performance_reports",
 ];
 
 async function isAdmin() {
@@ -102,6 +103,52 @@ export async function PATCH(request: NextRequest) {
           { error: "This automation is not ready." },
           { status: 400 }
         );
+      }
+
+      if (featureKey === "agent_performance_reports") {
+        const [roles, access, links] = await Promise.all([
+          db.from("user_roles")
+            .select("user_id")
+            .eq("role", "agent")
+            .eq("status", "active"),
+
+          db.from("analytics_agent_access")
+            .select("user_id, backstage_manager")
+            .eq("status", "active"),
+
+          db.from("lark_user_links")
+            .select("user_id")
+            .eq("enabled", true),
+        ]);
+
+        for (const result of [roles, access, links]) {
+          if (result.error) throw result.error;
+        }
+
+        const activeAgents = new Set(
+          (roles.data ?? []).map(row => row.user_id)
+        );
+
+        const linkedAgents = new Set(
+          (links.data ?? []).map(row => row.user_id)
+        );
+
+        const eligible = (access.data ?? []).filter(
+          row =>
+            row.backstage_manager &&
+            activeAgents.has(row.user_id) &&
+            linkedAgents.has(row.user_id)
+        );
+
+        if (!eligible.length) {
+          return NextResponse.json(
+            {
+              error:
+                "Link and enable at least one eligible agent before activating performance reports.",
+            },
+            { status: 400 }
+          );
+        }
       }
 
       if (body.confirmed !== true) {

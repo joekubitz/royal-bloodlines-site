@@ -26,7 +26,7 @@ export default function AutomationToggle({
 
     const confirmed = window.confirm(
       next
-        ? `Enable ${title}? This allows announcements to be queued for Lark delivery.`
+        ? `Enable ${title}? This allows this automation to queue messages for Lark delivery.`
         : `Disable ${title}? Unsent messages may be cancelled.`
     );
 

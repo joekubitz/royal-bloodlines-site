@@ -274,7 +274,10 @@ export default async function LarkIntegrationPage() {
                   enabled={Boolean(setting?.enabled)}
                   available={
                     Boolean(setting) &&
-                    feature.key === "automated_announcements"
+                    [
+                      "automated_announcements",
+                      "agent_performance_reports",
+                    ].includes(feature.key)
                   }
                 />
               </div>
