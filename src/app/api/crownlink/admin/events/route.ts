@@ -1,3 +1,4 @@
+import { registerLarkNewEvent } from "@/app/lib/lark/event-announcements";
 
 import { NextResponse } from "next/server";
 import { createClient } from "@/app/supabase/server";
@@ -332,6 +333,15 @@ export async function POST(request: Request) {
     // =================================================
     // NOTIFY CREATORS THAT REGISTRATION IS OPEN
     // =================================================
+
+    try {
+      await registerLarkNewEvent(event.id);
+    } catch (larkError) {
+      console.error(
+        "LARK NEW EVENT REGISTRATION ERROR:",
+        larkError
+      );
+    }
 
     try {
       await notifyCreatorsAboutEvent(

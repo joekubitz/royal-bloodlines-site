@@ -1,3 +1,4 @@
+import PublishLarkSchedule from "./PublishLarkSchedule";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -1358,6 +1359,15 @@ export default async function CrownLinkMatchmakingAdminPage() {
                             this event.
                           </p>
                         )}
+                      </div>
+                    )}
+
+                    {eventMatches.some(match => match.status === "approved") && (
+                      <div style={{ padding: 24 }}>
+                        <PublishLarkSchedule
+                          key={event.id}
+                          eventId={event.id}
+                        />
                       </div>
                     )}
 

@@ -1,3 +1,5 @@
+import { authorizeLarkBattleNotification } from "@/app/lib/lark/battle-authorization";
+
 import {
   authorizeLarkAnnouncement,
   authorizeLarkAgentReport,
@@ -92,7 +94,16 @@ export async function POST(request: NextRequest) {
 
           if (recipientError) throw recipientError;
 
-          let allowed = Boolean(recipient);
+          const supportedTypes = [
+            "test",
+            "automated_announcements",
+            "agent_performance_reports",
+            "battle_scheduling",
+          ];
+
+          let allowed =
+            Boolean(recipient) &&
+            supportedTypes.includes(job.notification_type);
 
           if (recipient && job.recipient_type === "open_id") {
             const { data: roles, error: roleError } = await db
@@ -104,7 +115,8 @@ export async function POST(request: NextRequest) {
               .limit(1);
 
             if (roleError) throw roleError;
-            allowed = Boolean(roles?.length);
+            allowed =
+              allowed && Boolean(roles?.length);
           }
 
           if (
@@ -121,6 +133,14 @@ export async function POST(request: NextRequest) {
             job.notification_type === "agent_performance_reports"
           ) {
             allowed = await authorizeLarkAgentReport(job);
+          }
+
+          if (
+            allowed &&
+            settings?.enabled &&
+            job.notification_type === "battle_scheduling"
+          ) {
+            allowed = await authorizeLarkBattleNotification(job);
           }
 
           if (
@@ -142,13 +162,45 @@ export async function POST(request: NextRequest) {
             return;
           }
 
+          const { data: current, error: currentError } =
+            await db
+              .from("lark_notification_queue")
+              .select("title, message, href")
+              .eq("id", job.id)
+              .eq("status", "processing")
+              .eq("attempts", job.attempts)
+              .single();
+
+          if (currentError) throw currentError;
+
+          if (
+            job.notification_type === "battle_scheduling" &&
+            !(await authorizeLarkBattleNotification(job))
+          ) {
+            const { error: cancelError } = await db
+              .from("lark_notification_queue")
+              .update({
+                status: "cancelled",
+                processing_started_at: null,
+                last_error: "Battle information changed before delivery.",
+              })
+              .eq("id", job.id)
+              .eq("status", "processing")
+              .eq("attempts", job.attempts);
+
+            if (cancelError) throw cancelError;
+
+            cancelled++;
+            return;
+          }
+
           const text = [
-            job.title,
+            current.title,
             "",
-            job.message,
-            ...(job.href?.startsWith("/") &&
-                !job.href.startsWith("//")
-              ? ["", `https://www.royalsbloodline.com${job.href}`]
+            current.message,
+            ...(current.href?.startsWith("/") &&
+                !current.href.startsWith("//")
+              ? ["", `https://www.royalsbloodline.com${current.href}`]
               : []),
           ].join("\n");
 

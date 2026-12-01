@@ -15,6 +15,7 @@ const features = [
 const availableFeatures = [
   "automated_announcements",
   "agent_performance_reports",
+  "battle_scheduling",
 ];
 
 async function isAdmin() {
@@ -145,6 +146,47 @@ export async function PATCH(request: NextRequest) {
             {
               error:
                 "Link and enable at least one eligible agent before activating performance reports.",
+            },
+            { status: 400 }
+          );
+        }
+      }
+
+      if (featureKey === "battle_scheduling") {
+        const [agents, groups, announcements] =
+          await Promise.all([
+            db.from("lark_battle_recipient_directory")
+              .select("creator_user_id")
+              .not("agent_lark_open_id", "is", null)
+              .limit(1),
+
+            db.from("lark_battle_group_directory")
+              .select("chat_id")
+              .limit(1),
+
+            db.from("lark_chat_links")
+              .select("chat_id")
+              .eq("enabled", true)
+              .eq("purpose", "announcements")
+              .is("agency_id", null)
+              .limit(1),
+          ]);
+
+        for (const result of [
+          agents, groups, announcements
+        ]) {
+          if (result.error) throw result.error;
+        }
+
+        if (
+          !agents.data?.length &&
+          !groups.data?.length &&
+          !announcements.data?.length
+        ) {
+          return NextResponse.json(
+            {
+              error:
+                "Connect at least one eligible battle agent, agency group, or network announcement group before activating Battle Scheduling.",
             },
             { status: 400 }
           );
