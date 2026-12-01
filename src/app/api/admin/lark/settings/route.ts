@@ -16,6 +16,7 @@ const availableFeatures = [
   "automated_announcements",
   "agent_performance_reports",
   "battle_scheduling",
+  "creator_monitoring",
 ];
 
 async function isAdmin() {
@@ -106,7 +107,10 @@ export async function PATCH(request: NextRequest) {
         );
       }
 
-      if (featureKey === "agent_performance_reports") {
+      if (
+        featureKey === "agent_performance_reports" ||
+        featureKey === "creator_monitoring"
+      ) {
         const [roles, access, links] = await Promise.all([
           db.from("user_roles")
             .select("user_id")
@@ -145,7 +149,7 @@ export async function PATCH(request: NextRequest) {
           return NextResponse.json(
             {
               error:
-                "Link and enable at least one eligible agent before activating performance reports.",
+                "Link and enable at least one eligible agent before activating this automation.",
             },
             { status: 400 }
           );

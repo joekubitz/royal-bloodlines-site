@@ -1,3 +1,4 @@
+import MonitoringConfiguration from "./MonitoringConfiguration";
 import BattleConfiguration from "./BattleConfiguration";
 import Link from "next/link";
 import ConnectionTest from "./ConnectionTest";
@@ -308,6 +309,7 @@ export default async function LarkIntegrationPage() {
           <ReportConfiguration />
 
       <BattleConfiguration />
+      <MonitoringConfiguration />
         </section>
 
         <section style={panel}>

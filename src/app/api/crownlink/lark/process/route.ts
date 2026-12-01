@@ -1,3 +1,4 @@
+import { authorizeLarkMonitoringReport } from "@/app/lib/lark/monitoring-authorization";
 import { authorizeLarkBattleNotification } from "@/app/lib/lark/battle-authorization";
 
 import {
@@ -99,6 +100,7 @@ export async function POST(request: NextRequest) {
             "automated_announcements",
             "agent_performance_reports",
             "battle_scheduling",
+            "creator_monitoring",
           ];
 
           let allowed =
@@ -141,6 +143,14 @@ export async function POST(request: NextRequest) {
             job.notification_type === "battle_scheduling"
           ) {
             allowed = await authorizeLarkBattleNotification(job);
+          }
+
+          if (
+            allowed &&
+            settings?.enabled &&
+            job.notification_type === "creator_monitoring"
+          ) {
+            allowed = await authorizeLarkMonitoringReport(job);
           }
 
           if (
