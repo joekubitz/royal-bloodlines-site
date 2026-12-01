@@ -48,10 +48,12 @@ export async function POST(request: NextRequest) {
     // Find only the signed-in admin's iOS devices.
     const { data: devices, error: deviceError } = await db
       .from("push_device_tokens")
-      .select("token")
+      .select("token, apns_environment")
       .eq("user_id", user.id)
       .eq("platform", "ios")
-      .eq("enabled", true);
+      .eq("enabled", true)
+      .in("apns_environment", ["sandbox", "production"])
+      .order("updated_at", { ascending: false });
 
     if (deviceError) {
       throw deviceError;
@@ -78,7 +80,10 @@ export async function POST(request: NextRequest) {
       token: devices[0].token,
       title: "Royals Bloodline 🔔",
       body: "Your first iPhone push notification test!",
-      environment: "sandbox",
+      environment:
+        devices[0].apns_environment === "sandbox"
+          ? "sandbox"
+          : "production",
     });
 
     return NextResponse.json({

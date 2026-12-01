@@ -1,3 +1,4 @@
+import { queueBattleNotification } from "@/app/lib/crownlink/queueBattleNotification";
 import { NextRequest, NextResponse } from "next/server";
 
 import { createClient } from "@/app/supabase/server";
@@ -234,16 +235,18 @@ async function sendDiscordDm(
 async function isAuthorized(
   request: NextRequest
 ) {
-  const cronSecret =
-    process.env.CRON_SECRET;
+  const cronSecrets = [
+    process.env.NOTIFICATION_CRON_SECRET,
+    process.env.CRON_SECRET,
+  ];
 
   const authorization =
     request.headers.get("authorization");
 
   if (
-    cronSecret &&
-    authorization ===
-      `Bearer ${cronSecret}`
+    cronSecrets.some(secret =>
+      Boolean(secret && authorization === `Bearer ${secret}`)
+    )
   ) {
     return true;
   }
@@ -604,10 +607,12 @@ export async function GET(
 
       const recipients = [
         {
+          userId: match.creator_one_id,
           profile: creatorOne,
           opponent: creatorTwo,
         },
         {
+          userId: match.creator_two_id,
           profile: creatorTwo,
           opponent: creatorOne,
         },
@@ -616,8 +621,29 @@ export async function GET(
       for (const recipient of recipients) {
         checked += 1;
 
-        const userId =
-          recipient.profile?.user_id;
+        const userId = recipient.userId;
+
+        // Website and iOS reminders are independent of Discord.
+        if (userId && reminderType === "battle_1_hour") {
+          try {
+            await queueBattleNotification({
+              matchId: match.id,
+              userId,
+              type: "battle_1_hour",
+              title: "Your Battle Starts Soon!",
+              message:
+                `${event?.name || "Bloodline Arena Event"} | ` +
+                `Opponent: ${creatorName(recipient.opponent)} | ` +
+                `Starts at ${formatTimeEST(slot.slot_time).replace("EST", "ET")}`,
+              revision: [
+                eventDate.event_date,
+                slot.slot_time,
+              ].join(":"),
+            });
+          } catch (error) {
+            console.error("BATTLE REMINDER QUEUE ERROR:", error);
+          }
+        }
 
         const discordUserId =
           recipient.profile

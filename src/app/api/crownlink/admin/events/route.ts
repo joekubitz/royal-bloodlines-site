@@ -46,9 +46,10 @@ async function notifyCreatorsAboutEvent(
   // Find enabled iOS devices belonging to creators.
   const { data: devices, error: devicesError } = await db
     .from("push_device_tokens")
-    .select("user_id, token, platform")
+    .select("user_id, token, platform, apns_environment")
     .eq("platform", "ios")
     .eq("enabled", true)
+    .in("apns_environment", ["sandbox", "production"])
     .in("user_id", creatorIds);
 
   if (devicesError) {
@@ -87,7 +88,12 @@ async function notifyCreatorsAboutEvent(
           token: device.token,
           title,
           body,
-          environment: "production",
+          href: "/bloodline-arena/events",
+          type: "new_event",
+          environment:
+            device.apns_environment === "sandbox"
+              ? "sandbox"
+              : "production",
         })
       )
     );

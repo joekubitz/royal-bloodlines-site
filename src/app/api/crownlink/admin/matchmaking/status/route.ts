@@ -1,3 +1,4 @@
+import { queueBattleNotification } from "@/app/lib/crownlink/queueBattleNotification";
 import { NextResponse } from "next/server";
 import { createClient } from "@/app/supabase/server";
 import { createAdminClient } from "@/app/supabase/admin";
@@ -188,6 +189,27 @@ export async function POST(request: Request) {
         { status: 500 }
       );
     }
+
+    // Notify both creators after a successful cancellation.
+    if (match.status === "approved") {
+      await Promise.allSettled(
+        [...new Set([
+          match.creator_one_id,
+          match.creator_two_id,
+        ])].map(userId =>
+          queueBattleNotification({
+            matchId: match.id,
+            userId,
+            type: "battle_cancelled",
+            title: "Your Battle Has Been Cancelled",
+            message:
+              "One of your scheduled battles has been cancelled. " +
+              "Open Bloodline Arena to review your updated schedule.",
+          })
+        )
+      );
+    }
+
 
     return NextResponse.json({
       success: true,

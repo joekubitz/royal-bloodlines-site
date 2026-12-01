@@ -14,6 +14,8 @@ type PushMessage = {
   body: string;
   environment: PushEnvironment;
   notificationId?: string;
+  href?: string;
+  type?: string;
 };
 
 type APNsResult = {
@@ -70,7 +72,13 @@ export async function sendApplePush(
     ...(message.notificationId
       ? { notification_id: message.notificationId }
       : {}),
+    ...(message.href ? { href: message.href } : {}),
+    ...(message.type ? { type: message.type } : {}),
   });
+
+  if (Buffer.byteLength(payload, "utf8") > 4096) {
+    throw new Error("APNs payload exceeds 4096 bytes.");
+  }
 
   return new Promise<APNsResult>((resolve, reject) => {
     const client = connect(host);

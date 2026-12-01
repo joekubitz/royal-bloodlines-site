@@ -1,4 +1,6 @@
 import { createAdminClient } from "@/app/supabase/admin";
+import { queueBattleNotification } from "@/app/lib/crownlink/queueBattleNotification";
+
 
 type DiscordNotificationResult = {
   attempted: number;
@@ -127,7 +129,9 @@ async function sendDiscordDm(
 }
 
 export async function sendMatchApprovedDiscordNotifications(
-  matchId: string
+  matchId: string,
+  notificationType: "battle_assigned" | "battle_changed" = "battle_assigned",
+  changeRevision?: string
 ): Promise<DiscordNotificationResult> {
   const result: DiscordNotificationResult = {
     attempted: 0,
@@ -267,6 +271,37 @@ export async function sendMatchApprovedDiscordNotifications(
     const eventName =
       event?.name?.trim() || "Bloodline Arena Event";
 
+    // Queue website and iOS notifications independently of Discord.
+    await Promise.allSettled([
+      {
+        userId: match.creator_one_id,
+        opponent: creatorTwo,
+      },
+      {
+        userId: match.creator_two_id,
+        opponent: creatorOne,
+      },
+    ].map(({ userId, opponent }) =>
+      queueBattleNotification({
+        matchId: match.id,
+        userId,
+        type: notificationType,
+        title:
+          notificationType === "battle_changed"
+            ? "Your Battle Has Changed!"
+            : "Your Battle Has Been Scheduled!",
+        message:
+          `${eventName} | Opponent: ${creatorName(opponent)} | ` +
+          `${formatDate(battleDate)} at ${formatTime(battleTime).replace("EST", "ET")}`,
+        revision: changeRevision || [
+          match.creator_one_id,
+          match.creator_two_id,
+          match.event_date_id,
+          match.schedule_slot_id,
+        ].join(":"),
+      })
+    ));
+
     const notifications = [
       {
         profile: creatorOne,
@@ -290,7 +325,9 @@ export async function sendMatchApprovedDiscordNotifications(
       }
 
       const content =
-        `👑 **You've Been Matched!**\n\n` +
+        (notificationType === "battle_changed"
+          ? `⚔️ **Your Battle Has Changed!**\n\n`
+          : `👑 **You've Been Matched!**\n\n`) +
         `**Event:** ${eventName}\n` +
         `**Opponent:** ${creatorName(
           notification.opponent

@@ -574,12 +574,12 @@ export async function createAnnouncement(
    */
   // Manual iOS push notifications.
   if (sendIosPush) {
-    const tokens = new Set<string>();
+    const tokens = new Map<string, "sandbox" | "production">();
 
     for (let i = 0; i < uniqueUserIds.length; i += 100) {
       const { data: devices, error: deviceError } = await db
         .from("push_device_tokens")
-        .select("token")
+        .select("token, apns_environment")
         .in("user_id", uniqueUserIds.slice(i, i + 100))
         .eq("platform", "ios")
         .eq("enabled", true);
@@ -591,25 +591,29 @@ export async function createAnnouncement(
       }
 
       for (const device of devices ?? []) {
-        if (device.token) tokens.add(device.token);
+        if (
+          device.token &&
+          (device.apns_environment === "sandbox" ||
+           device.apns_environment === "production")
+        ) {
+          tokens.set(device.token, device.apns_environment);
+        }
       }
     }
 
-    const deviceTokens = Array.from(tokens);
+    const deviceTokens = Array.from(tokens.entries());
     iosPushAttemptedCount = deviceTokens.length;
 
     for (let i = 0; i < deviceTokens.length; i += 10) {
       const results = await Promise.allSettled(
-        deviceTokens.slice(i, i + 10).map((token) =>
+        deviceTokens.slice(i, i + 10).map(([token, environment]) =>
           sendApplePush({
             token,
             title,
             body: message,
-            environment:
-              audience === "self" &&
-              process.env.APNS_SELF_TEST_ENV === "sandbox"
-                ? "sandbox"
-                : "production",
+            href: href || undefined,
+            type: "announcement",
+            environment,
           })
         )
       );

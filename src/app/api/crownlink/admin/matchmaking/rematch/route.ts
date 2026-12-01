@@ -262,9 +262,15 @@ export async function POST(request: Request) {
       );
     }
 
+    const changeRevision = crypto.randomUUID();
+
     const notifications = await Promise.allSettled([
-      sendMatchApprovedDiscordNotifications(target.id),
-      sendMatchApprovedDiscordNotifications(best.otherMatchId)
+      sendMatchApprovedDiscordNotifications(
+        target.id, "battle_changed", changeRevision
+      ),
+      sendMatchApprovedDiscordNotifications(
+        best.otherMatchId, "battle_changed", changeRevision
+      )
     ]);
 
     return NextResponse.json({
