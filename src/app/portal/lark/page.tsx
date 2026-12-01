@@ -280,6 +280,9 @@ export default async function LarkIntegrationPage() {
                     [
                       "automated_announcements",
                       "agent_performance_reports",
+                      "battle_scheduling",
+                      "creator_monitoring",
+                      "new_creator_alerts",
                     ].includes(feature.key)
                   }
                 />
