@@ -82,6 +82,7 @@ export default async function PortalPage() {
     hasBattleAccess,
     hasAnalyticsAccess,
     isAdmin,
+    isAdmin,
   ].filter(Boolean).length;
 
   return (
@@ -277,6 +278,45 @@ export default async function PortalPage() {
 
               <div className="mt-auto flex items-center justify-between pt-8 text-sm font-black text-red-400">
                 <span>Open Website Admin</span>
+                <span className="text-xl transition group-hover:translate-x-1">
+                  →
+                </span>
+              </div>
+            </Link>
+          )}
+          {isAdmin && (
+            <Link
+              href="/portal/lark"
+              className="group flex min-h-[300px] flex-col rounded-3xl border border-[#d3a33c]/15 bg-gradient-to-br from-neutral-950 to-black p-6 text-white shadow-xl transition hover:-translate-y-1 hover:border-[#d3a33c]/40"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#d3a33c]/20 bg-[#d3a33c]/10 text-xl text-[#d3a33c]">
+                  ✉
+                </div>
+
+                <span className="rounded-full border border-[#d3a33c]/20 bg-[#d3a33c]/5 px-3 py-1 text-[8px] font-black tracking-[0.2em] text-[#d3a33c]">
+                  ADMIN
+                </span>
+              </div>
+
+              <div className="mt-8">
+                <p className="text-[9px] font-black tracking-[0.25em] text-[#d3a33c]">
+                  COMMUNICATION & AUTOMATION
+                </p>
+
+                <h3 className="mt-2 text-2xl font-black">
+                  Lark Integration Center
+                </h3>
+
+                <p className="mt-3 text-sm leading-6 text-gray-400">
+                  Manage automated announcements, agent reports,
+                  battle scheduling, creator monitoring,
+                  and Lark account connections.
+                </p>
+              </div>
+
+              <div className="mt-auto flex items-center justify-between pt-8 text-sm font-black text-[#d3a33c]">
+                <span>Open Lark Integration</span>
                 <span className="text-xl transition group-hover:translate-x-1">
                   →
                 </span>

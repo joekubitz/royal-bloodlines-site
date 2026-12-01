@@ -1,0 +1,195 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createAdminClient } from "@/app/supabase/admin";
+import { sendLarkMessage } from "@/app/lib/lark/client";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+type LarkJob = {
+  id: string;
+  notification_type: string;
+  recipient_type: "open_id" | "chat_id";
+  recipient_id: string;
+  title: string;
+  message: string;
+  href: string | null;
+  attempts: number;
+  max_attempts: number;
+};
+
+export async function POST(request: NextRequest) {
+  const authorized = [
+    process.env.NOTIFICATION_CRON_SECRET,
+    process.env.CRON_SECRET,
+  ].some(secret =>
+    Boolean(
+      secret &&
+      request.headers.get("authorization") === `Bearer ${secret}`
+    )
+  );
+
+  if (!authorized) {
+    return NextResponse.json(
+      { error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+
+  try {
+    const db = createAdminClient();
+
+    const { error: recoveryError } = await db.rpc(
+      "recover_lark_notifications"
+    );
+
+    if (recoveryError) throw recoveryError;
+
+    const { data: jobs, error } = await db.rpc(
+      "claim_lark_notifications",
+      { p_limit: 5 }
+    );
+
+    if (error) throw error;
+
+    let sent = 0;
+    let failed = 0;
+    let retried = 0;
+    let cancelled = 0;
+
+    await Promise.all(
+      (jobs ?? []).map(async (job: LarkJob) => {
+        try {
+          const { data: settings, error: settingsError } =
+            await db
+              .from("lark_integration_settings")
+              .select("enabled")
+              .eq("feature_key", job.notification_type)
+              .maybeSingle();
+
+          if (settingsError) throw settingsError;
+
+          const table = job.recipient_type === "open_id"
+            ? "lark_user_links"
+            : "lark_chat_links";
+
+          const column = job.recipient_type === "open_id"
+            ? "lark_open_id"
+            : "chat_id";
+
+          const { data: recipient, error: recipientError } =
+            await db
+              .from(table)
+              .select("*")
+              .eq(column, job.recipient_id)
+              .eq("enabled", true)
+              .maybeSingle();
+
+          if (recipientError) throw recipientError;
+
+          let allowed = Boolean(recipient);
+
+          if (recipient && job.recipient_type === "open_id") {
+            const { data: roles, error: roleError } = await db
+              .from("user_roles")
+              .select("role")
+              .eq("user_id", recipient.user_id)
+              .eq("status", "active")
+              .in("role", ["admin", "agent"])
+              .limit(1);
+
+            if (roleError) throw roleError;
+            allowed = Boolean(roles?.length);
+          }
+
+          if (
+            !allowed ||
+            (job.notification_type !== "test" && !settings?.enabled)
+          ) {
+            const { error: cancelError } = await db
+              .from("lark_notification_queue")
+              .update({
+                status: "cancelled",
+                processing_started_at: null,
+                last_error: "Feature or recipient disabled.",
+              })
+              .eq("id", job.id);
+
+            if (cancelError) throw cancelError;
+
+            cancelled++;
+            return;
+          }
+
+          const text = [
+            job.title,
+            "",
+            job.message,
+            ...(job.href?.startsWith("/") &&
+                !job.href.startsWith("//")
+              ? ["", `https://www.royalsbloodline.com${job.href}`]
+              : []),
+          ].join("\n");
+
+          const result = await sendLarkMessage({
+            receiveId: job.recipient_id,
+            receiveIdType: job.recipient_type,
+            text,
+            dedupeKey: job.id,
+          });
+
+          const { error: saveError } = await db
+            .from("lark_notification_queue")
+            .update({
+              status: "sent",
+              sent_at: new Date().toISOString(),
+              processing_started_at: null,
+              lark_message_id: result.messageId,
+              last_error: null,
+            })
+            .eq("id", job.id);
+
+          if (saveError) throw saveError;
+
+          sent++;
+        } catch (error) {
+          const exhausted =
+            job.attempts >= job.max_attempts;
+
+          const { error: retryError } = await db
+            .from("lark_notification_queue")
+            .update({
+              status: exhausted ? "failed" : "pending",
+              processing_started_at: null,
+              next_attempt_at: new Date(
+                Date.now() + 60000 * job.attempts
+              ).toISOString(),
+              last_error: error instanceof Error
+                ? error.message
+                : "Lark delivery failed.",
+            })
+            .eq("id", job.id);
+
+          if (retryError) throw retryError;
+
+          if (exhausted) failed++;
+          else retried++;
+        }
+      })
+    );
+
+    return NextResponse.json({
+      success: true,
+      claimed: jobs?.length ?? 0,
+      sent,
+      failed,
+      retried,
+      cancelled,
+    });
+  } catch {
+    return NextResponse.json(
+      { error: "Lark queue processing failed." },
+      { status: 500 }
+    );
+  }
+}
