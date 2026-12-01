@@ -4,6 +4,8 @@ import AccountLinking from "./AccountLinking";
 import GroupManagement from "./GroupManagement";
 import TestMessaging from "./TestMessaging";
 import AutomationToggle from "./AutomationToggle";
+import ReportConfiguration from "./ReportConfiguration";
+import ReportSchedule from "./ReportSchedule";
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/supabase/server";
 import { createAdminClient } from "@/app/supabase/admin";
@@ -297,25 +299,9 @@ export default async function LarkIntegrationPage() {
 
           <TestMessaging />
 
-          <div style={{
-            display: "grid",
-            gridTemplateColumns:
-              "repeat(auto-fit,minmax(200px,1fr))",
-            gap: 12,
-          }}>
-            {[
-              "Report Configuration",
-            ].map(title => (
-              <div key={title} style={{
-                padding: 18,
-                borderRadius: 14,
-                border: "1px solid rgba(201,151,50,0.12)",
-              }}>
-                <strong>{title}</strong>
-                <p style={muted}>Coming soon</p>
-              </div>
-            ))}
-          </div>
+          <ReportSchedule />
+
+          <ReportConfiguration />
         </section>
 
         <section style={panel}>

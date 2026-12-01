@@ -1,5 +1,6 @@
 import {
   authorizeLarkAnnouncement,
+  authorizeLarkAgentReport,
 } from "@/app/lib/lark/authorization";
 
 import { NextRequest, NextResponse } from "next/server";
@@ -112,6 +113,14 @@ export async function POST(request: NextRequest) {
             job.notification_type === "automated_announcements"
           ) {
             allowed = await authorizeLarkAnnouncement(job);
+          }
+
+          if (
+            allowed &&
+            settings?.enabled &&
+            job.notification_type === "agent_performance_reports"
+          ) {
+            allowed = await authorizeLarkAgentReport(job);
           }
 
           if (

@@ -135,3 +135,88 @@ export async function authorizeLarkAnnouncement(job: {
 
   return false;
 }
+
+export async function authorizeLarkAgentReport(job: {
+  id: string;
+  recipient_type: string;
+  recipient_id: string;
+}): Promise<boolean> {
+  if (job.recipient_type !== "open_id") {
+    return false;
+  }
+
+  const db = createAdminClient();
+
+  const { data: queued, error: queueError } = await db
+    .from("lark_notification_queue")
+    .select(`
+      status,
+      notification_type,
+      report_agent_user_id,
+      report_import_id,
+      report_manager
+    `)
+    .eq("id", job.id)
+    .maybeSingle();
+
+  if (queueError) throw queueError;
+
+  if (
+    !queued ||
+    queued.status !== "processing" ||
+    queued.notification_type !== "agent_performance_reports" ||
+    !queued.report_agent_user_id ||
+    !queued.report_import_id ||
+    !queued.report_manager
+  ) {
+    return false;
+  }
+
+  const [role, access, link, imported, settings] =
+    await Promise.all([
+      db.from("user_roles")
+        .select("user_id")
+        .eq("user_id", queued.report_agent_user_id)
+        .eq("role", "agent")
+        .eq("status", "active")
+        .maybeSingle(),
+
+      db.from("analytics_agent_access")
+        .select("backstage_manager")
+        .eq("user_id", queued.report_agent_user_id)
+        .eq("status", "active")
+        .maybeSingle(),
+
+      db.from("lark_user_links")
+        .select("lark_open_id")
+        .eq("user_id", queued.report_agent_user_id)
+        .eq("enabled", true)
+        .maybeSingle(),
+
+      db.from("backstage_imports")
+        .select("id")
+        .eq("id", queued.report_import_id)
+        .maybeSingle(),
+
+      db.from("lark_integration_settings")
+        .select("enabled")
+        .eq("feature_key", "agent_performance_reports")
+        .maybeSingle(),
+    ]);
+
+  for (const result of [
+    role, access, link, imported, settings
+  ]) {
+    if (result.error) throw result.error;
+  }
+
+  return Boolean(
+    role.data &&
+    access.data &&
+    link.data &&
+    imported.data &&
+    settings.data?.enabled &&
+    access.data.backstage_manager === queued.report_manager &&
+    link.data.lark_open_id === job.recipient_id
+  );
+}
