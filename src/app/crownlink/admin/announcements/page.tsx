@@ -100,6 +100,9 @@ export default async function AnnouncementsPage() {
       send_notification,
       send_discord,
       send_ios_push,
+      send_lark,
+      lark_delivery_mode,
+      lark_queued_count,
       ios_push_sent_count,
       ios_push_failed_count,
       ios_push_attempted_count,
@@ -125,6 +128,67 @@ export default async function AnnouncementsPage() {
     .eq("status", "active")
     .gte("event_date", new Date().toISOString().slice(0, 10))
     .order("event_date", { ascending: true });
+
+  const larkStats = new Map<string, {
+    sent: number;
+    failed: number;
+    pending: number;
+    cancelled: number;
+    total: number;
+  }>();
+
+  const larkAnnouncementIds = (announcements ?? [])
+    .filter(item => item.send_lark)
+    .map(item => item.id);
+
+  let larkHistoryError = false;
+
+  if (larkAnnouncementIds.length) {
+    const pageSize = 500;
+
+    for (let offset = 0; ; offset += pageSize) {
+      const { data: deliveries, error: deliveryError } =
+        await db
+          .from("lark_notification_queue")
+          .select("id, announcement_id, status")
+          .in("announcement_id", larkAnnouncementIds)
+          .order("id")
+          .range(offset, offset + pageSize - 1);
+
+      if (deliveryError) {
+        larkHistoryError = true;
+        break;
+      }
+
+      for (const delivery of deliveries ?? []) {
+        if (!delivery.announcement_id) continue;
+
+        const stats = larkStats.get(
+          delivery.announcement_id
+        ) ?? {
+          sent: 0,
+          failed: 0,
+          pending: 0,
+          cancelled: 0,
+          total: 0,
+        };
+
+        stats.total++;
+
+        if (delivery.status === "sent") stats.sent++;
+        else if (delivery.status === "failed") stats.failed++;
+        else if (delivery.status === "cancelled") stats.cancelled++;
+        else if (
+          delivery.status === "pending" ||
+          delivery.status === "processing"
+        ) stats.pending++;
+
+        larkStats.set(delivery.announcement_id, stats);
+      }
+
+      if (!deliveries || deliveries.length < pageSize) break;
+    }
+  }
 
   const agencyMap =
     new Map(
@@ -428,6 +492,53 @@ export default async function AnnouncementsPage() {
               </label>
 
 
+              <div style={{
+                padding: 16,
+                borderRadius: 14,
+                border: "1px solid rgba(201,151,50,0.16)",
+                display: "grid",
+                gap: 12,
+              }}>
+                <label style={checkLabelStyle}>
+                  <input
+                    type="checkbox"
+                    name="send_lark"
+                  />
+                  Send Lark notification
+                </label>
+
+                <label>
+                  <span style={labelStyle}>
+                    Lark Delivery Destination
+                  </span>
+
+                  <select
+                    name="lark_delivery_mode"
+                    defaultValue="dm"
+                    style={inputStyle}
+                  >
+                    <option value="dm">
+                      Private DMs to eligible staff
+                    </option>
+
+                    <option value="group">
+                      Designated Lark group chats
+                    </option>
+                  </select>
+                </label>
+
+                <p style={{
+                  color: "rgba(247,241,232,0.45)",
+                  fontSize: 11,
+                  lineHeight: 1.6,
+                  margin: 0,
+                }}>
+                  Lark delivery requires an enabled integration
+                  and verified recipients. Group delivery is
+                  available for everyone or a specific agency.
+                </p>
+              </div>
+
             </NotificationComposer>
           </section>
 
@@ -562,6 +673,16 @@ export default async function AnnouncementsPage() {
                             </span>
                           )}
 
+                          {announcement.send_lark && (
+                            <span style={badgeStyle}>
+                              Lark · {
+                                announcement.lark_delivery_mode === "group"
+                                  ? "Groups"
+                                  : "DMs"
+                              }
+                            </span>
+                          )}
+
                           {announcement.send_discord && (
                             <span
                               style={
@@ -598,6 +719,68 @@ export default async function AnnouncementsPage() {
                         >
                           {announcement.message}
                         </p>
+
+                        {announcement.send_lark && (
+                          <div style={{
+                            marginTop: 14,
+                            padding: 12,
+                            borderRadius: 12,
+                            border: "1px solid rgba(201,151,50,0.15)",
+                            background: "rgba(201,151,50,0.03)",
+                          }}>
+                            <p style={{
+                              color: "#d9b15c",
+                              fontSize: 11,
+                              fontWeight: 800,
+                              margin: "0 0 10px",
+                            }}>
+                              LARK DELIVERY STATUS
+                            </p>
+
+                            {larkHistoryError ? (
+                              <p style={{ color: "#fca5a5", fontSize: 11 }}>
+                                Delivery statistics unavailable.
+                              </p>
+                            ) : (
+                              <div style={{
+                                display: "flex",
+                                flexWrap: "wrap",
+                                gap: 14,
+                                fontSize: 11,
+                              }}>
+                                <span style={{ color: "#d9b15c" }}>
+                                  Queued: {
+                                    larkStats.get(announcement.id)?.total ?? 0
+                                  }
+                                </span>
+
+                                <span style={{ color: "#4ade80" }}>
+                                  Sent: {
+                                    larkStats.get(announcement.id)?.sent ?? 0
+                                  }
+                                </span>
+
+                                <span style={{ color: "#fbbf24" }}>
+                                  Pending: {
+                                    larkStats.get(announcement.id)?.pending ?? 0
+                                  }
+                                </span>
+
+                                <span style={{ color: "#fca5a5" }}>
+                                  Failed: {
+                                    larkStats.get(announcement.id)?.failed ?? 0
+                                  }
+                                </span>
+
+                                <span style={{ color: "#a3a3a3" }}>
+                                  Cancelled: {
+                                    larkStats.get(announcement.id)?.cancelled ?? 0
+                                  }
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        )}
 
                         {announcement.href && (
                           <p

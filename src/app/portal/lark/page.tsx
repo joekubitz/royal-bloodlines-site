@@ -3,6 +3,7 @@ import ConnectionTest from "./ConnectionTest";
 import AccountLinking from "./AccountLinking";
 import GroupManagement from "./GroupManagement";
 import TestMessaging from "./TestMessaging";
+import AutomationToggle from "./AutomationToggle";
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/supabase/server";
 import { createAdminClient } from "@/app/supabase/admin";
@@ -264,25 +265,24 @@ export default async function LarkIntegrationPage() {
                   </div>
                 </div>
 
-                <span style={{
-                  color: setting?.enabled
-                    ? "#4ade80" : "#a1a1aa",
-                  fontSize: 11,
-                  fontWeight: 800,
-                }}>
-                  {!setting
-                    ? "Unavailable"
-                    : setting.enabled
-                      ? "Enabled"
-                      : "Disabled"}
-                </span>
+                <AutomationToggle
+                  key={`${feature.key}:${setting?.enabled}`}
+                  featureKey={feature.key}
+                  title={feature.title}
+                  enabled={Boolean(setting?.enabled)}
+                  available={
+                    Boolean(setting) &&
+                    feature.key === "automated_announcements"
+                  }
+                />
               </div>
             );
           })}
 
           <p style={muted}>
-            Automation controls will become available
-            after connection testing.
+            Automations require successful Lark message testing.
+            Unfinished features cannot be activated.
+            The scheduled delivery processor is managed separately.
           </p>
         </section>
 

@@ -24,6 +24,12 @@ export default function NotificationComposer({
   const [recipientCount, setRecipientCount] =
     useState<number | null>(null);
 
+  const [larkCount, setLarkCount] =
+    useState<number | null>(null);
+
+  const [larkError, setLarkError] =
+    useState<string | null>(null);
+
   const formRef = useRef<HTMLFormElement>(null);
 
   async function checkRecipients() {
@@ -36,6 +42,8 @@ export default function NotificationComposer({
         new FormData(formRef.current)
       );
       setRecipientCount(result.count);
+      setLarkCount(result.larkCount);
+      setLarkError(result.larkError);
     } catch {
       setFeedback("Unable to calculate recipients.");
     } finally {
@@ -54,6 +62,8 @@ export default function NotificationComposer({
         setTitle(String(data.get("title") || ""));
         setMessage(String(data.get("message") || ""));
         setRecipientCount(null);
+        setLarkCount(null);
+        setLarkError(null);
         setFeedback("");
       }}
       onSubmit={async (event) => {
@@ -73,7 +83,8 @@ export default function NotificationComposer({
         if (
           !data.has("send_notification") &&
           !data.has("send_ios_push") &&
-          !data.has("send_discord")
+          !data.has("send_discord") &&
+          !data.has("send_lark")
         ) {
           setFeedback("Choose at least one delivery method.");
           return;
@@ -87,6 +98,13 @@ export default function NotificationComposer({
           const preview = await previewRecipients(data);
 
           setRecipientCount(preview.count);
+          setLarkCount(preview.larkCount);
+          setLarkError(preview.larkError);
+
+          if (data.has("send_lark") && preview.larkError) {
+            setFeedback(preview.larkError);
+            return;
+          }
 
           if (!preview.count) {
             setFeedback("No eligible recipients found.");
@@ -94,7 +112,10 @@ export default function NotificationComposer({
           }
 
           if (!window.confirm(
-            `Send this notification to ${preview.count} account(s)?`
+            `Publish this announcement? Eligible accounts: ${preview.count}.` +
+            (data.has("send_lark")
+              ? ` Lark destinations: ${preview.larkCount}.`
+              : "")
           )) return;
 
           const result = await createAnnouncement(data);
@@ -105,11 +126,18 @@ export default function NotificationComposer({
             `iOS accepted: ${result.iosPushSentCount}. ` +
             `iOS failed: ${result.iosPushFailedCount}. ` +
             `Discord sent: ${result.discordSentCount}. ` +
-            `Discord failed: ${result.discordFailedCount}.`
+            `Discord failed: ${result.discordFailedCount}. ` +
+            `Lark queued: ${result.larkQueuedCount}.` +
+            (result.larkQueueError
+              ? ` Warning: ${result.larkQueueError}`
+              : "")
           );
 
           requestIdRef.current = null;
           form.reset();
+          setRecipientCount(null);
+          setLarkCount(null);
+          setLarkError(null);
           setTitle("");
           setMessage("");
           router.refresh();
@@ -206,7 +234,19 @@ export default function NotificationComposer({
 
           {recipientCount !== null && (
             <p style={{ color: "#d9b15c" }}>
-              {recipientCount} eligible accounts
+              {recipientCount} eligible website accounts
+            </p>
+          )}
+
+          {larkCount !== null && (
+            <p style={{ color: "#d9b15c", fontSize: 12 }}>
+              {larkCount} eligible Lark destinations
+            </p>
+          )}
+
+          {larkError && (
+            <p style={{ color: "#fca5a5", fontSize: 12 }}>
+              {larkError}
             </p>
           )}
         </div>

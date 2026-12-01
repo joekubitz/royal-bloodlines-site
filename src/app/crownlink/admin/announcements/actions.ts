@@ -1,6 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import {
+  getLarkAnnouncementRecipients,
+  queueLarkAnnouncement,
+} from "@/app/lib/lark/announcements";
 import { sendApplePush } from "@/app/lib/apns";
 import { createClient } from "@/app/supabase/server";
 import { createAdminClient } from "@/app/supabase/admin";
@@ -402,7 +406,21 @@ export async function createAnnouncement(
     throw new Error("Please enter a valid internal website link.");
   }
 
-  if (!sendNotification && !sendIosPush && !sendDiscord) {
+  const sendLark =
+    formData.get("send_lark") === "on";
+
+  const larkDeliveryMode =
+    String(formData.get("lark_delivery_mode") || "dm");
+
+  if (
+    sendLark &&
+    larkDeliveryMode !== "dm" &&
+    larkDeliveryMode !== "group"
+  ) {
+    throw new Error("Invalid Lark delivery mode.");
+  }
+
+  if (!sendNotification && !sendIosPush && !sendDiscord && !sendLark) {
     throw new Error("Select at least one delivery method.");
   }
 
@@ -452,6 +470,19 @@ export async function createAnnouncement(
     );
   }
 
+  const larkRecipients = sendLark
+    ? await getLarkAnnouncementRecipients({
+        audience,
+        agencyId,
+        userIds: uniqueUserIds,
+        deliveryMode: larkDeliveryMode as "dm" | "group",
+      })
+    : [];
+
+  if (sendLark && !larkRecipients.length) {
+    throw new Error("No eligible Lark recipients.");
+  }
+
   // Initial broadcast safety limits.
   if (uniqueUserIds.length > 500) {
     throw new Error("Maximum 500 recipients per announcement.");
@@ -489,6 +520,10 @@ export async function createAnnouncement(
       send_discord:
         sendDiscord,
       send_ios_push: sendIosPush,
+      send_lark: sendLark,
+      lark_delivery_mode: sendLark
+        ? larkDeliveryMode
+        : null,
       status: "published",
       published_at:
         new Date().toISOString(),
@@ -509,6 +544,36 @@ export async function createAnnouncement(
       announcementError?.message ||
         "The announcement could not be created."
     );
+  }
+
+  let larkQueuedCount = 0;
+  let larkQueueError: string | null = null;
+
+  if (sendLark) {
+    try {
+      larkQueuedCount = await queueLarkAnnouncement({
+        announcementId: announcement.id,
+        recipients: larkRecipients,
+        title,
+        message,
+        href,
+      });
+
+      const { error: larkCountError } = await db
+        .from("crownlink_announcements")
+        .update({
+          lark_queued_count: larkQueuedCount,
+        })
+        .eq("id", announcement.id);
+
+      if (larkCountError) {
+        larkQueueError =
+          "Lark messages queued, but count recording failed.";
+      }
+    } catch {
+      larkQueueError =
+        "Lark queueing could not be confirmed. Check delivery history before retrying.";
+    }
   }
 
   let websiteNotificationCount =
@@ -733,6 +798,8 @@ export async function createAnnouncement(
     "/bloodline-arena/notifications"
   );
 
+  revalidatePath("/portal/lark");
+
   return {
     success: true,
     announcementId:
@@ -740,6 +807,9 @@ export async function createAnnouncement(
 
     recipientCount:
       uniqueUserIds.length,
+
+    larkQueuedCount,
+    larkQueueError,
 
     websiteNotificationCount,
     iosPushSentCount,
@@ -771,20 +841,68 @@ export async function previewRecipients(formData: FormData) {
     throw new Error("Invalid audience.");
   }
 
-  if (audience === "self") {
-    return { count: 1 };
+  if (audience === "agency" && !agencyId) {
+    throw new Error("Select an agency.");
   }
 
-  const recipients = await getRecipients({
-    db,
-    audience,
-    agencyId: audience === "agency" ? agencyId : null,
-  });
+  const recipients = audience === "self"
+    ? [{ user_id: user.id }]
+    : await getRecipients({
+        db,
+        audience,
+        agencyId: audience === "agency" ? agencyId : null,
+      });
+
+  const userIds = Array.from(
+    new Set(
+      recipients.map(recipient => recipient.user_id)
+        .filter(Boolean)
+    )
+  );
+
+  let larkCount = 0;
+  let larkError: string | null = null;
+
+  const sendLark = formData.get("send_lark") === "on";
+
+  if (sendLark) {
+    try {
+      const mode = String(
+        formData.get("lark_delivery_mode") || "dm"
+      );
+
+      if (mode !== "dm" && mode !== "group") {
+        throw new Error("Invalid Lark delivery mode.");
+      }
+
+      if (userIds.length > 500) {
+        throw new Error("Maximum 500 recipient accounts.");
+      }
+
+      const larkRecipients =
+        await getLarkAnnouncementRecipients({
+          audience,
+          agencyId: audience === "agency" ? agencyId : null,
+          userIds,
+          deliveryMode: mode,
+        });
+
+      larkCount = larkRecipients.length;
+
+      if (!larkCount) {
+        larkError = "No eligible Lark destinations.";
+      }
+
+    } catch (error) {
+      larkError = error instanceof Error
+        ? error.message
+        : "Unable to calculate Lark recipients.";
+    }
+  }
 
   return {
-    count: new Set(
-      recipients.map((recipient) => recipient.user_id)
-        .filter(Boolean)
-    ).size,
+    count: userIds.length,
+    larkCount,
+    larkError,
   };
 }

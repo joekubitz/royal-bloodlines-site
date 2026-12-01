@@ -1,3 +1,7 @@
+import {
+  authorizeLarkAnnouncement,
+} from "@/app/lib/lark/authorization";
+
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/app/supabase/admin";
 import { sendLarkMessage } from "@/app/lib/lark/client";
@@ -103,6 +107,14 @@ export async function POST(request: NextRequest) {
           }
 
           if (
+            allowed &&
+            settings?.enabled &&
+            job.notification_type === "automated_announcements"
+          ) {
+            allowed = await authorizeLarkAnnouncement(job);
+          }
+
+          if (
             !allowed ||
             (job.notification_type !== "test" && !settings?.enabled)
           ) {
@@ -111,7 +123,7 @@ export async function POST(request: NextRequest) {
               .update({
                 status: "cancelled",
                 processing_started_at: null,
-                last_error: "Feature or recipient disabled.",
+                last_error: "Feature disabled or recipient no longer authorized.",
               })
               .eq("id", job.id);
 
