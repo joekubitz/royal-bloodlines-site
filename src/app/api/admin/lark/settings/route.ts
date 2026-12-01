@@ -17,6 +17,7 @@ const availableFeatures = [
   "agent_performance_reports",
   "battle_scheduling",
   "creator_monitoring",
+  "new_creator_alerts",
 ];
 
 async function isAdmin() {
@@ -109,7 +110,8 @@ export async function PATCH(request: NextRequest) {
 
       if (
         featureKey === "agent_performance_reports" ||
-        featureKey === "creator_monitoring"
+        featureKey === "creator_monitoring" ||
+        featureKey === "new_creator_alerts"
       ) {
         const [roles, access, links] = await Promise.all([
           db.from("user_roles")

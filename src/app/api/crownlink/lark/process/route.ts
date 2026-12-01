@@ -1,3 +1,4 @@
+import { authorizeLarkNewCreatorAlert } from "@/app/lib/lark/new-creator-authorization";
 import { authorizeLarkMonitoringReport } from "@/app/lib/lark/monitoring-authorization";
 import { authorizeLarkBattleNotification } from "@/app/lib/lark/battle-authorization";
 
@@ -101,6 +102,7 @@ export async function POST(request: NextRequest) {
             "agent_performance_reports",
             "battle_scheduling",
             "creator_monitoring",
+            "new_creator_alerts",
           ];
 
           let allowed =
@@ -154,6 +156,14 @@ export async function POST(request: NextRequest) {
           }
 
           if (
+            allowed &&
+            settings?.enabled &&
+            job.notification_type === "new_creator_alerts"
+          ) {
+            allowed = await authorizeLarkNewCreatorAlert(job);
+          }
+
+          if (
             !allowed ||
             (job.notification_type !== "test" && !settings?.enabled)
           ) {
@@ -164,7 +174,42 @@ export async function POST(request: NextRequest) {
                 processing_started_at: null,
                 last_error: "Feature disabled or recipient no longer authorized.",
               })
-              .eq("id", job.id);
+              .eq("id", job.id)
+              .eq("status", "processing")
+              .eq("attempts", job.attempts);
+
+            if (cancelError) throw cancelError;
+
+            cancelled++;
+            return;
+          }
+
+
+
+          if (
+            (
+              job.notification_type === "battle_scheduling" &&
+              !(await authorizeLarkBattleNotification(job))
+            ) ||
+            (
+              job.notification_type === "new_creator_alerts" &&
+              !(await authorizeLarkNewCreatorAlert(job))
+            ) ||
+            (
+              job.notification_type === "creator_monitoring" &&
+              !(await authorizeLarkMonitoringReport(job))
+            )
+          ) {
+            const { error: cancelError } = await db
+              .from("lark_notification_queue")
+              .update({
+                status: "cancelled",
+                processing_started_at: null,
+                last_error: "Notification information changed before delivery.",
+              })
+              .eq("id", job.id)
+              .eq("status", "processing")
+              .eq("attempts", job.attempts);
 
             if (cancelError) throw cancelError;
 
@@ -182,27 +227,6 @@ export async function POST(request: NextRequest) {
               .single();
 
           if (currentError) throw currentError;
-
-          if (
-            job.notification_type === "battle_scheduling" &&
-            !(await authorizeLarkBattleNotification(job))
-          ) {
-            const { error: cancelError } = await db
-              .from("lark_notification_queue")
-              .update({
-                status: "cancelled",
-                processing_started_at: null,
-                last_error: "Battle information changed before delivery.",
-              })
-              .eq("id", job.id)
-              .eq("status", "processing")
-              .eq("attempts", job.attempts);
-
-            if (cancelError) throw cancelError;
-
-            cancelled++;
-            return;
-          }
 
           const text = [
             current.title,
@@ -230,7 +254,9 @@ export async function POST(request: NextRequest) {
               lark_message_id: result.messageId,
               last_error: null,
             })
-            .eq("id", job.id);
+            .eq("id", job.id)
+              .eq("status", "processing")
+              .eq("attempts", job.attempts);
 
           if (saveError) throw saveError;
 
@@ -251,7 +277,9 @@ export async function POST(request: NextRequest) {
                 ? error.message
                 : "Lark delivery failed.",
             })
-            .eq("id", job.id);
+            .eq("id", job.id)
+              .eq("status", "processing")
+              .eq("attempts", job.attempts);
 
           if (retryError) throw retryError;
 

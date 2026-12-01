@@ -1,3 +1,4 @@
+import NewCreatorConfiguration from "./NewCreatorConfiguration";
 import MonitoringConfiguration from "./MonitoringConfiguration";
 import BattleConfiguration from "./BattleConfiguration";
 import Link from "next/link";
@@ -310,6 +311,7 @@ export default async function LarkIntegrationPage() {
 
       <BattleConfiguration />
       <MonitoringConfiguration />
+      <NewCreatorConfiguration />
         </section>
 
         <section style={panel}>
