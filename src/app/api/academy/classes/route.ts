@@ -1,6 +1,6 @@
 
 import { NextResponse } from "next/server";
-import { createClient } from "@/app/supabase/server";
+import { getAcademyAuthenticatedUser } from "@/app/supabase/academy-auth";
 import { createAdminClient } from "@/app/supabase/admin";
 
 export const runtime = "nodejs";
@@ -18,17 +18,22 @@ type CreateClassBody = {
   starts_at?: string;
   ends_at?: string;
   max_students?: number;
+  completion_percentage?: number;
+  awards_certificate?: boolean;
+  certificate_title?: string;
+  awards_badge?: boolean;
+  badge_title?: string;
+  badge_icon?: string;
 };
 
 export async function POST(request: Request) {
   try {
     // 1. Authenticate using the existing website session.
-    const supabase = await createClient();
 
     const {
       data: { user },
       error: authError,
-    } = await supabase.auth.getUser();
+    } = await getAcademyAuthenticatedUser(request);
 
     if (authError || !user) {
       return NextResponse.json(
@@ -177,6 +182,52 @@ const visibility = "network";
       );
     }
 
+    const completionPercentage =
+      body.completion_percentage ?? 80;
+
+    const awardsCertificate =
+      body.awards_certificate ?? false;
+
+    const awardsBadge =
+      body.awards_badge ?? false;
+
+    const certificateTitle =
+      body.certificate_title ?? "";
+
+    const badgeTitle =
+      body.badge_title ?? "";
+
+    const badgeIcon =
+      body.badge_icon ?? "graduation-cap";
+
+    const allowedIcons = [
+      "graduation-cap",
+      "trophy",
+      "star",
+      "shield",
+      "crown",
+      "medal",
+    ];
+
+    if (
+      !Number.isInteger(completionPercentage) ||
+      completionPercentage < 1 ||
+      completionPercentage > 100 ||
+      typeof awardsCertificate !== "boolean" ||
+      typeof awardsBadge !== "boolean" ||
+      typeof certificateTitle !== "string" ||
+      certificateTitle.length > 120 ||
+      typeof badgeTitle !== "string" ||
+      badgeTitle.length > 120 ||
+      typeof badgeIcon !== "string" ||
+      !allowedIcons.includes(badgeIcon)
+    ) {
+      return NextResponse.json(
+        { error: "Invalid completion or award settings." },
+        { status: 400 }
+      );
+    }
+
     // 6. Save the class as a draft.
     const { data: createdClass, error: insertError } =
       await admin
@@ -191,6 +242,13 @@ const visibility = "network";
           starts_at: new Date(start).toISOString(),
           ends_at: new Date(end).toISOString(),
           max_students: capacity,
+          completion_percentage: completionPercentage,
+          awards_certificate: awardsCertificate,
+          certificate_title:
+            certificateTitle.trim() || null,
+          awards_badge: awardsBadge,
+          badge_title: badgeTitle.trim() || null,
+          badge_icon: badgeIcon,
           status: "draft",
         })
         .select("id, title, status")
@@ -216,14 +274,13 @@ const visibility = "network";
   }
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const supabase = await createClient();
 
     const {
       data: { user },
       error: authError,
-    } = await supabase.auth.getUser();
+    } = await getAcademyAuthenticatedUser(request);
 
     if (authError || !user) {
       return NextResponse.json(

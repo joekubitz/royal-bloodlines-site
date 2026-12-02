@@ -106,7 +106,8 @@ export async function POST(request: Request) {
   if (
     !UUID_REGEX.test(userId) ||
     typeof participantSid !== "string" ||
-    participantSid.length === 0
+    participantSid.length === 0 ||
+    participantSid.length > 200
   ) {
     console.error(
       "ROYALS ACADEMY WEBHOOK: Invalid participant identity."
@@ -158,76 +159,29 @@ export async function POST(request: Request) {
       timestamp * 1000
     ).toISOString();
 
-    // STEP 5: Record attendance through the
-    // existing Supabase database function.
+    // Record attendance and display name atomically.
+
+    const rawName = event.participant?.name;
+
+    const displayName = isValidDisplayName(rawName)
+      ? rawName.trim()
+      : null;
+
     const { error: attendanceError } =
       await admin.rpc(
-        "academy_record_attendance",
+        "academy_record_attendance_webhook",
         {
           p_class_id: classId,
           p_user_id: userId,
           p_participant_sid: participantSid,
           p_event_type: event.event,
           p_event_time: eventTime,
+          p_display_name: displayName,
         }
       );
 
     if (attendanceError) {
       throw attendanceError;
-    }
-
-    // STEP 6: Check if LiveKit provided the display name.
-    const rawName = event.participant?.name;
-
-    console.log("ACADEMY NAME DEBUG:", {
-      eventType: event.event,
-      hasName:
-        typeof rawName === "string" &&
-        rawName.trim().length > 0,
-      participantSid,
-    });
-
-    // STEP 7: Save the name to the attendance record.
-    if (isValidDisplayName(rawName)) {
-      const displayName = rawName.trim();
-
-      const {
-        data: updatedRows,
-        error: nameError,
-      } = await admin
-        .from("academy_attendance")
-        .update({
-          display_name: displayName,
-        })
-        .eq("class_id", classId)
-        .eq("user_id", userId)
-        .eq(
-          "livekit_participant_sid",
-          participantSid
-        )
-        .select("id");
-
-      if (nameError) {
-        throw nameError;
-      }
-
-      console.log("ACADEMY NAME SAVE RESULT:", {
-        eventType: event.event,
-        updatedCount: updatedRows?.length ?? 0,
-      });
-
-      // Supabase may report no error when zero
-      // database rows match an UPDATE statement.
-      if (!updatedRows || updatedRows.length === 0) {
-        throw new Error(
-          "Attendance record not found for display name update."
-        );
-      }
-    } else {
-      console.log("ACADEMY NAME SKIPPED:", {
-        eventType: event.event,
-        reason: "Name missing or failed validation.",
-      });
     }
 
     // STEP 8: Confirm successful webhook processing.

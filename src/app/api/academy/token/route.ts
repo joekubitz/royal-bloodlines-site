@@ -189,6 +189,30 @@ export async function POST(request: Request) {
 
     // Step 5: Enforce agency separation.
     const classAgencyId = academyClass.agency_id;
+
+    if (!classAgencyId) {
+      return NextResponse.json(
+        { error: "Classroom hosting agency is unavailable." },
+        { status: 403 }
+      );
+    }
+
+    const { data: hostAgency, error: hostError } =
+      await admin
+        .from("crownlink_agencies")
+        .select("id,status")
+        .eq("id", classAgencyId)
+        .maybeSingle();
+
+    if (hostError) throw hostError;
+
+    if (hostAgency?.status !== "active") {
+      return NextResponse.json(
+        { error: "Classroom hosting agency is inactive." },
+        { status: 403 }
+      );
+    }
+
     const userAgencyId = userRole.agency_id;
 
     const sameAgency =
@@ -237,6 +261,8 @@ export async function POST(request: Request) {
           await admin
             .from("academy_instructors")
             .select("id")
+          .eq("status", "approved")
+          .is("revoked_at", null)
             .eq("user_id", user.id)
             .eq("agency_id", classAgencyId)
             .maybeSingle();
@@ -299,6 +325,37 @@ export async function POST(request: Request) {
     const roomName = `academy-${academyClass.id}`;
 
    
+    const { data: currentClass, error: currentClassError } =
+      await admin
+        .from("academy_classes")
+        .select("status,starts_at,ends_at,actual_ended_at,room_closed_at")
+        .eq("id", classId)
+        .maybeSingle();
+
+    if (currentClassError) throw currentClassError;
+
+    const remainingSeconds = Math.floor(
+      (Date.parse(currentClass?.ends_at ?? "") - Date.now()) / 1000
+    );
+
+    if (
+      !currentClass ||
+      !["published", "live"].includes(currentClass.status) ||
+      currentClass.actual_ended_at ||
+      currentClass.room_closed_at ||
+      currentClass.starts_at !== academyClass.starts_at ||
+      currentClass.ends_at !== academyClass.ends_at ||
+      !Number.isFinite(remainingSeconds) ||
+      remainingSeconds <= 0
+    ) {
+      return NextResponse.json(
+        { error: "Classroom is closing or no longer available." },
+        { status: 403 }
+      );
+    }
+
+    const tokenLifetime = Math.min(300, remainingSeconds);
+
     const token = new AccessToken(apiKey, apiSecret, {
       // Keep the real authenticated user ID for security.
       identity: user.id,
@@ -306,7 +363,7 @@ export async function POST(request: Request) {
       // Use the name entered in the pre-join lobby.
       name: displayName,
 
-      ttl: "5m",
+      ttl: tokenLifetime,
     });
 
 
@@ -325,6 +382,7 @@ export async function POST(request: Request) {
         token: await token.toJwt(),
         serverUrl,
         roomName,
+        instructorId: academyClass.instructor_id,
         classMode: academyClass.class_mode,
         isInstructor,
         canPublish,

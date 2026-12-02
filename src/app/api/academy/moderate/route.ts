@@ -4,7 +4,7 @@ import {
   RoomServiceClient,
   TrackSource,
 } from "livekit-server-sdk";
-import { createClient } from "@/app/supabase/server";
+import { getAcademyAuthenticatedUser } from "@/app/supabase/academy-auth";
 import { createAdminClient } from "@/app/supabase/admin";
 
 export const runtime = "nodejs";
@@ -18,11 +18,10 @@ type Action = "mute" | "remove" | "end";
 export async function POST(request: Request) {
   try {
     // Authenticate using the existing website session.
-    const supabase = await createClient();
     const {
       data: { user },
       error: authError,
-    } = await supabase.auth.getUser();
+    } = await getAcademyAuthenticatedUser(request);
 
     if (authError || !user) {
       return NextResponse.json(
@@ -105,6 +104,8 @@ export async function POST(request: Request) {
         await admin
           .from("academy_instructors")
           .select("id")
+          .eq("status", "approved")
+          .is("revoked_at", null)
           .eq("user_id", user.id)
           .eq("agency_id", academyClass.agency_id)
           .maybeSingle();
@@ -165,10 +166,23 @@ export async function POST(request: Request) {
 
     // End the class and disconnect all participants.
     if (moderatorAction === "end") {
+      const endedAt = new Date().toISOString();
+
+      if (Date.parse(endedAt) <= Date.parse(academyClass.starts_at)) {
+        return NextResponse.json(
+          { error: "Class has not started. Cancel it instead." },
+          { status: 409 }
+        );
+      }
+
       const { data: updated, error: updateError } =
         await admin
           .from("academy_classes")
-          .update({ status: "completed" })
+          .update({
+            status: "completed",
+            completed_at: endedAt,
+            actual_ended_at: endedAt,
+          })
           .eq("id", classId)
           .in("status", ["published", "live"])
           .select("id")
@@ -189,9 +203,26 @@ export async function POST(request: Request) {
         await livekit.deleteRoom(roomName);
       }
 
+      const remainingRooms = await livekit.listRooms([roomName]);
+
+      if (remainingRooms.length > 0) {
+        throw new Error("Classroom closure could not be confirmed.");
+      }
+
+      const { error: closureError } = await admin
+        .from("academy_classes")
+        .update({
+          room_closed_at: new Date().toISOString(),
+        })
+        .eq("id", classId)
+        .eq("status", "completed")
+        .is("room_closed_at", null);
+
+      if (closureError) throw closureError;
+
       return NextResponse.json({
         success: true,
-        message: "Class ended for everyone.",
+        message: "Class ended. Attendance is pending finalization.",
       });
     }
 

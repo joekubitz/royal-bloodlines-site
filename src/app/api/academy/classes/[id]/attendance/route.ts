@@ -1,6 +1,6 @@
 
 import { NextResponse } from "next/server";
-import { createClient } from "@/app/supabase/server";
+import { getAcademyAuthenticatedUser } from "@/app/supabase/academy-auth";
 import { createAdminClient } from "@/app/supabase/admin";
 
 export const runtime = "nodejs";
@@ -71,12 +71,11 @@ export async function GET(
     }
 
     // 2. Authenticate the current website user.
-    const supabase = await createClient();
 
     const {
       data: { user },
       error: authError,
-    } = await supabase.auth.getUser();
+    } = await getAcademyAuthenticatedUser(request);
 
     if (authError || !user) {
       return NextResponse.json(
@@ -140,6 +139,8 @@ export async function GET(
         await admin
           .from("academy_instructors")
           .select("id")
+          .eq("status", "approved")
+          .is("revoked_at", null)
           .eq("user_id", user.id)
           .eq("agency_id", academyClass.agency_id)
           .maybeSingle();
