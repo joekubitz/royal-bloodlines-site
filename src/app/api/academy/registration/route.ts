@@ -117,14 +117,34 @@ export async function GET(request: Request) {
       });
     }
 
-    const { data: enrollments, error: enrollmentError } =
-      await admin
-        .from("academy_enrollments")
-        .select("class_id, user_id, status")
-        .in("class_id", ids)
-        .in("status", ["registered", "completed"]);
+    const enrollments: {
+      class_id: string;
+      user_id: string;
+      status: string;
+    }[] = [];
 
-    if (enrollmentError) throw enrollmentError;
+    const pageSize = 500;
+    let offset = 0;
+
+    while (true) {
+      const { data: page, error: enrollmentError } =
+        await admin
+          .from("academy_enrollments")
+          .select("class_id, user_id, status")
+          .in("class_id", ids)
+          .in("status", ["registered", "completed"])
+          .order("class_id")
+          .order("user_id")
+          .range(offset, offset + pageSize - 1);
+
+      if (enrollmentError) throw enrollmentError;
+
+      enrollments.push(...(page ?? []));
+
+      if (!page || page.length < pageSize) break;
+
+      offset += pageSize;
+    }
 
     const counts: Record<string, number> = {};
     const registrations: string[] = [];
