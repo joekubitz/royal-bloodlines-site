@@ -424,6 +424,18 @@ export async function POST(request: Request) {
         scheduleSlotId: match.schedule_slot_id,
         creatorOneId: match.creator_one_id,
         creatorTwoId: match.creator_two_id,
+        eventDate: dates.find(
+          (date) => date.id === match.event_date_id
+        )?.event_date ?? null,
+        slotTime: slots.find(
+          (slot) => slot.id === match.schedule_slot_id
+        )?.slot_time ?? null,
+        creatorOneDiamonds: creators.find(
+          (creator) => creator.userId === match.creator_one_id
+        )?.diamonds ?? 0,
+        creatorTwoDiamonds: creators.find(
+          (creator) => creator.userId === match.creator_two_id
+        )?.diamonds ?? 0,
       })),
     };
 
