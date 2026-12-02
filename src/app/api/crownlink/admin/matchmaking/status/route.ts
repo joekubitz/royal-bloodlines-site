@@ -1,13 +1,13 @@
 import { queueBattleNotification } from "@/app/lib/crownlink/queueBattleNotification";
 import { NextResponse } from "next/server";
-import { createClient } from "@/app/supabase/server";
+import { createRequestClient } from "@/app/supabase/request";
 import { createAdminClient } from "@/app/supabase/admin";
 
 type MatchAction = "approve" | "cancel";
 
 export async function POST(request: Request) {
   try {
-    const supabase = await createClient();
+    const supabase = await createRequestClient(request);
 
     const {
       data: { user },
