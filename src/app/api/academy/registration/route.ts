@@ -35,7 +35,10 @@ async function getAuthenticatedUser(request: Request) {
   return error ? null : data.user;
 }
 
-async function verifyAcademyUser(userId: string) {
+async function verifyAcademyUser(
+  userId: string,
+  readOnly = false
+) {
   const admin = createAdminClient();
 
   const { data: role, error: roleError } = await admin
@@ -49,9 +52,16 @@ async function verifyAcademyUser(userId: string) {
   if (
     !role ||
     role.status !== "active" ||
-    !["admin", "agent", "creator"].includes(role.role) ||
-    !role.agency_id
+    !["admin", "agent", "creator"].includes(role.role)
   ) {
+    return false;
+  }
+
+  if (readOnly && role.role === "admin") {
+    return true;
+  }
+
+  if (!role.agency_id) {
     return false;
   }
 
@@ -78,7 +88,7 @@ export async function GET(request: Request) {
       );
     }
 
-    if (!(await verifyAcademyUser(user.id))) {
+    if (!(await verifyAcademyUser(user.id, true))) {
       return NextResponse.json(
         { error: "Academy access is not available." },
         { status: 403 }
