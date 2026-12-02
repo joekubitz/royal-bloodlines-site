@@ -6,17 +6,31 @@ import { createAdminClient } from "@/app/supabase/admin";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+async function getAuthenticatedUser(request: Request) {
+  const authorization = request.headers.get("authorization");
+
+  if (authorization !== null) {
+    const token = authorization.match(/^Bearer\s+(\S+)$/i)?.[1];
+
+    if (!token) return null;
+
+    const admin = createAdminClient();
+    const { data, error } = await admin.auth.getUser(token);
+
+    return error ? null : data.user;
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getUser();
+
+  return error ? null : data.user;
+}
+
+export async function GET(request: Request) {
   try {
-    // Authenticate with existing website session.
-    const supabase = await createClient();
+    const user = await getAuthenticatedUser(request);
 
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
+    if (!user) {
       return NextResponse.json(
         { error: "Please sign in." },
         { status: 401 }
