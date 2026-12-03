@@ -188,6 +188,7 @@ export async function GET(
           last_month_days,
           last_month_hours,
           days_since_joining,
+          import_id,
           imported_at
         `)
         .eq(
@@ -221,6 +222,21 @@ export async function GET(
         );
       }
 
+      let reportingPeriod: string | null = null;
+
+      if (latestStats?.import_id) {
+        const { data: snapshot, error: snapshotError } =
+          await adminSupabase
+            .from("backstage_imports")
+            .select("data_period")
+            .eq("id", latestStats.import_id)
+            .maybeSingle();
+
+        if (snapshotError) throw snapshotError;
+
+        reportingPeriod = snapshot?.data_period ?? null;
+      }
+
       return NextResponse.json({
         success: true,
         state: "connected",
@@ -232,6 +248,7 @@ export async function GET(
             analyticsLink.approved_at,
         },
         stats: latestStats ?? null,
+        reporting_period: reportingPeriod,
         pendingRequest: null,
       });
     }
