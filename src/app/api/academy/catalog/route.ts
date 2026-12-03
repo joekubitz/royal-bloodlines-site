@@ -128,6 +128,46 @@ export async function GET(request: Request) {
       }
     );
 
+    // Include the private development classroom only
+    // for the explicitly authorized test administrator.
+    const testClassId = process.env.ACADEMY_TEST_CLASS_ID;
+
+    if (
+      process.env.VERCEL_ENV === "preview" &&
+      process.env.ACADEMY_LIVE_TEST_ENABLED === "true" &&
+      isAdmin &&
+      user.id === process.env.ACADEMY_TEST_USER_ID &&
+      testClassId
+    ) {
+      const { data: testClass, error: testError } =
+        await admin
+          .from("academy_classes")
+          .select(`
+            id,
+            title,
+            description,
+            agency_id,
+            class_mode,
+            visibility,
+            starts_at,
+            ends_at,
+            max_students,
+            status
+          `)
+          .eq("id", testClassId)
+          .eq("instructor_id", user.id)
+          .eq("visibility", "invite")
+          .eq("status", "published")
+          .gt("ends_at", new Date().toISOString())
+          .maybeSingle();
+
+      if (testError) throw testError;
+
+      if (testClass) {
+        visibleClasses.unshift(testClass);
+      }
+    }
+
     // Load official agency names.
     const { data: agencies, error: agenciesError } =
       await admin

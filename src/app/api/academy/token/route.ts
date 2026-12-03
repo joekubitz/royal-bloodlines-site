@@ -232,8 +232,14 @@ export async function POST(request: Request) {
         break;
 
       case "invite":
-        // Invitations will be implemented separately.
-        visibilityAllowed = false;
+        // Restricted development classroom.
+        visibilityAllowed =
+          process.env.VERCEL_ENV === "preview" &&
+          process.env.ACADEMY_LIVE_TEST_ENABLED === "true" &&
+          classId === process.env.ACADEMY_TEST_CLASS_ID &&
+          user.id === process.env.ACADEMY_TEST_USER_ID &&
+          isAdmin &&
+          academyClass.instructor_id === user.id;
         break;
 
       default:
