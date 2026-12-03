@@ -333,6 +333,7 @@ export async function GET(request: Request) {
         .select(
           "id, title, class_mode, visibility, status, agency_id, starts_at, ends_at, max_students"
         )
+        .neq("visibility", "invite")
         .order("starts_at", { ascending: true })
         .limit(100);
 
