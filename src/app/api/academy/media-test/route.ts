@@ -20,6 +20,14 @@ export async function POST(request: Request) {
       error: authError,
     } = await getAcademyAuthenticatedUser(request);
 
+    console.info("ACADEMY MEDIA TEST AUTH", {
+      authorizationPresent: request.headers.has("authorization"),
+      authenticationFailed: Boolean(authError),
+      userAuthenticated: Boolean(user),
+      configuredUserPresent: Boolean(process.env.ACADEMY_TEST_USER_ID),
+      userMatches: Boolean(user && user.id === process.env.ACADEMY_TEST_USER_ID),
+    });
+
     if (
       authError || !user ||
       user.id !== process.env.ACADEMY_TEST_USER_ID
