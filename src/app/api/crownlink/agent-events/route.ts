@@ -691,6 +691,17 @@ export async function GET(request: NextRequest) {
     /*
      * BUILD UPCOMING TEAM BATTLES
      */
+    const easternNow = new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "America/New_York",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    }).format(new Date()).replace(" ", "T");
+
     const teamBattles = matches
       .filter(
         (match) =>
@@ -808,6 +819,18 @@ export async function GET(request: NextRequest) {
         );
       });
 
+    const upcomingBattles = teamBattles.filter((battle) => {
+      if (!battle.event_date || !battle.slot_time) return false;
+
+      const date = battle.event_date;
+      const time = battle.slot_time.slice(0, 8).padEnd(8, ":00");
+
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+      if (!/^\d{2}:\d{2}:\d{2}$/.test(time)) return false;
+
+      return `${date}T${time}` >= easternNow;
+    });
+
     return NextResponse.json({
       success: true,
 
@@ -865,12 +888,12 @@ export async function GET(request: NextRequest) {
           ).size,
 
         upcoming_battles:
-          teamBattles.length,
+          new Set(upcomingBattles.map(battle => battle.id)).size,
       },
 
       creators: creatorResponse,
       events: eventResponse,
-      battles: teamBattles,
+      battles: upcomingBattles,
     });
   } catch (error) {
     console.error(
