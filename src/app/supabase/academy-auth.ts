@@ -5,7 +5,7 @@ export async function getAcademyAuthenticatedUser(request: Request) {
   const authorization = request.headers.get("authorization");
 
   if (authorization !== null) {
-    const match = authorization.match(/^Bearer ([^\\s]+)$/i);
+    const match = authorization.match(/^Bearer ([^\s]+)$/i);
 
     if (!match) {
       return {
