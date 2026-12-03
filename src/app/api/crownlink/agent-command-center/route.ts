@@ -64,6 +64,7 @@ export async function GET(request: NextRequest) {
         state: "not_connected",
         manager: null,
         managers: [],
+        manager_names: {},
         creators: [],
         reporting_period: null,
         imported_at: null,
@@ -132,6 +133,42 @@ export async function GET(request: NextRequest) {
       if (manager) visibleManagers.add(manager);
     }
 
+    const managerNames: Record<string, string> = {};
+
+    const { data: namedAccess, error: namedAccessError } = await admin
+      .from("analytics_agent_access")
+      .select("user_id, backstage_manager")
+      .eq("status", "active")
+      .in("backstage_manager", [...visibleManagers]);
+
+    if (namedAccessError) throw namedAccessError;
+
+    await Promise.all((namedAccess ?? []).map(async (entry) => {
+      const manager = normalize(entry.backstage_manager);
+
+      if (!visibleManagers.has(manager)) return;
+
+      const { data, error } = await admin.auth.admin.getUserById(
+        entry.user_id
+      );
+
+      if (error || !data.user) return;
+
+      const metadata = data.user.user_metadata ?? {};
+
+      const name = [
+        metadata.display_name,
+        metadata.full_name,
+        metadata.name
+      ].find(value =>
+        typeof value === "string" && value.trim().length > 0
+      );
+
+      if (typeof name === "string") {
+        managerNames[manager] = name.trim();
+      }
+    }));
+
     const { data: latest, error: importError } = await admin
       .from("backstage_imports")
       .select("id, data_period, imported_at, creator_count")
@@ -148,6 +185,7 @@ export async function GET(request: NextRequest) {
         state: "no_data",
         manager: ownManager,
         managers: [...visibleManagers],
+        manager_names: managerNames,
         creators: [],
         reporting_period: null,
         imported_at: null,
@@ -217,6 +255,7 @@ export async function GET(request: NextRequest) {
       state: "connected",
       manager: ownManager,
       managers: [...visibleManagers].sort(),
+      manager_names: managerNames,
       reporting_period: latest.data_period,
       imported_at: latest.imported_at,
       creators,
