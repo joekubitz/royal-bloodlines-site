@@ -155,12 +155,39 @@ export async function GET(request: NextRequest) {
 
     if (requesterError) throw requesterError;
 
+    let requesterDetails = requester;
+
+    if (!requester?.display_name?.trim() &&
+        !requester?.tiktok_username?.trim()) {
+      const { data, error } =
+        await db.auth.admin.getUserById(ticket.user_id);
+
+      const account = error ? null : data?.user;
+      const metadata = account?.user_metadata ?? {};
+
+      const name = [
+        metadata.display_name,
+        metadata.full_name,
+        metadata.name,
+        account?.email,
+      ].find(value =>
+        typeof value === "string" && value.trim().length > 0
+      );
+
+      requesterDetails = {
+        display_name: name ?? "Unknown Requester",
+        tiktok_username: requester?.tiktok_username ?? null,
+        agency_name: requester?.agency_name ?? null,
+      };
+    }
+
+
     return respond({
       success: true,
       writes_enabled: false,
       ticket: {
         ...ticket,
-        requester: requester ?? null,
+        requester: requesterDetails ?? null,
       },
       messages,
     });

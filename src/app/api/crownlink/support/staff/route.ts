@@ -129,6 +129,34 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    for (const userId of requesterIds) {
+      const profile = requesterMap.get(userId);
+
+      if (profile?.display_name?.trim() ||
+          profile?.tiktok_username?.trim()) continue;
+
+      const { data, error } =
+        await db.auth.admin.getUserById(userId);
+
+      const account = error ? null : data?.user;
+      const metadata = account?.user_metadata ?? {};
+
+      const name = [
+        metadata.display_name,
+        metadata.full_name,
+        metadata.name,
+        account?.email,
+      ].find(value =>
+        typeof value === "string" && value.trim().length > 0
+      );
+
+      requesterMap.set(userId, {
+        display_name: name ?? "Unknown Requester",
+        tiktok_username: profile?.tiktok_username ?? null,
+        agency_name: profile?.agency_name ?? null,
+      });
+    }
+
     const enrichedTickets = tickets.map(ticket => ({
       ...ticket,
       requester: requesterMap.get(ticket.user_id) ?? null,
