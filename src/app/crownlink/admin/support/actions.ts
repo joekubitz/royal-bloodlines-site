@@ -14,6 +14,17 @@ async function context(ticketId: string) {
     .select("user_id").eq("user_id", user.id).maybeSingle();
   if (error || !allowed) throw new Error("You do not have permission to manage support tickets.");
   const db = createAdminClient();
+  const { data: role, error: roleError } = await db
+    .from("user_roles")
+    .select("role,status")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (roleError || role?.role !== "admin" ||
+      role.status !== "active") {
+    throw new Error("Active administrator access is required.");
+  }
+
   const { data: ticket, error: ticketError } = await db.from("crownlink_support_tickets")
     .select("id,user_id,status,updated_at").eq("id", ticketId).single();
   if (ticketError || !ticket) throw new Error("Ticket could not be loaded.");
