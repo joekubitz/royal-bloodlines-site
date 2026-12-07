@@ -95,7 +95,6 @@ export async function GET(request: NextRequest) {
         message,
         status,
         priority,
-        admin_notes,
         created_at,
         updated_at,
         resolved_at
@@ -111,6 +110,14 @@ export async function GET(request: NextRequest) {
         error: "Ticket not found.",
       }, 404);
     }
+
+    const { data: privateNotes, error: notesError } = await db
+      .from("crownlink_support_internal_notes")
+      .select("notes")
+      .eq("ticket_id", ticket.id)
+      .maybeSingle();
+
+    if (notesError) throw notesError;
 
     const messages = [];
     const pageSize = 100;
@@ -187,6 +194,7 @@ export async function GET(request: NextRequest) {
       writes_enabled: false,
       ticket: {
         ...ticket,
+        admin_notes: privateNotes?.notes ?? null,
         requester: requesterDetails ?? null,
       },
       messages,

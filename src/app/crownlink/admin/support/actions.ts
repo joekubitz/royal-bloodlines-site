@@ -87,21 +87,34 @@ export async function replyToTicket(ticketId: string, reply: string) {
   return { warning };
 }
 
-export async function updateTicket(ticketId: string, status: keyof typeof labels, priority: string, adminNotes: string) {
+export async function updateTicket(ticketId: string, status: keyof typeof labels, priority: string, adminNotes: string, expectedUpdatedAt: string) {
   if (!["open", "in_progress", "resolved"].includes(status) ||
       !["low", "normal", "high", "urgent"].includes(priority) ||
+      typeof expectedUpdatedAt !== "string" ||
+      !Number.isFinite(Date.parse(expectedUpdatedAt)) ||
       typeof adminNotes !== "string" || adminNotes.length > 4000) throw new Error("Invalid ticket changes.");
-  const { db, ticket } = await context(ticketId);
-  const now = new Date().toISOString();
-  const changes: Record<string, string | null> = {
-    status, priority, admin_notes: adminNotes.trim() || null, updated_at: now,
-  };
-  if (status !== ticket.status) changes.resolved_at = status === "resolved" ? now : null;
-  let query = db.from("crownlink_support_tickets").update(changes).eq("id", ticketId);
-  query = ticket.updated_at ? query.eq("updated_at", ticket.updated_at) : query.is("updated_at", null);
-  const { data, error } = await query.select("id").maybeSingle();
-  if (error) throw new Error("The ticket could not be updated.");
-  if (!data) throw new Error("This ticket changed while you were saving. Refresh and try again.");
+  const { db, user, ticket } = await context(ticketId);
+
+  const { data, error } = await db.rpc(
+    "crownlink_manage_support_ticket_v2",
+    {
+      p_actor_id: user.id,
+      p_ticket_id: ticketId,
+      p_status: status,
+      p_priority: priority,
+      p_expected_updated_at: expectedUpdatedAt,
+      p_notes: adminNotes.trim(),
+    }
+  );
+
+  if (error?.code === "40001") {
+    throw new Error("This ticket changed. Refresh before saving.");
+  }
+
+  if (error || !data?.success) {
+    throw new Error("The ticket could not be updated.");
+  }
+
   const warning = status !== ticket.status
     ? await notify(db, ticket.user_id, ticketId, "Your support ticket status changed", `Your ticket is now ${labels[status]}.`)
     : "";

@@ -55,6 +55,8 @@ export async function PATCH(request: NextRequest) {
       !isUUID(body.ticketId) ||
       !SUPPORT_STATUSES.some(s => s === body.status) ||
       !SUPPORT_PRIORITIES.some(p => p === body.priority) ||
+      typeof body.notes !== "string" ||
+      body.notes.length > 4000 ||
       typeof body.expectedUpdatedAt !== "string" ||
       !Number.isFinite(Date.parse(body.expectedUpdatedAt))
     ) {
@@ -75,13 +77,14 @@ export async function PATCH(request: NextRequest) {
     }
 
     const { data, error } = await auth.admin.rpc(
-      "crownlink_manage_support_ticket",
+      "crownlink_manage_support_ticket_v2",
       {
         p_actor_id: auth.userId,
         p_ticket_id: body.ticketId,
         p_status: body.status,
         p_priority: body.priority,
         p_expected_updated_at: body.expectedUpdatedAt,
+        p_notes: body.notes.trim(),
       }
     );
 
