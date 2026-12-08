@@ -127,7 +127,7 @@ export async function GET(request: NextRequest) {
     ) return failure({ code: "22023" });
 
     const { data, error } = await auth.db.rpc(
-      "royals_connect_preview_history",
+      "royals_connect_preview_history_attachments",
       {
         p_actor_id: auth.user.id,
         p_conversation_id: conversationId,
