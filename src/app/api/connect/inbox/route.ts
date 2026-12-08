@@ -63,7 +63,7 @@ async function authenticate(request: NextRequest) {
 
   if (testerError || tester !== true) return null;
 
-  return { db, user };
+  return { db, user, allowed };
 }
 
 function failure(error: { code?: string } | null) {
@@ -104,9 +104,21 @@ export async function GET(request: NextRequest) {
 
       if (error) return failure(error);
 
+      const conversations = Array.isArray(data)
+        ? data.map(item => ({
+            ...item,
+            is_opponent_online:
+              item.kind === "direct" &&
+              isUUID(item.opponent_id) &&
+              auth.allowed.has(item.opponent_id.toLowerCase())
+                ? item.is_opponent_online ?? null
+                : null,
+          }))
+        : [];
+
       return respond({
         success: true,
-        conversations: data ?? [],
+        conversations,
         current_user_id: auth.user.id,
         writes_enabled:
           process.env.ROYALS_CONNECT_WRITES_ENABLED === "true",
@@ -151,8 +163,24 @@ export async function GET(request: NextRequest) {
 
     return respond({
       success: true,
-      messages: data ?? [],
-      typing_users: typingUsers ?? [],
+      messages: Array.isArray(data)
+        ? data.map(message => ({
+            ...message,
+            read_by: Array.isArray(message.read_by)
+              ? message.read_by.filter(
+                  (reader: { user_id?: unknown }) =>
+                    isUUID(reader.user_id) &&
+                    auth.allowed.has(reader.user_id.toLowerCase())
+                )
+              : [],
+          }))
+        : [],
+      typing_users: Array.isArray(typingUsers)
+        ? typingUsers.filter(member =>
+            isUUID(member.id) &&
+            auth.allowed.has(member.id.toLowerCase())
+          )
+        : [],
     });
 
   } catch {
