@@ -197,7 +197,7 @@ export async function POST(request: NextRequest) {
       }
 
       const { error } = await auth.db.rpc(
-        "royals_connect_mark_read",
+        "royals_connect_preview_read",
         {
           p_actor_id: auth.user.id,
           p_conversation_id: body.conversationId,
@@ -223,7 +223,7 @@ export async function POST(request: NextRequest) {
     ) return failure({ code: "22023" });
 
     const { data, error } = await auth.db.rpc(
-      "royals_connect_send_message",
+      "royals_connect_preview_send",
       {
         p_actor_id: auth.user.id,
         p_conversation_id: body.conversationId,

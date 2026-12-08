@@ -220,7 +220,7 @@ export async function POST(request: NextRequest) {
       }
 
       const { error } = await auth.db.rpc(
-        "royals_connect_group_action",
+        "royals_connect_preview_group_action",
         {
           p_actor_id: actor,
           p_conversation_id: body.conversationId,
@@ -242,7 +242,7 @@ export async function POST(request: NextRequest) {
       }
 
       const { error } = await auth.db.rpc(
-        "royals_connect_pin_message",
+        "royals_connect_preview_pin",
         {
           p_actor_id: actor,
           p_message_id: body.messageId,
@@ -273,7 +273,7 @@ export async function POST(request: NextRequest) {
       }
 
       const { error } = await auth.db.rpc(
-        "royals_connect_review_report",
+        "royals_connect_preview_review_report",
         {
           p_actor_id: actor,
           p_report_id: body.reportId,
@@ -303,7 +303,7 @@ export async function POST(request: NextRequest) {
       ) return failure("22023");
 
       const { data, error } = await auth.db.rpc(
-        "royals_connect_create_chat",
+        "royals_connect_preview_create_chat",
         {
           p_actor_id: actor,
           p_kind: body.kind,
@@ -341,7 +341,7 @@ export async function POST(request: NextRequest) {
       }
 
       const { error } = await auth.db.rpc(
-        "royals_connect_settings",
+        "royals_connect_preview_settings",
         {
           p_actor_id: actor,
           p_conversation_id: body.conversationId,
@@ -391,7 +391,7 @@ export async function POST(request: NextRequest) {
       }
 
       const { error } = await auth.db.rpc(
-        "royals_connect_message_action",
+        "royals_connect_preview_message_action",
         {
           p_actor_id: actor,
           p_message_id: body.messageId,
@@ -412,7 +412,7 @@ export async function POST(request: NextRequest) {
       ) return failure("22023");
 
       const { error } = await auth.db.rpc(
-        "royals_connect_block_member",
+        "royals_connect_preview_block",
         {
           p_actor_id: actor,
           p_target_id: body.targetId,
