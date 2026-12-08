@@ -138,9 +138,21 @@ export async function GET(request: NextRequest) {
 
     if (error) return failure(error);
 
+    const { data: typingUsers, error: typingError } =
+      await auth.db.rpc(
+        "royals_connect_preview_typing_users",
+        {
+          p_actor_id: auth.user.id,
+          p_conversation_id: conversationId,
+        }
+      );
+
+    if (typingError) return failure(typingError);
+
     return respond({
       success: true,
       messages: data ?? [],
+      typing_users: typingUsers ?? [],
     });
 
   } catch {
@@ -189,6 +201,25 @@ export async function POST(request: NextRequest) {
 
     if (accessError || access !== true) {
       return failure({ code: "42501" });
+    }
+
+    if (body.action === "typing") {
+      if (typeof body.typing !== "boolean") {
+        return failure({ code: "22023" });
+      }
+
+      const { error } = await auth.db.rpc(
+        "royals_connect_preview_typing",
+        {
+          p_actor_id: auth.user.id,
+          p_conversation_id: body.conversationId,
+          p_typing: body.typing,
+        }
+      );
+
+      if (error) return failure(error);
+
+      return respond({ success: true });
     }
 
     if (body.action === "read") {
