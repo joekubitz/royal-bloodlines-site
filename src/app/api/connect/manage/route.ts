@@ -75,6 +75,87 @@ export async function GET(request: NextRequest) {
 
     if (!auth) return failure("42501");
 
+
+    const operation =
+      request.nextUrl.searchParams.get("operation") ?? "directory";
+
+    const conversationId =
+      request.nextUrl.searchParams.get("conversationId");
+
+    if (operation === "members") {
+      if (!isUUID(conversationId)) return failure("22023");
+
+      const { data, error } = await auth.db.rpc(
+        "royals_connect_group_members",
+        {
+          p_actor_id: auth.user.id,
+          p_conversation_id: conversationId,
+        }
+      );
+
+      if (error) return failure(error.code);
+
+      return respond({
+        success: true,
+        members: data ?? [],
+      });
+    }
+
+    if (operation === "search" || operation === "pinned") {
+      const query =
+        request.nextUrl.searchParams.get("search") ?? "";
+
+      if (!isUUID(conversationId) || query.length > 200) {
+        return failure("22023");
+      }
+
+      const { data, error } = await auth.db.rpc(
+        "royals_connect_search_messages",
+        {
+          p_actor_id: auth.user.id,
+          p_conversation_id: conversationId,
+          p_search: query.trim(),
+          p_pinned_only: operation === "pinned",
+        }
+      );
+
+      if (error) return failure(error.code);
+
+      return respond({
+        success: true,
+        messages: data ?? [],
+      });
+    }
+
+    if (operation === "reports") {
+      const status =
+        request.nextUrl.searchParams.get("status") ?? "pending";
+
+      if (!["pending", "reviewed", "dismissed", "resolved"]
+          .includes(status)) {
+        return failure("22023");
+      }
+
+      const { data, error } = await auth.db.rpc(
+        "royals_connect_report_queue",
+        {
+          p_actor_id: auth.user.id,
+          p_status: status,
+        }
+      );
+
+      if (error) return failure(error.code);
+
+      return respond({
+        success: true,
+        reports: data ?? [],
+      });
+    }
+
+    if (operation !== "directory") {
+      return failure("22023");
+    }
+
     const search =
       request.nextUrl.searchParams.get("search") ?? "";
 
@@ -121,6 +202,93 @@ export async function POST(request: NextRequest) {
 
     const actor = auth.user.id;
 
+    if (["invite", "remove", "transfer", "leave"]
+        .includes(body.action)) {
+
+      if (!isUUID(body.conversationId)) {
+        return failure("22023");
+      }
+
+      if (
+        body.action !== "leave" &&
+        (
+          !isUUID(body.targetId) ||
+          !auth.allowed.has(body.targetId.toLowerCase())
+        )
+      ) {
+        return failure("22023");
+      }
+
+      const { error } = await auth.db.rpc(
+        "royals_connect_group_action",
+        {
+          p_actor_id: actor,
+          p_conversation_id: body.conversationId,
+          p_action: body.action,
+          p_target_id:
+            body.action === "leave" ? null : body.targetId,
+        }
+      );
+
+      if (error) return failure(error.code);
+
+      return respond({ success: true });
+    }
+
+    if (["pin", "unpin"].includes(body.action)) {
+
+      if (!isUUID(body.messageId)) {
+        return failure("22023");
+      }
+
+      const { error } = await auth.db.rpc(
+        "royals_connect_pin_message",
+        {
+          p_actor_id: actor,
+          p_message_id: body.messageId,
+          p_pinned: body.action === "pin",
+        }
+      );
+
+      if (error) return failure(error.code);
+
+      return respond({ success: true });
+    }
+
+    if (body.action === "moderate") {
+
+      if (
+        !isUUID(body.reportId) ||
+        !["review", "dismiss", "resolve", "remove_message"]
+          .includes(body.moderationAction) ||
+        (
+          body.notes != null &&
+          (
+            typeof body.notes !== "string" ||
+            body.notes.length > 2000
+          )
+        )
+      ) {
+        return failure("22023");
+      }
+
+      const { error } = await auth.db.rpc(
+        "royals_connect_review_report",
+        {
+          p_actor_id: actor,
+          p_report_id: body.reportId,
+          p_action: body.moderationAction,
+          p_notes: body.notes ?? null,
+        }
+      );
+
+      if (error) return failure(error.code);
+
+      return respond({ success: true });
+    }
+
+
+
     if (body.action === "create") {
       if (
         !["direct", "group"].includes(body.kind) ||
@@ -160,6 +328,18 @@ export async function POST(request: NextRequest) {
            body.value.length > 100))
       ) return failure("22023");
 
+
+      const { data: access, error: accessError } =
+        await auth.db.rpc("royals_connect_preview_access", {
+          p_actor_id: actor,
+          p_conversation_id: body.conversationId,
+          p_writing: false,
+        });
+
+      if (accessError || access !== true) {
+        return failure("42501");
+      }
+
       const { error } = await auth.db.rpc(
         "royals_connect_settings",
         {
@@ -185,6 +365,30 @@ export async function POST(request: NextRequest) {
           (typeof body.value !== "string" ||
            body.value.length > 10000))
       ) return failure("22023");
+
+
+      const { data: message, error: messageError } =
+        await auth.db
+          .from("royals_connect_messages")
+          .select("conversation_id")
+          .eq("id", body.messageId)
+          .is("deleted_at", null)
+          .maybeSingle();
+
+      if (messageError || !message) {
+        return failure("42501");
+      }
+
+      const { data: access, error: accessError } =
+        await auth.db.rpc("royals_connect_preview_access", {
+          p_actor_id: actor,
+          p_conversation_id: message.conversation_id,
+          p_writing: ["edit", "react"].includes(body.action),
+        });
+
+      if (accessError || access !== true) {
+        return failure("42501");
+      }
 
       const { error } = await auth.db.rpc(
         "royals_connect_message_action",
