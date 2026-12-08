@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   try {
     if (
       process.env.VERCEL_ENV !== "preview" ||
-      process.env.BATTLE_TEST_WRITES_ENABLED !== "true"
+      process.env.BATTLE_RESULTS_VALIDATION_ENABLED !== "true"
     ) {
       return respond({
         success: false,
@@ -91,6 +91,20 @@ export async function POST(request: Request) {
       }, 400);
     }
 
+    const { data: revision, error: revisionError } = await db.rpc(
+      "crownlink_battle_results_revision",
+      { p_match_id: body.matchId }
+    );
+
+    if (revisionError) throw revisionError;
+
+    if (!revision || revision !== body.expectedRevision) {
+      return respond({
+        success: false,
+        error: "Battle changed. Refresh before submitting."
+      }, 409);
+    }
+
     const { data: match, error: matchError } = await db
       .from("crownlink_matches")
       .select("id,event_id,status,creator_one_id,creator_two_id,creator_one_score,creator_two_score")
@@ -117,20 +131,6 @@ export async function POST(request: Request) {
       return respond({
         success: false,
         error: "Only approved battles can receive results."
-      }, 409);
-    }
-
-    const { data: revision, error: revisionError } = await db.rpc(
-      "crownlink_battle_results_revision",
-      { p_match_id: match.id }
-    );
-
-    if (revisionError) throw revisionError;
-
-    if (!revision || revision !== body.expectedRevision) {
-      return respond({
-        success: false,
-        error: "Battle changed. Refresh before submitting."
       }, 409);
     }
 
