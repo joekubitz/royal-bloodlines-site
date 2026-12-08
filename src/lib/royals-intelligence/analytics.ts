@@ -1,3 +1,4 @@
+import { buildDailyPlan } from "./daily-plan";
 import { generateRecommendations } from "./recommendations";
 
 type AnalyticsRow = {
@@ -45,9 +46,16 @@ export function buildCreatorIntelligence(
 ) {
   if (!period) return null;
 
-  return generateRecommendations({
+  const result = generateRecommendations({
     diamonds: numeric(row.diamonds),
     liveDays: numeric(row.live_days),
     liveHours,
   }, period, today);
+
+  if (!result) return null;
+
+  return {
+    ...result,
+    dailyPlan: buildDailyPlan(result.forecast),
+  };
 }
