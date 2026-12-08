@@ -15,6 +15,22 @@ function respond(body: object, status = 200) {
 }
 
 export async function POST(request: NextRequest) {
+  // Connect preview write safeguard
+  if (!request.headers.get("authorization")
+      ?.match(/^Bearer\s+\S+$/i)) {
+    return NextResponse.json({
+      success: false,
+      error: "Unauthorized.",
+    }, { status: 401 });
+  }
+
+  if (process.env.ROYALS_CONNECT_WRITES_ENABLED !== "true") {
+    return NextResponse.json({
+      success: false,
+      error: "Messaging is disabled.",
+    }, { status: 403 });
+  }
+
   try {
     if (
       process.env.VERCEL_ENV !== "preview" ||

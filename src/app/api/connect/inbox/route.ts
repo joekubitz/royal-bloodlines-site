@@ -138,6 +138,22 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  // Connect preview write safeguard
+  if (!request.headers.get("authorization")
+      ?.match(/^Bearer\s+\S+$/i)) {
+    return NextResponse.json({
+      success: false,
+      error: "Unauthorized.",
+    }, { status: 401 });
+  }
+
+  if (process.env.ROYALS_CONNECT_WRITES_ENABLED !== "true") {
+    return NextResponse.json({
+      success: false,
+      error: "Messaging is disabled.",
+    }, { status: 403 });
+  }
+
   try {
     const auth = await authenticate(request);
 
