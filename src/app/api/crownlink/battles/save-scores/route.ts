@@ -30,6 +30,16 @@ function textValue(value: unknown): string {
 }
 
 export async function POST(request: Request) {
+  if (process.env.VERCEL_ENV !== "production") {
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Battle result changes are locked outside production."
+      },
+      { status: 403 }
+    );
+  }
+
   try {
     const supabase = await createClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
