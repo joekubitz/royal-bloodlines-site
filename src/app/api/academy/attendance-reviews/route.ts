@@ -119,7 +119,19 @@ export async function GET(request: Request) {
           pendingReviews: reviews?.length ?? 0,
           pendingClasses: classes?.length ?? 0,
         },
-        writesEnabled: false,
+        writesEnabled:
+          process.env.VERCEL_ENV === "preview" &&
+          process.env.ACADEMY_ATTENDANCE_WRITES_ENABLED === "true" &&
+          Boolean(process.env.ACADEMY_TEST_CLASS_ID) &&
+          missingDepartures.every(
+            row => row.classId === process.env.ACADEMY_TEST_CLASS_ID
+          ) &&
+          (reviews ?? []).every(
+            row => row.class_id === process.env.ACADEMY_TEST_CLASS_ID
+          ) &&
+          (classes ?? []).every(
+            row => row.id === process.env.ACADEMY_TEST_CLASS_ID
+          ),
       },
       {
         headers: {
@@ -140,6 +152,7 @@ export async function GET(request: Request) {
 
 export async function PATCH(request: Request) {
   if (
+    process.env.VERCEL_ENV !== "preview" ||
     process.env.ACADEMY_ATTENDANCE_WRITES_ENABLED !== "true" ||
     !process.env.ACADEMY_TEST_CLASS_ID
   ) {

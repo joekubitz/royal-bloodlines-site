@@ -228,6 +228,7 @@ export async function GET(request: Request) {
         commitmentsLocked:
           item.status === "published" && registeredCount > 0,
         writesEnabled:
+          process.env.VERCEL_ENV === "preview" &&
           process.env.ACADEMY_CLASS_EDIT_ENABLED === "true" &&
           process.env.ACADEMY_TEST_CLASS_ID === classId,
       },

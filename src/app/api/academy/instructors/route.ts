@@ -11,6 +11,7 @@ const UUID =
 export async function PATCH(request: Request) {
   // Disabled until isolated testing is available.
   if (
+    process.env.VERCEL_ENV !== "preview" ||
     process.env.ACADEMY_INSTRUCTOR_WRITES_ENABLED !== "true"
   ) {
     return NextResponse.json(

@@ -9,7 +9,8 @@ const UUID =
 
 export async function PATCH(request: Request) {
   // Keep this endpoint disabled until isolated testing.
-  if (process.env.ACADEMY_CLASS_EDIT_ENABLED !== "true") {
+  if (process.env.VERCEL_ENV !== "preview" ||
+    process.env.ACADEMY_CLASS_EDIT_ENABLED !== "true") {
     return NextResponse.json(
       { error: "Class editing is currently disabled." },
       { status: 403 }
