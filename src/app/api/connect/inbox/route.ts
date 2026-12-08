@@ -59,7 +59,8 @@ function failure(error: { code?: string } | null) {
   const status =
     error?.code === "42501" ? 403 :
     error?.code === "22023" ? 400 :
-    error?.code === "23505" ? 409 : 500;
+    error?.code === "23505" ? 409 :
+    error?.code === "P4290" ? 429 : 500;
 
   return respond({
     success: false,
@@ -69,7 +70,9 @@ function failure(error: { code?: string } | null) {
         ? "Invalid messaging request."
         : status === 409
           ? "Message conflict. Refresh and try again."
-          : "Unable to complete messaging request.",
+          : status === 429
+            ? "Too many messages. Please wait a moment."
+            : "Unable to complete messaging request.",
   }, status);
 }
 
@@ -84,7 +87,7 @@ export async function GET(request: NextRequest) {
 
     if (conversationId === null) {
       const { data, error } = await auth.db.rpc(
-        "royals_connect_inbox",
+        "royals_connect_inbox_v2",
         { p_actor_id: auth.user.id }
       );
 
@@ -93,6 +96,14 @@ export async function GET(request: NextRequest) {
       return respond({
         success: true,
         conversations: data ?? [],
+        current_user_id: auth.user.id,
+        writes_enabled:
+          process.env.ROYALS_CONNECT_WRITES_ENABLED === "true",
+        writable_conversation_ids:
+          (process.env.ROYALS_CONNECT_TEST_CONVERSATION_IDS ?? "")
+            .split(",")
+            .map(id => id.trim().toLowerCase())
+            .filter(isUUID),
       });
     }
 
@@ -105,7 +116,7 @@ export async function GET(request: NextRequest) {
     ) return failure({ code: "22023" });
 
     const { data, error } = await auth.db.rpc(
-      "royals_connect_load_messages",
+      "royals_connect_load_messages_v2",
       {
         p_actor_id: auth.user.id,
         p_conversation_id: conversationId,
