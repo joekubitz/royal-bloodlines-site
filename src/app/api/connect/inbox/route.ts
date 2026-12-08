@@ -1,0 +1,209 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createRequestClient } from "@/app/supabase/request";
+import { createAdminClient } from "@/app/supabase/admin";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+function respond(body: object, status = 200) {
+  return NextResponse.json(body, {
+    status,
+    headers: { "Cache-Control": "private, no-store" },
+  });
+}
+
+function isUUID(value: unknown): value is string {
+  return typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
+async function authenticate(request: NextRequest) {
+  if (
+    process.env.VERCEL_ENV !== "preview" ||
+    process.env.ROYALS_CONNECT_ENABLED !== "true"
+  ) return null;
+
+  const session = await createRequestClient(request);
+  const { data: { user }, error } = await session.auth.getUser();
+
+  if (error || !user) return null;
+
+  const allowed = new Set(
+    (process.env.ROYALS_CONNECT_TEST_USER_IDS ?? "")
+      .split(",")
+      .map(id => id.trim().toLowerCase())
+      .filter(Boolean)
+  );
+
+  if (!allowed.has(user.id.toLowerCase())) return null;
+
+  const db = createAdminClient();
+
+  const { data: role, error: roleError } = await db
+    .from("user_roles")
+    .select("role,status")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (roleError) throw roleError;
+
+  if (
+    role?.status !== "active" ||
+    !["admin", "agent", "creator"].includes(role.role)
+  ) return null;
+
+  return { db, user };
+}
+
+function failure(error: { code?: string } | null) {
+  const status =
+    error?.code === "42501" ? 403 :
+    error?.code === "22023" ? 400 :
+    error?.code === "23505" ? 409 : 500;
+
+  return respond({
+    success: false,
+    error: status === 403
+      ? "Conversation unavailable."
+      : status === 400
+        ? "Invalid messaging request."
+        : status === 409
+          ? "Message conflict. Refresh and try again."
+          : "Unable to complete messaging request.",
+  }, status);
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    const auth = await authenticate(request);
+
+    if (!auth) return failure({ code: "42501" });
+
+    const conversationId =
+      request.nextUrl.searchParams.get("conversationId");
+
+    if (conversationId === null) {
+      const { data, error } = await auth.db.rpc(
+        "royals_connect_inbox",
+        { p_actor_id: auth.user.id }
+      );
+
+      if (error) return failure(error);
+
+      return respond({
+        success: true,
+        conversations: data ?? [],
+      });
+    }
+
+    const beforeId =
+      request.nextUrl.searchParams.get("beforeId");
+
+    if (
+      !isUUID(conversationId) ||
+      (beforeId !== null && !isUUID(beforeId))
+    ) return failure({ code: "22023" });
+
+    const { data, error } = await auth.db.rpc(
+      "royals_connect_load_messages",
+      {
+        p_actor_id: auth.user.id,
+        p_conversation_id: conversationId,
+        p_before_id: beforeId,
+        p_limit: 50,
+      }
+    );
+
+    if (error) return failure(error);
+
+    return respond({
+      success: true,
+      messages: data ?? [],
+    });
+
+  } catch {
+    return failure(null);
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const auth = await authenticate(request);
+
+    if (!auth) return failure({ code: "42501" });
+
+    if (
+      process.env.ROYALS_CONNECT_WRITES_ENABLED !== "true"
+    ) return failure({ code: "42501" });
+
+    const body = await request.json().catch(() => null);
+
+    if (!isUUID(body?.conversationId)) {
+      return failure({ code: "22023" });
+    }
+
+    // Restrict writes to explicitly designated test chats.
+    const testChats = new Set(
+      (process.env.ROYALS_CONNECT_TEST_CONVERSATION_IDS ?? "")
+        .split(",")
+        .map(id => id.trim().toLowerCase())
+        .filter(Boolean)
+    );
+
+    if (!testChats.has(body.conversationId.toLowerCase())) {
+      return failure({ code: "42501" });
+    }
+
+    if (body.action === "read") {
+      if (!isUUID(body.messageId)) {
+        return failure({ code: "22023" });
+      }
+
+      const { error } = await auth.db.rpc(
+        "royals_connect_mark_read",
+        {
+          p_actor_id: auth.user.id,
+          p_conversation_id: body.conversationId,
+          p_message_id: body.messageId,
+        }
+      );
+
+      if (error) return failure(error);
+
+      return respond({ success: true });
+    }
+
+    if (
+      body.action !== "send" ||
+      !isUUID(body.clientMessageId) ||
+      typeof body.message !== "string" ||
+      !body.message.trim() ||
+      body.message.length > 10000 ||
+      (
+        body.replyToId != null &&
+        !isUUID(body.replyToId)
+      )
+    ) return failure({ code: "22023" });
+
+    const { data, error } = await auth.db.rpc(
+      "royals_connect_send_message",
+      {
+        p_actor_id: auth.user.id,
+        p_conversation_id: body.conversationId,
+        p_client_message_id: body.clientMessageId,
+        p_body: body.message,
+        p_reply_to_id: body.replyToId ?? null,
+      }
+    );
+
+    if (error) return failure(error);
+
+    return respond({
+      success: true,
+      message: data,
+    });
+
+  } catch {
+    return failure(null);
+  }
+}
