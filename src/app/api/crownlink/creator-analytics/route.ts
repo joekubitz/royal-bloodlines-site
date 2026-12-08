@@ -1,3 +1,4 @@
+import { buildCreatorIntelligence } from "@/lib/royals-intelligence/analytics";
 import { NextRequest, NextResponse } from "next/server";
 
 import { createClient } from "@/app/supabase/server";
@@ -249,6 +250,9 @@ export async function GET(
         },
         stats: latestStats ?? null,
         reporting_period: reportingPeriod,
+        intelligence: latestStats
+          ? buildCreatorIntelligence(latestStats, reportingPeriod)
+          : null,
         pendingRequest: null,
       });
     }
