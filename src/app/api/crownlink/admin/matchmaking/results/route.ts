@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/app/supabase/server";
+import { createRequestClient } from "@/app/supabase/request";
 import { createAdminClient } from "@/app/supabase/admin";
 import { syncAttendanceEnforcement } from "@/app/lib/crownlink/syncAttendanceEnforcement";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 type AttendanceStatus =
   | "unmarked"
@@ -101,6 +104,16 @@ function validateAttendance(
  * SAVE RESULTS + ATTENDANCE
  */
 export async function POST(request: Request) {
+  if (request.headers.has("authorization")) {
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Mobile result changes are not enabled."
+      },
+      { status: 403 }
+    );
+  }
+
   if (process.env.VERCEL_ENV !== "production") {
     return NextResponse.json(
       {
@@ -112,7 +125,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const supabase = await createClient();
+    const supabase = await createRequestClient(request);
 
     const {
       data: { user },
@@ -580,7 +593,7 @@ export async function POST(request: Request) {
  */
 export async function GET(request: Request) {
   try {
-    const supabase = await createClient();
+    const supabase = await createRequestClient(request);
 
     const {
       data: { user },
@@ -792,6 +805,8 @@ export async function GET(request: Request) {
 
       match,
 
+      writes_enabled: false,
+
       attendance:
         attendance ?? [],
 
@@ -800,6 +815,10 @@ export async function GET(request: Request) {
 
       enforcement:
         enforcementRows ?? [],
+    }, {
+      headers: {
+        "Cache-Control": "private, no-store"
+      }
     });
   } catch (error) {
     console.error(
