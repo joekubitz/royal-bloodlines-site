@@ -31,7 +31,10 @@ export async function GET(request: Request) {
     );
   }
 
-  if (process.env.ACADEMY_FINALIZATION_ENABLED !== "true") {
+  if (
+    process.env.VERCEL_ENV !== "preview" ||
+    process.env.ACADEMY_FINALIZATION_ENABLED !== "true"
+  ) {
     return NextResponse.json({
       success: true,
       enabled: false,
