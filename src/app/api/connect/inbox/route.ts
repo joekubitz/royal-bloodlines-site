@@ -18,6 +18,9 @@ function isUUID(value: unknown): value is string {
 }
 
 async function authenticate(request: NextRequest) {
+  if (!request.headers.get("authorization")
+      ?.match(/^Bearer\s+\S+$/i)) return null;
+
   if (
     process.env.VERCEL_ENV !== "preview" ||
     process.env.ROYALS_CONNECT_ENABLED !== "true"
@@ -51,6 +54,14 @@ async function authenticate(request: NextRequest) {
     role?.status !== "active" ||
     !["admin", "agent", "creator"].includes(role.role)
   ) return null;
+
+
+  const { data: tester, error: testerError } =
+    await db.rpc("royals_connect_is_tester", {
+      p_user_id: user.id,
+    });
+
+  if (testerError || tester !== true) return null;
 
   return { db, user };
 }
@@ -87,7 +98,7 @@ export async function GET(request: NextRequest) {
 
     if (conversationId === null) {
       const { data, error } = await auth.db.rpc(
-        "royals_connect_inbox_v2",
+        "royals_connect_preview_inbox",
         { p_actor_id: auth.user.id }
       );
 
@@ -100,10 +111,10 @@ export async function GET(request: NextRequest) {
         writes_enabled:
           process.env.ROYALS_CONNECT_WRITES_ENABLED === "true",
         writable_conversation_ids:
-          (process.env.ROYALS_CONNECT_TEST_CONVERSATION_IDS ?? "")
-            .split(",")
-            .map(id => id.trim().toLowerCase())
-            .filter(isUUID),
+          Array.isArray(data)
+            ? data.filter(item => item.can_send === true)
+                .map(item => item.id)
+            : [],
       });
     }
 
@@ -116,7 +127,7 @@ export async function GET(request: NextRequest) {
     ) return failure({ code: "22023" });
 
     const { data, error } = await auth.db.rpc(
-      "royals_connect_load_messages_v2",
+      "royals_connect_preview_history",
       {
         p_actor_id: auth.user.id,
         p_conversation_id: conversationId,
@@ -169,15 +180,14 @@ export async function POST(request: NextRequest) {
       return failure({ code: "22023" });
     }
 
-    // Restrict writes to explicitly designated test chats.
-    const testChats = new Set(
-      (process.env.ROYALS_CONNECT_TEST_CONVERSATION_IDS ?? "")
-        .split(",")
-        .map(id => id.trim().toLowerCase())
-        .filter(Boolean)
-    );
+    const { data: access, error: accessError } =
+      await auth.db.rpc("royals_connect_preview_access", {
+        p_actor_id: auth.user.id,
+        p_conversation_id: body.conversationId,
+        p_writing: body.action === "send",
+      });
 
-    if (!testChats.has(body.conversationId.toLowerCase())) {
+    if (accessError || access !== true) {
       return failure({ code: "42501" });
     }
 
