@@ -45,7 +45,8 @@ export async function PATCH(request: Request) {
 
     if (
       role?.role !== "admin" ||
-      role.status !== "active"
+      role.status !== "active" ||
+      user.id !== process.env.ACADEMY_TEST_USER_ID
     ) {
       return NextResponse.json(
         { error: "Administrator access required." },

@@ -39,6 +39,12 @@ export async function GET(request: Request) {
       );
     }
 
+    const previewTesting =
+      process.env.VERCEL_ENV === "preview" &&
+      process.env.ACADEMY_ATTENDANCE_WRITES_ENABLED === "true" &&
+      Boolean(process.env.ACADEMY_TEST_CLASS_ID) &&
+      user.id === process.env.ACADEMY_TEST_USER_ID;
+
     const { data: classes, error: classError } =
       await admin
         .from("academy_classes")
@@ -48,7 +54,15 @@ export async function GET(request: Request) {
         .eq("status", "completed")
         .is("finalized_at", null)
         .order("ends_at", { ascending: false })
-        .limit(100);
+        .limit(100)
+        .then(result => ({
+          ...result,
+          data: previewTesting
+            ? result.data?.filter(
+                row => row.id === process.env.ACADEMY_TEST_CLASS_ID
+              ) ?? []
+            : result.data,
+        }));
 
     if (classError) throw classError;
 
@@ -60,7 +74,15 @@ export async function GET(request: Request) {
         )
         .eq("status", "pending")
         .order("created_at", { ascending: false })
-        .limit(200);
+        .limit(200)
+        .then(result => ({
+          ...result,
+          data: previewTesting
+            ? result.data?.filter(
+                row => row.class_id === process.env.ACADEMY_TEST_CLASS_ID
+              ) ?? []
+            : result.data,
+        }));
 
     if (reviewError) throw reviewError;
 
@@ -119,19 +141,7 @@ export async function GET(request: Request) {
           pendingReviews: reviews?.length ?? 0,
           pendingClasses: classes?.length ?? 0,
         },
-        writesEnabled:
-          process.env.VERCEL_ENV === "preview" &&
-          process.env.ACADEMY_ATTENDANCE_WRITES_ENABLED === "true" &&
-          Boolean(process.env.ACADEMY_TEST_CLASS_ID) &&
-          missingDepartures.every(
-            row => row.classId === process.env.ACADEMY_TEST_CLASS_ID
-          ) &&
-          (reviews ?? []).every(
-            row => row.class_id === process.env.ACADEMY_TEST_CLASS_ID
-          ) &&
-          (classes ?? []).every(
-            row => row.id === process.env.ACADEMY_TEST_CLASS_ID
-          ),
+        writesEnabled: previewTesting,
       },
       {
         headers: {
@@ -187,7 +197,8 @@ export async function PATCH(request: Request) {
 
     if (
       role?.role !== "admin" ||
-      role.status !== "active"
+      role.status !== "active" ||
+      user.id !== process.env.ACADEMY_TEST_USER_ID
     ) {
       return NextResponse.json(
         { error: "Administrator access required." },
