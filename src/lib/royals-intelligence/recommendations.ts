@@ -41,6 +41,26 @@ export function generateRecommendations(
     });
   }
 
+  if (compliance.remainingDays !== null &&
+      compliance.remainingDays > 0) {
+    recommendations.push({
+      id: "remaining-live-days",
+      title: "Build your LIVE routine",
+      message: `As of your latest report, you need ${compliance.remainingDays} more qualifying LIVE days this month.`,
+      severity: "info",
+    });
+  }
+
+  if (compliance.remainingHours !== null &&
+      compliance.remainingHours > 0) {
+    recommendations.push({
+      id: "remaining-live-hours",
+      title: "Work toward your LIVE hour goal",
+      message: `You have approximately ${compliance.remainingHours.toFixed(1)} LIVE hours remaining toward your monthly requirement, based on your latest report.`,
+      severity: "info",
+    });
+  }
+
   if (reporting.canForecast) {
     if (
       forecast.projectedLiveDays !== null &&
