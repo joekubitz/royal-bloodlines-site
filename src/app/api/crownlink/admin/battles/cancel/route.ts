@@ -1,6 +1,7 @@
+import { battlePreviewGuard } from "../../_lib/battle-preview";
 import { queueBattleNotification } from "@/app/lib/crownlink/queueBattleNotification";
 import { NextResponse } from "next/server";
-import { createClient } from "@/app/supabase/server";
+import { createRequestClient } from "@/app/supabase/request";
 import { createAdminClient } from "@/app/supabase/admin";
 
 type CancelMode =
@@ -11,7 +12,7 @@ type CancelMode =
 
 export async function POST(request: Request) {
   try {
-    const supabase = await createClient();
+    const supabase = await createRequestClient(request);
 
     const {
       data: { user },
@@ -96,6 +97,9 @@ export async function POST(request: Request) {
       );
     }
 
+    const blocked = battlePreviewGuard(user.id, match.event_id);
+    if (blocked) return blocked;
+
     if (match.status !== "approved") {
       return NextResponse.json(
         {
@@ -122,7 +126,7 @@ export async function POST(request: Request) {
     }
 
     // Notify both creators after a successful cancellation.
-    if (match.status === "approved") {
+    if (match.status === "approved" && process.env.VERCEL_ENV === "production") {
       await Promise.allSettled(
         [...new Set([
           match.creator_one_id,

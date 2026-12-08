@@ -1,3 +1,4 @@
+import { battlePreviewGuard } from "../../_lib/battle-preview";
 
 import { NextResponse } from "next/server";
 import { createRequestClient } from "@/app/supabase/request";
@@ -100,6 +101,11 @@ export async function POST(request: Request) {
     }
 
     const signup = signups[0];
+
+    const blocked = battlePreviewGuard(user.id, signup.event_id);
+    if (blocked) return blocked;
+
+
 
     if (signup.status !== "signed_up") {
       return NextResponse.json(

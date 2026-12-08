@@ -1,3 +1,4 @@
+import { battlePreviewGuard } from "../../_lib/battle-preview";
 import { NextResponse } from "next/server";
 import { createRequestClient } from "@/app/supabase/request";
 import { createAdminClient } from "@/app/supabase/admin";
@@ -294,6 +295,10 @@ export async function POST(request: Request) {
     const preview = body.preview === true;
     if (!eventId) return NextResponse.json({ error: "Event ID is required." }, { status: 400 });
 
+    const blockedRequest = battlePreviewGuard(user.id, eventId);
+    if (blockedRequest) return blockedRequest;
+
+
     const db = createAdminClient();
     const { data: event, error: eventError } = await db
       .from("crownlink_events")
@@ -464,7 +469,9 @@ export async function POST(request: Request) {
 
     // Existing behavior: notify only after the new matches are saved.
     const notificationResults = await Promise.allSettled(
-      created.map((match) => sendMatchApprovedDiscordNotifications(match.id))
+      process.env.VERCEL_ENV === "production"
+        ? created.map((match) => sendMatchApprovedDiscordNotifications(match.id))
+        : []
     );
     const notifications = notificationResults.reduce(
       (acc, result) => {

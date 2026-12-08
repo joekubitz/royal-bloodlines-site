@@ -1,3 +1,4 @@
+import { battlePreviewGuard } from "../../_lib/battle-preview";
 import { NextResponse } from "next/server";
 import { createRequestClient } from "@/app/supabase/request";
 import { createAdminClient } from "@/app/supabase/admin";
@@ -89,6 +90,9 @@ export async function POST(request: Request) {
         { status: 404 }
       );
     }
+
+    const blocked = battlePreviewGuard(user.id, signup.event_id);
+    if (blocked) return blocked;
 
     if (
       signup.status !== "removed"
