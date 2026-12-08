@@ -854,17 +854,18 @@ export async function GET(request: Request) {
         match.creator_two_score !== results?.creator_two_score
       );
 
-    const displayResults = results ?? (
-      hasImportedScores
+    const displayResults = hasManualScores
+      ? results
+      : hasImportedScores
         ? {
+            ...results,
             creator_one_score: match.creator_one_score,
             creator_two_score: match.creator_two_score,
-            admin_notes: null,
-            score_screenshot_url: null,
-            updated_at: null
+            admin_notes: results?.admin_notes ?? null,
+            score_screenshot_url: results?.score_screenshot_url ?? null,
+            updated_at: results?.updated_at ?? null
           }
-        : null
-    );
+        : results;
 
     return NextResponse.json({
       success: true,
