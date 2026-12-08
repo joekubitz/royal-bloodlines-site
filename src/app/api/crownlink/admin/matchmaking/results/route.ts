@@ -597,7 +597,10 @@ export async function GET(request: Request) {
 
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await supabase.auth.getUser(
+      request.headers.get("authorization")
+        ?.match(/^Bearer\s+(\S+)$/i)?.[1]
+    );
 
     if (!user) {
       return NextResponse.json(
@@ -663,14 +666,30 @@ export async function GET(request: Request) {
       createAdminClient();
 
     const {
+      data: initialRevision,
+      error: initialRevisionError,
+    } = await adminSupabase.rpc(
+      "crownlink_battle_results_revision",
+      { p_match_id: matchId }
+    );
+
+    if (initialRevisionError) {
+      throw initialRevisionError;
+    }
+
+    const {
       data: match,
       error: matchError,
     } = await adminSupabase
       .from("crownlink_matches")
       .select(`
         id,
+        event_id,
+        status,
         creator_one_id,
-        creator_two_id
+        creator_two_id,
+        creator_one_score,
+        creator_two_score
       `)
       .eq("id", matchId)
       .single();
@@ -704,6 +723,7 @@ export async function GET(request: Request) {
         status,
         replacement_user_id,
         replacement_name,
+        replacement_score,
         admin_notes,
         updated_by,
         updated_at
@@ -800,10 +820,73 @@ export async function GET(request: Request) {
       );
     }
 
+    const {
+      data: finalRevision,
+      error: revisionError,
+    } = await adminSupabase.rpc(
+      "crownlink_battle_results_revision",
+      { p_match_id: matchId }
+    );
+
+    if (revisionError) throw revisionError;
+
+    if (!finalRevision ||
+        initialRevision !== finalRevision) {
+      return NextResponse.json({
+        success: false,
+        error: "Battle results changed while loading. Refresh and try again."
+      }, { status: 409 });
+    }
+
+    const hasImportedScores =
+      match.creator_one_score != null ||
+      match.creator_two_score != null;
+
+    const hasManualScores =
+      results?.creator_one_score != null ||
+      results?.creator_two_score != null;
+
+    const scoreConflict =
+      hasImportedScores &&
+      hasManualScores &&
+      (
+        match.creator_one_score !== results?.creator_one_score ||
+        match.creator_two_score !== results?.creator_two_score
+      );
+
+    const displayResults = results ?? (
+      hasImportedScores
+        ? {
+            creator_one_score: match.creator_one_score,
+            creator_two_score: match.creator_two_score,
+            admin_notes: null,
+            score_screenshot_url: null,
+            updated_at: null
+          }
+        : null
+    );
+
     return NextResponse.json({
       success: true,
 
       match,
+
+      revision: finalRevision,
+
+      score_conflict: scoreConflict,
+
+      score_source: hasImportedScores && hasManualScores
+        ? "both"
+        : hasImportedScores
+          ? "imported"
+          : hasManualScores
+            ? "manual"
+            : "none",
+
+      imported_scores: {
+        creator_one_score: match.creator_one_score,
+        creator_two_score: match.creator_two_score
+      },
 
       writes_enabled: false,
 
@@ -811,7 +894,7 @@ export async function GET(request: Request) {
         attendance ?? [],
 
       results:
-        results ?? null,
+        displayResults,
 
       enforcement:
         enforcementRows ?? [],
