@@ -222,6 +222,20 @@ export async function POST(request: Request) {
 
     const admin = createAdminClient();
 
+    if (
+      process.env.VERCEL_ENV === "preview" &&
+      (
+        process.env.ACADEMY_REGISTRATION_TEST_ENABLED !== "true" ||
+        user.id !== process.env.ACADEMY_TEST_USER_ID ||
+        classId !== process.env.ACADEMY_TEST_CLASS_ID
+      )
+    ) {
+      return NextResponse.json(
+        { error: "Registration is restricted to designated preview testing." },
+        { status: 403 }
+      );
+    }
+
     // Verify the class belongs to an active hosting agency.
     const { data: academyClass, error: classError } =
       await admin

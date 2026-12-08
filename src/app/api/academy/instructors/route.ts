@@ -358,7 +358,11 @@ export async function GET(request: Request) {
           ),
           eligibleCandidates: candidates.length,
         },
-        writesEnabled: false,
+        writesEnabled:
+          process.env.VERCEL_ENV === "preview" &&
+          process.env.ACADEMY_INSTRUCTOR_WRITES_ENABLED === "true" &&
+          Boolean(process.env.ACADEMY_TEST_INSTRUCTOR_ID) &&
+          user.id === process.env.ACADEMY_TEST_USER_ID,
       },
       {
         headers: {
