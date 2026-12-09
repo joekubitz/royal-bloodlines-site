@@ -61,7 +61,7 @@ function getRequirementStatus(
     return {
       label: "Needs Both",
       className:
-        "border-red-500/30 bg-red-500/10 text-red-300",
+        "border-yellow-500/30 bg-yellow-500/10 text-yellow-300",
     };
   }
 
@@ -84,40 +84,20 @@ function getDiamondChange(
   current: number,
   previous: number
 ) {
-  if (previous === 0) {
-    if (current > 0) {
-      return {
-        text: "New activity",
-        className: "text-green-300",
-      };
-    }
-
+  if (previous <= 0) {
     return {
-      text: "No change",
-      className: "text-gray-500",
+      text: current > 0 ? "New activity" : "No previous activity",
+      className: "text-gray-400",
     };
   }
 
-  const percent =
-    ((current - previous) / previous) * 100;
-
-  if (Math.abs(percent) < 0.1) {
-    return {
-      text: "No change",
-      className: "text-gray-500",
-    };
-  }
-
-  if (percent > 0) {
-    return {
-      text: `▲ ${Math.abs(percent).toFixed(1)}%`,
-      className: "text-green-300",
-    };
-  }
+  const percent = (current / previous) * 100;
 
   return {
-    text: `▼ ${Math.abs(percent).toFixed(1)}%`,
-    className: "text-red-300",
+    text: `${percent.toFixed(1)}% of last month's total`,
+    className: percent >= 100
+      ? "text-green-300"
+      : "text-gray-400",
   };
 }
 
@@ -245,7 +225,7 @@ export default async function CreatorAnalyticsPage({
         <div className="mx-auto max-w-7xl">
 
           <Link
-            href="/admin/analytics"
+            href="/admin/analytics#creator-performance"
             className="text-sm text-gray-400 transition hover:text-white"
           >
             ← Back to {isAgent ? "My Team Analytics" : "Analytics"}
@@ -268,7 +248,7 @@ export default async function CreatorAnalyticsPage({
         <div className="mx-auto max-w-7xl">
 
           <Link
-            href="/admin/analytics"
+            href="/admin/analytics#creator-performance"
             className="text-sm text-gray-400 transition hover:text-white"
           >
             ← Back to {isAgent ? "My Team Analytics" : "Analytics"}
@@ -388,7 +368,7 @@ export default async function CreatorAnalyticsPage({
         {/* BACK */}
 
         <Link
-          href="/admin/analytics"
+          href="/admin/analytics#creator-performance"
           className="inline-flex items-center gap-2 text-sm text-gray-400 transition hover:text-white"
         >
           ← Back to {isAgent ? "My Team Analytics" : "Analytics"}
@@ -465,7 +445,7 @@ export default async function CreatorAnalyticsPage({
             Current Performance
           </h2>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          <div className="rb-creator-kpis mt-4 grid gap-4">
 
             <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
 
@@ -480,7 +460,7 @@ export default async function CreatorAnalyticsPage({
               <p
                 className={`mt-2 text-xs font-semibold ${diamondChange.className}`}
               >
-                {diamondChange.text} vs last month
+                {diamondChange.text}
               </p>
 
             </div>
@@ -642,8 +622,7 @@ export default async function CreatorAnalyticsPage({
                 className={`mt-1 text-xl font-bold ${
                   diamondDifference > 0
                     ? "text-green-300"
-                    : diamondDifference < 0
-                    ? "text-red-300"
+                    : diamondDifference < 0 ? "text-gray-400"
                     : "text-gray-400"
                 }`}
               >
@@ -661,8 +640,12 @@ export default async function CreatorAnalyticsPage({
         <div className="mt-8">
 
           <h2 className="text-xl font-bold">
-            Requirement Progress
+            Monthly Requirements
           </h2>
+          <p className="mt-2 text-sm text-gray-400">
+            Track progress toward 12 valid LIVE days and 25 LIVE hours.
+            Incomplete requirements are not necessarily overdue.
+          </p>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2">
 
@@ -692,7 +675,7 @@ export default async function CreatorAnalyticsPage({
                   className={
                     days >= 12
                       ? "h-full bg-green-500"
-                      : "h-full bg-red-500"
+                      : "h-full bg-amber-500"
                   }
                   style={{
                     width: `${dayPercent}%`,
@@ -702,7 +685,7 @@ export default async function CreatorAnalyticsPage({
               </div>
 
               {days < 12 && (
-                <p className="mt-3 text-sm text-red-300">
+                <p className="mt-3 text-sm text-gray-400">
                   Needs{" "}
                   {Math.max(
                     12 - days,
@@ -741,7 +724,7 @@ export default async function CreatorAnalyticsPage({
                   className={
                     hours >= 25
                       ? "h-full bg-green-500"
-                      : "h-full bg-red-500"
+                      : "h-full bg-amber-500"
                   }
                   style={{
                     width: `${hourPercent}%`,
@@ -751,7 +734,7 @@ export default async function CreatorAnalyticsPage({
               </div>
 
               {hours < 25 && (
-                <p className="mt-3 text-sm text-red-300">
+                <p className="mt-3 text-sm text-gray-400">
                   Needs{" "}
                   {Math.max(
                     25 - hours,
@@ -772,20 +755,24 @@ export default async function CreatorAnalyticsPage({
         <div className="mt-8">
 
           <h2 className="text-xl font-bold">
-            Current vs Last Month
+            Monthly Performance Comparison
           </h2>
+          <p className="mt-2 text-sm text-gray-400">
+            Current reporting-period totals compared with the previous
+            month. An incomplete month may naturally have lower totals.
+          </p>
 
           <div className="mt-4 overflow-x-auto rounded-2xl border border-white/10">
 
-            <table className="w-full min-w-[800px] text-sm">
+            <table className="w-full min-w-[560px] text-sm">
 
               <thead className="bg-white/10 text-left">
 
                 <tr>
                   <th className="p-4">Metric</th>
-                  <th className="p-4">Last Month</th>
-                  <th className="p-4">Current</th>
-                  <th className="p-4">Change</th>
+                  <th className="p-4">Previous Month Total</th>
+                  <th className="p-4">Current Period</th>
+                  <th className="p-4">Difference</th>
                 </tr>
 
               </thead>
@@ -810,8 +797,7 @@ export default async function CreatorAnalyticsPage({
                     className={`p-4 font-semibold ${
                       diamondDifference > 0
                         ? "text-green-300"
-                        : diamondDifference < 0
-                        ? "text-red-300"
+                        : diamondDifference < 0 ? "text-gray-400"
                         : "text-gray-400"
                     }`}
                   >
@@ -839,8 +825,7 @@ export default async function CreatorAnalyticsPage({
                     className={`p-4 font-semibold ${
                       dayDifference > 0
                         ? "text-green-300"
-                        : dayDifference < 0
-                        ? "text-red-300"
+                        : dayDifference < 0 ? "text-gray-400"
                         : "text-gray-400"
                     }`}
                   >
@@ -868,8 +853,7 @@ export default async function CreatorAnalyticsPage({
                     className={`p-4 font-semibold ${
                       hourDifference > 0
                         ? "text-green-300"
-                        : hourDifference < 0
-                        ? "text-red-300"
+                        : hourDifference < 0 ? "text-gray-400"
                         : "text-gray-400"
                     }`}
                   >

@@ -1,0 +1,1243 @@
+.rb-analytics {
+  --ra-bg: #f3f5f8;
+  --ra-panel: #ffffff;
+  --ra-text: #172033;
+  --ra-muted: #526075;
+  --ra-border: #dce2ea;
+  --ra-subtle: #e9edf3;
+  --ra-red: #a51d35;
+  --ra-green: #087344;
+  --ra-purple: #713bb0;
+  --ra-blue: #1757a5;
+  --ra-gold: #805500;
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--ra-bg);
+  color: var(--ra-text);
+  font-size: 15px;
+  line-height: 1.55;
+  color-scheme: light;
+}
+
+.rb-analytics[data-theme="dark"] {
+  --ra-bg: #10141c;
+  --ra-panel: #1a202c;
+  --ra-text: #f1f5f9;
+  --ra-muted: #b5c0d1;
+  --ra-border: #354052;
+  --ra-subtle: #293344;
+  --ra-red: #fda4af;
+  --ra-green: #86efac;
+  --ra-purple: #d8b4fe;
+  --ra-blue: #93c5fd;
+  --ra-gold: #f5d06f;
+  color-scheme: dark;
+}
+
+body:has(.rb-analytics) {
+  background: #f3f5f8;
+}
+
+body:has(.rb-analytics) > header,
+body:has(.rb-analytics) > nav {
+  display: none;
+}
+
+.rb-analytics-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  background: #151820;
+  color: #f8fafc;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.rb-analytics-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 4px 30px;
+}
+
+.rb-analytics-brand img {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.rb-analytics-brand strong {
+  display: block;
+  color: #f5d06f;
+  letter-spacing: 2px;
+  font-size: 19px;
+}
+
+.rb-analytics-brand span {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: #cbd5e1;
+}
+
+.rb-nav-label {
+  color: #aab5c5;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  padding: 16px 12px 5px;
+}
+
+.rb-analytics-sidebar nav {
+  display: grid;
+  gap: 5px;
+}
+
+.rb-analytics-sidebar a,
+.rb-analytics-sidebar button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #e2e8f0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rb-analytics-sidebar a span,
+.rb-analytics-sidebar button span {
+  width: 20px;
+  color: #f5d06f;
+  font-size: 19px;
+  text-align: center;
+}
+
+.rb-analytics-sidebar a:hover,
+.rb-analytics-sidebar button:hover {
+  background: #292e3b;
+}
+
+.rb-analytics-sidebar a.active {
+  background: #722438;
+  color: #ffffff;
+}
+
+.rb-sidebar-bottom {
+  margin-top: auto;
+  border-top: 1px solid #343a46;
+  padding-top: 16px;
+}
+
+.rb-sidebar-bottom small {
+  display: block;
+  color: #aab5c5;
+  font-size: 10px;
+  letter-spacing: 1px;
+  padding: 12px;
+}
+
+.rb-analytics-content {
+  min-width: 0;
+  background: var(--ra-bg);
+  color: var(--ra-text);
+}
+
+.rb-workspace-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 28px;
+  border-bottom: 1px solid var(--ra-border);
+  background: var(--ra-panel);
+  color: var(--ra-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rb-workspace-topbar button {
+  border: 1px solid var(--ra-border);
+  border-radius: 8px;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+
+.rb-analytics-content main {
+  background: var(--ra-bg) !important;
+  color: var(--ra-text) !important;
+  padding: 28px !important;
+  min-width: 0;
+}
+
+.rb-analytics-content main > div {
+  max-width: 1600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.rb-analytics-content h1 {
+  font-size: clamp(28px, 3vw, 36px);
+  letter-spacing: -0.8px;
+  line-height: 1.25;
+}
+
+.rb-analytics-content h2 {
+  font-size: 22px;
+  letter-spacing: -0.35px;
+}
+
+.rb-analytics-content [class~="text-gray-400"],
+.rb-analytics-content [class~="text-gray-500"],
+.rb-analytics-content [class~="text-gray-600"],
+.rb-analytics-content [class~="text-gray-300"] {
+  color: var(--ra-muted);
+}
+
+.rb-analytics-content [class~="text-white"] {
+  color: var(--ra-text);
+}
+
+.rb-analytics-content [class~="text-red-300"],
+.rb-analytics-content [class~="text-red-200"],
+.rb-analytics-content [class~="text-red-500"] {
+  color: var(--ra-red);
+}
+
+.rb-analytics-content [class~="text-green-300"] {
+  color: var(--ra-green);
+}
+
+.rb-analytics-content [class~="text-purple-300"] {
+  color: var(--ra-purple);
+}
+
+.rb-analytics-content [class~="text-blue-300"] {
+  color: var(--ra-blue);
+}
+
+.rb-analytics-content [class~="text-yellow-300"],
+.rb-analytics-content [class~="text-orange-300"],
+.rb-analytics-content [class~="text-[#d3a33c]"] {
+  color: var(--ra-gold);
+}
+
+.rb-analytics-content [class~="bg-white/5"],
+.rb-analytics-content [class~="bg-white/[0.03]"],
+.rb-analytics-content [class~="bg-white/[0.02]"],
+.rb-analytics-content [class~="bg-black"] {
+  background-color: var(--ra-panel);
+}
+
+.rb-analytics-content [class~="bg-white/10"] {
+  background-color: var(--ra-subtle);
+}
+
+.rb-analytics-content [class~="border-white/10"] {
+  border-color: var(--ra-border);
+}
+
+.rb-analytics-content [class~="bg-red-700"],
+.rb-analytics-content [class~="bg-red-600"] {
+  background-color: #8d2037;
+  color: #ffffff;
+}
+
+.rb-analytics-content .rounded-2xl.border {
+  border-radius: 12px;
+}
+
+.rb-analytics-content input,
+.rb-analytics-content select,
+.rb-analytics-content textarea {
+  background: var(--ra-panel);
+  color: var(--ra-text);
+  border-color: var(--ra-border);
+  font-size: 15px;
+}
+
+.rb-analytics-content table {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  background: var(--ra-panel);
+}
+
+.rb-analytics-content thead {
+  background: var(--ra-subtle);
+  color: var(--ra-text);
+}
+
+.rb-analytics-content th {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rb-analytics-content td {
+  line-height: 1.6;
+}
+
+.rb-analytics-content tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--ra-subtle) 35%, var(--ra-panel));
+}
+
+.rb-analytics-content tbody tr:hover {
+  background: var(--ra-subtle);
+}
+
+.rb-analytics-content :focus-visible,
+.rb-analytics-sidebar :focus-visible {
+  outline: 3px solid #b78b32;
+  outline-offset: 3px;
+}
+
+.rb-analytics-content .recharts-cartesian-axis-tick-value {
+  fill: var(--ra-muted);
+  font-size: 12px;
+}
+
+.rb-analytics-content .recharts-cartesian-grid line {
+  stroke: var(--ra-border);
+}
+
+.rb-analytics-content [id] {
+  scroll-margin-top: 24px;
+}
+
+@media (max-width: 900px) {
+  .rb-analytics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rb-analytics-sidebar {
+    position: relative;
+    height: auto;
+    padding: 14px;
+  }
+
+  .rb-analytics-brand {
+    padding-bottom: 8px;
+  }
+
+  .rb-analytics-sidebar nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .rb-sidebar-bottom {
+    margin-top: 0;
+  }
+
+  .rb-analytics-content main {
+    padding: 16px !important;
+  }
+
+  .rb-workspace-topbar {
+    padding: 12px 16px;
+  }
+}
+
+/* ANALYTICS DASHBOARD VIEWS */
+
+.rb-dashboard-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 7px;
+  margin-top: 24px;
+  border: 1px solid var(--ra-border);
+  border-radius: 12px;
+  background: var(--ra-panel);
+}
+
+.rb-dashboard-tabs button {
+  padding: 11px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ra-muted);
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+
+.rb-dashboard-tabs button:hover {
+  background: var(--ra-subtle);
+  color: var(--ra-text);
+}
+
+.rb-dashboard-tabs button.active {
+  background: #82243b;
+  color: #fff;
+}
+
+.rb-analytics-content [data-analytics-view][hidden] {
+  display: none !important;
+}
+
+.rb-analytics-content [data-analytics-view] {
+  min-width: 0;
+}
+
+.rb-analytics-content [data-analytics-view="overview"]
+  .rounded-2xl.border {
+  background: var(--ra-panel);
+  border-color: var(--ra-border);
+  box-shadow: 0 2px 5px rgba(15,23,42,.04);
+}
+
+.rb-analytics-content [data-analytics-view="overview"]
+  .text-3xl {
+  font-size: 32px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -1px;
+}
+
+.rb-analytics-content table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--ra-subtle);
+}
+
+.rb-analytics-content table td,
+.rb-analytics-content table th {
+  padding: 14px 16px;
+}
+
+.rb-analytics-content [class~="overflow-x-auto"]:has(table) {
+  max-height: 70vh;
+  overflow: auto;
+  background: var(--ra-panel);
+  border-color: var(--ra-border);
+}
+
+@media (max-width: 600px) {
+  .rb-dashboard-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .rb-dashboard-tabs button {
+    white-space: nowrap;
+    padding: 10px 14px;
+  }
+}
+
+/* ANALYTICS 2.0 READABILITY */
+
+.rb-analytics-content {
+  overflow-wrap: anywhere;
+}
+
+.rb-analytics-content main {
+  max-width: 1920px;
+  margin: 0 auto;
+}
+
+.rb-analytics-content .rounded-2xl.border,
+.rb-analytics-content .rounded-xl.border {
+  border-color: var(--ra-border);
+}
+
+.rb-analytics-content .text-xs {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.rb-analytics-content .text-sm {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.rb-analytics-content .text-\[9px\],
+.rb-analytics-content .text-\[10px\],
+.rb-analytics-content .text-\[11px\] {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.rb-analytics-content [class~="text-red-400"] {
+  color: var(--ra-red);
+}
+
+.rb-analytics-content [class~="text-green-400"],
+.rb-analytics-content [class~="text-emerald-400"],
+.rb-analytics-content [class~="text-emerald-300"] {
+  color: var(--ra-green);
+}
+
+.rb-analytics-content [class~="text-blue-400"],
+.rb-analytics-content [class~="text-cyan-300"] {
+  color: var(--ra-blue);
+}
+
+.rb-analytics-content [class~="text-purple-400"] {
+  color: var(--ra-purple);
+}
+
+.rb-analytics-content [class~="text-yellow-400"],
+.rb-analytics-content [class~="text-amber-400"],
+.rb-analytics-content [class~="text-orange-400"] {
+  color: var(--ra-gold);
+}
+
+.rb-analytics-content [class~="bg-white/[0.04]"],
+.rb-analytics-content [class~="bg-white/[0.06]"],
+.rb-analytics-content [class~="bg-black/30"],
+.rb-analytics-content [class~="bg-black/40"],
+.rb-analytics-content [class~="bg-black/50"] {
+  background: var(--ra-panel);
+}
+
+.rb-analytics-content [class~="border-white/5"],
+.rb-analytics-content [class~="border-white/20"] {
+  border-color: var(--ra-border);
+}
+
+.rb-analytics-content .recharts-default-tooltip {
+  background: var(--ra-panel) !important;
+  color: var(--ra-text) !important;
+  border-color: var(--ra-border) !important;
+}
+
+.rb-analytics-content .recharts-tooltip-label {
+  color: var(--ra-text);
+}
+
+.rb-analytics-content table a {
+  font-weight: 650;
+  color: var(--ra-blue);
+}
+
+.rb-analytics-content table a:hover {
+  text-decoration: underline;
+}
+
+.rb-analytics-content table td:first-child {
+  font-weight: 650;
+}
+
+.rb-analytics-content select,
+.rb-analytics-content input:not([type="checkbox"]):not([type="radio"]) {
+  min-height: 42px;
+}
+
+.rb-analytics-content button {
+  cursor: pointer;
+}
+
+.rb-analytics-content button:disabled {
+  cursor: not-allowed;
+}
+
+.rb-analytics-content [data-analytics-view] > div {
+  margin-top: 20px;
+}
+
+@media (max-width: 900px) {
+  .rb-analytics-sidebar .rb-nav-label {
+    display: none;
+  }
+
+  .rb-analytics-sidebar nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .rb-analytics-sidebar nav a {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .rb-sidebar-bottom small {
+    display: none;
+  }
+
+  .rb-analytics-content table td,
+  .rb-analytics-content table th {
+    padding: 12px;
+  }
+}
+
+/* CREATOR PROFILE EXPERIENCE */
+
+.rb-analytics-content main:has(a[href="/admin/analytics#creator-performance"])
+  h1 {
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+
+.rb-analytics-content main:has(a[href="/admin/analytics#creator-performance"])
+  h2 {
+  font-size: 23px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.rb-analytics-content main:has(a[href="/admin/analytics#creator-performance"])
+  .rounded-2xl.border {
+  background: var(--ra-panel);
+  border-color: var(--ra-border);
+  box-shadow: 0 2px 6px rgba(15,23,42,.04);
+}
+
+.rb-analytics-content main:has(a[href="/admin/analytics#creator-performance"])
+  .text-2xl {
+  font-size: 29px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.5px;
+}
+
+.rb-analytics-content main:has(a[href="/admin/analytics#creator-performance"])
+  .text-3xl {
+  font-size: 34px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-analytics-content main:has(a[href="/admin/analytics#creator-performance"])
+  .h-3 {
+  height: 10px;
+}
+
+.rb-analytics-content a[href="/admin/analytics#creator-performance"] {
+  font-weight: 650;
+  color: var(--ra-blue);
+}
+
+.rb-analytics-content .recharts-wrapper {
+  max-width: 100%;
+}
+
+.rb-analytics-content .recharts-legend-item-text {
+  color: var(--ra-muted) !important;
+}
+
+.rb-analytics-content [class~="bg-red-500/10"] {
+  background-color: color-mix(
+    in srgb, var(--ra-red) 8%, var(--ra-panel)
+  );
+}
+
+.rb-analytics-content [class~="bg-green-500/10"] {
+  background-color: color-mix(
+    in srgb, var(--ra-green) 8%, var(--ra-panel)
+  );
+}
+
+.rb-analytics-content [class~="bg-yellow-500/10"] {
+  background-color: color-mix(
+    in srgb, var(--ra-gold) 8%, var(--ra-panel)
+  );
+}
+
+.rb-analytics-content [class~="bg-red-700"].text-white,
+.rb-analytics-content [class~="bg-red-600"].text-white {
+  color: #ffffff;
+}
+
+/* CREATOR SORTING */
+
+.rb-creator-sort {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+  margin-bottom: 16px;
+}
+
+.rb-creator-sort label {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ra-muted);
+}
+
+.rb-creator-sort select {
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1px solid var(--ra-border);
+  border-radius: 9px;
+  background: var(--ra-panel);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.rb-analytics-content table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-analytics-content table thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--ra-panel);
+}
+
+.rb-analytics-content table tbody tr:hover {
+  background: color-mix(
+    in srgb, var(--ra-muted) 6%, var(--ra-panel)
+  );
+}
+
+@media (max-width: 600px) {
+  .rb-creator-sort {
+    justify-content: flex-start;
+  }
+
+  .rb-creator-sort select {
+    width: 100%;
+  }
+}
+
+/* FINAL ANALYTICS POLISH */
+
+.rb-analytics-content .recharts-cartesian-axis-tick-value {
+  fill: var(--ra-muted);
+  font-size: 12px;
+}
+
+.rb-analytics-content .recharts-default-tooltip {
+  background: var(--ra-panel) !important;
+  border-color: var(--ra-border) !important;
+}
+
+.rb-analytics-content .recharts-tooltip-label {
+  color: var(--ra-muted) !important;
+  font-weight: 650;
+}
+
+.rb-analytics-content table th {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .025em;
+}
+
+.rb-analytics-content table td {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.rb-analytics-content button,
+.rb-analytics-content select,
+.rb-analytics-content input {
+  transition: background-color .15s,
+    border-color .15s, box-shadow .15s;
+}
+
+.rb-analytics-content button:focus-visible,
+.rb-analytics-content a:focus-visible,
+.rb-analytics-content select:focus-visible,
+.rb-analytics-content input:focus-visible {
+  outline: 2px solid var(--ra-blue);
+  outline-offset: 3px;
+}
+
+.rb-analytics-content section {
+  scroll-margin-top: 24px;
+}
+
+.rb-analytics-content [hidden] {
+  display: none !important;
+}
+
+
+/* ANALYTICS READABILITY IMPROVEMENTS */
+
+.rb-analytics-content .recharts-responsive-container {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.rb-analytics-content .grid > * {
+  min-width: 0;
+}
+
+.rb-analytics-content
+[data-analytics-view="creators"] table th:first-child,
+.rb-analytics-content
+[data-analytics-view="creators"] table td:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--ra-panel);
+  box-shadow: 2px 0 5px rgba(0,0,0,.06);
+  z-index: 1;
+}
+
+.rb-analytics-content
+[data-analytics-view="creators"] table th:first-child {
+  z-index: 4;
+}
+
+.rb-analytics-content
+[data-analytics-view="creators"] table th,
+.rb-analytics-content
+[data-analytics-view="creators"] table td {
+  padding: 12px;
+  white-space: nowrap;
+}
+
+.rb-analytics-content
+[data-analytics-view="overview"] .text-3xl {
+  font-size: clamp(24px, 2.2vw, 34px);
+}
+
+.rb-analytics-content
+[data-analytics-view="overview"] .rounded-2xl {
+  min-width: 0;
+}
+
+
+/* Analytics 2.0 compact workspace */
+
+.rb-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.rb-summary-grid > div {
+  padding: 16px;
+  min-width: 0;
+}
+
+.rb-summary-grid .text-3xl {
+  font-size: clamp(20px, 1.9vw, 30px);
+  overflow-wrap: anywhere;
+}
+
+.rb-analytics-sidebar nav a[aria-current="page"] {
+  background: #85243c;
+  color: #fff;
+  border-radius: 9px;
+}
+
+.rb-analytics:not(:has([data-agent-view="false"]))
+.rb-admin-navigation {
+  display: none;
+}
+
+.rb-analytics:not([data-section="overview"]):not([data-section="all"])
+.rb-monthly-goal {
+  display: none;
+}
+
+.rb-monthly-goal > div {
+  background: var(--ra-panel) !important;
+  color: var(--ra-text) !important;
+  border-color: var(--ra-border) !important;
+}
+
+.rb-team-filter {
+  padding: 12px 16px !important;
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+
+.rb-team-filter select {
+  padding: 8px 12px;
+}
+
+.rb-creator-table {
+  min-width: 1250px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-creator-table[data-hide-agent="true"]
+.rb-agent-column {
+  display: none;
+}
+
+.rb-analytics-content [data-analytics-view="trends"] {
+  min-width: 0;
+  margin-top: 20px;
+}
+
+.rb-analytics-content [data-analytics-view="trends"]
+.recharts-responsive-container {
+  width: 100% !important;
+  height: 300px !important;
+}
+
+.rb-analytics-content [data-analytics-view="requirements"] td,
+.rb-analytics-content [data-analytics-view="requirements"] th {
+  padding: 12px;
+}
+
+@media (max-width: 1250px) {
+  .rb-summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .rb-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* Fix Recharts zero-width internal containers */
+
+.rb-analytics .recharts-responsive-container {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.rb-analytics .recharts-responsive-container > div {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.rb-analytics .recharts-wrapper {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.rb-analytics svg.recharts-surface {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  display: block !important;
+}
+
+
+/* Analytics 2.0 administration navigation */
+
+.rb-analytics-sidebar {
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.rb-analytics-sidebar .rb-admin-tools {
+  display: none;
+}
+
+.rb-analytics:has([data-agent-view="false"]) .rb-admin-tools {
+  display: block;
+}
+
+.rb-analytics-sidebar .rb-admin-tools nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rb-analytics-sidebar .rb-admin-tools a {
+  font-size: 13px;
+  padding: 11px 12px;
+}
+
+.rb-analytics-sidebar .rb-admin-upload {
+  background: #84243c;
+  color: #ffffff !important;
+}
+
+.rb-analytics-sidebar .rb-admin-upload:hover {
+  background: #a52d48;
+}
+
+/* Hide duplicate management links on the dashboard */
+
+.rb-analytics:has([data-agent-view="false"])
+.rb-analytics-content main a[href="/admin/analytics/imports"],
+.rb-analytics:has([data-agent-view="false"])
+.rb-analytics-content main a[href="/admin/analytics/upload"] {
+  display: none;
+}
+
+/* Monthly diamond goal readability */
+
+.rb-analytics[data-theme="light"] .rb-monthly-goal,
+.rb-analytics[data-theme="light"] .rb-monthly-goal > *,
+.rb-analytics[data-theme="light"] .rb-monthly-goal [class*="bg-gradient"],
+.rb-analytics[data-theme="light"] .rb-monthly-goal [class*="bg-black"] {
+  background: var(--ra-panel) !important;
+  color: var(--ra-text) !important;
+  box-shadow: none !important;
+}
+
+.rb-analytics[data-theme="light"] .rb-monthly-goal [class*="border-white"] {
+  border-color: var(--ra-border) !important;
+}
+
+.rb-analytics[data-theme="light"] .rb-monthly-goal [class*="text-white"] {
+  color: var(--ra-text) !important;
+}
+
+/* Agent performance table */
+
+.rb-analytics [data-analytics-view="agents"] table {
+  min-width: 1400px;
+}
+
+.rb-analytics [data-analytics-view="agents"] th,
+.rb-analytics [data-analytics-view="agents"] td {
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+  padding: 14px 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-analytics [data-analytics-view="agents"] td:nth-child(4) {
+  min-width: 125px;
+}
+
+/* Improve alert contrast in light mode */
+
+.rb-analytics[data-theme="light"]
+[data-analytics-view="alerts"] [class*="text-orange"] {
+  color: #92400e !important;
+}
+
+.rb-analytics[data-theme="light"]
+[data-analytics-view="alerts"] button[class*="bg-slate"] {
+  color: #ffffff !important;
+}
+
+/* Sidebar compact spacing */
+
+@media (min-width: 901px) {
+  .rb-analytics-sidebar nav a {
+    min-height: 40px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .rb-analytics-sidebar .rb-nav-label {
+    margin-top: 18px;
+    margin-bottom: 8px;
+  }
+
+  .rb-analytics-sidebar .rb-sidebar-bottom {
+    margin-top: auto;
+  }
+}
+
+
+/* Only highlight the currently selected page */
+
+.rb-analytics-sidebar .rb-admin-upload:not([aria-current="page"]) {
+  background: transparent !important;
+  color: #e2e8f0 !important;
+}
+
+.rb-analytics-sidebar .rb-admin-upload:not([aria-current="page"]):hover {
+  background: rgba(255,255,255,0.07) !important;
+}
+
+.rb-analytics-sidebar nav a[aria-current="page"] {
+  background: #84243c !important;
+  color: #ffffff !important;
+}
+
+/* Monthly goal number contrast */
+
+.rb-analytics[data-theme="light"]
+.rb-monthly-goal [class*="text-gray-200"],
+.rb-analytics[data-theme="light"]
+.rb-monthly-goal [class*="text-gray-100"],
+.rb-analytics[data-theme="light"]
+.rb-monthly-goal [class*="text-slate-200"] {
+  color: var(--ra-text) !important;
+}
+
+/* Restore monthly goal progress gradient */
+
+.rb-analytics[data-theme="light"]
+.rb-monthly-goal [class*="rounded-full"][class*="bg-gradient"] {
+  background: linear-gradient(
+    90deg, #b91c1c, #ea580c, #d4a72c
+  ) !important;
+}
+
+
+/* Server-verified administration navigation */
+
+.rb-analytics[data-admin="true"]
+.rb-analytics-sidebar .rb-admin-tools {
+  display: block;
+}
+
+.rb-analytics[data-admin="true"]
+.rb-analytics-sidebar .rb-admin-navigation {
+  display: flex;
+}
+
+.rb-analytics[data-admin="false"]
+.rb-analytics-sidebar .rb-admin-tools,
+.rb-analytics[data-admin="false"]
+.rb-analytics-sidebar .rb-admin-navigation {
+  display: none !important;
+}
+
+/* Fit the complete navigation into smaller desktop windows */
+
+@media (min-width: 901px) {
+  .rb-analytics-sidebar {
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #414653 transparent;
+  }
+
+  .rb-analytics-sidebar nav {
+    gap: 3px;
+  }
+
+  .rb-analytics-sidebar nav a {
+    min-height: 36px;
+    padding: 8px 12px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .rb-analytics-sidebar .rb-nav-label {
+    margin-top: 14px;
+    margin-bottom: 6px;
+    font-size: 10px;
+  }
+
+  .rb-analytics-sidebar .rb-sidebar-bottom {
+    padding-top: 14px;
+    flex-shrink: 0;
+  }
+}
+
+/* Floating AI assistant contrast */
+
+.rb-analytics[data-theme="light"]
+button.fixed.rounded-full {
+  color: #ffffff !important;
+}
+
+
+
+/* ANALYTICS 2.0 FINAL RELEASE POLISH */
+
+.rb-analytics-content .rb-creator-kpis {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.rb-analytics-content .rb-creator-kpis > div {
+  min-width: 0;
+  padding: 18px;
+}
+
+.rb-analytics-content .rb-creator-kpis .text-3xl {
+  font-size: clamp(20px, 2vw, 30px);
+  letter-spacing: -.7px;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-analytics-content .rb-admin-panel {
+  background: var(--ra-panel) !important;
+  border-color: var(--ra-border) !important;
+  color: var(--ra-text) !important;
+  box-shadow: none;
+}
+
+.rb-analytics-content input::placeholder,
+.rb-analytics-content textarea::placeholder {
+  color: var(--ra-muted);
+  opacity: .85;
+}
+
+.rb-analytics-content .rb-backstage-file {
+  padding: 18px !important;
+  border: 2px dashed var(--ra-border);
+  background: var(--ra-panel);
+  cursor: pointer;
+}
+
+.rb-backstage-file::file-selector-button {
+  background: #85243c;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  margin-right: 16px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.rb-backstage-file:hover {
+  border-color: var(--ra-gold);
+}
+
+.rb-analytics[data-theme="light"]
+.rb-analytics-content [class~="text-gray-200"],
+.rb-analytics[data-theme="light"]
+.rb-analytics-content [class~="text-gray-100"] {
+  color: var(--ra-text);
+}
+
+@media (min-width: 901px) {
+  .rb-analytics-sidebar {
+    padding: 14px 14px;
+    gap: 4px;
+  }
+
+  .rb-analytics-brand {
+    padding: 4px 4px 12px;
+  }
+
+  .rb-analytics-brand img {
+    width: 38px;
+    height: 38px;
+  }
+
+  .rb-analytics-sidebar .rb-nav-label {
+    margin-top: 8px;
+    margin-bottom: 3px;
+    padding: 8px 10px 3px;
+  }
+
+  .rb-analytics-sidebar nav {
+    gap: 2px;
+  }
+
+  .rb-analytics-sidebar nav a,
+  .rb-analytics-sidebar .rb-admin-tools a {
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .rb-analytics-sidebar .rb-sidebar-bottom {
+    padding-top: 8px;
+  }
+}
+
+@media (min-width: 1700px) {
+  .rb-analytics-content .rb-creator-kpis {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .rb-analytics-content .rb-creator-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rb-analytics-content .rb-creator-kpis > div {
+    padding: 12px;
+  }
+
+  .rb-analytics-content .rb-creator-kpis .text-3xl {
+    font-size: 20px;
+  }
+}

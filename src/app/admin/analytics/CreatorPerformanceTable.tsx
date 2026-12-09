@@ -85,7 +85,7 @@ function getRequirementStatus(
       key: "needs-both" as RequirementFilter,
       label: "Needs Both",
       className:
-        "border-red-500/30 bg-red-500/10 text-red-300",
+        "border-white/10 bg-white/5 text-gray-400",
     };
   }
 
@@ -137,65 +137,21 @@ function getDiamondChange(
   currentDiamonds: number,
   lastMonthDiamonds: number
 ) {
-  if (
-    lastMonthDiamonds === 0
-  ) {
-    if (
-      currentDiamonds > 0
-    ) {
-      return {
-        text: "New activity",
-        className:
-          "text-green-300",
-      };
-    }
-
+  if (lastMonthDiamonds <= 0) {
     return {
-      text: "No change",
-      className:
-        "text-gray-500",
+      text: currentDiamonds > 0 ? "New activity" : "—",
+      className: "text-gray-500",
     };
   }
-
-  const difference =
-    currentDiamonds -
-    lastMonthDiamonds;
 
   const percentage =
-    (difference /
-      lastMonthDiamonds) *
-    100;
-
-  if (
-    Math.abs(
-      percentage
-    ) < 0.1
-  ) {
-    return {
-      text: "No change",
-      className:
-        "text-gray-500",
-    };
-  }
-
-  if (
-    percentage > 0
-  ) {
-    return {
-      text: `▲ ${Math.abs(
-        percentage
-      ).toFixed(1)}%`,
-      className:
-        "text-green-300",
-    };
-  }
+    (currentDiamonds / lastMonthDiamonds) * 100;
 
   return {
-    text: `▼ ${Math.abs(
-      percentage
-    ).toFixed(1)}%`,
-    className:
-      "text-red-300",
+    text: `${percentage.toFixed(1)}%`,
+    className: percentage >= 100
+      ? "text-green-300"
+      : "text-gray-400",
   };
 }
 
@@ -214,9 +170,11 @@ function qualifiesForDiamondIncrease(
 export default function CreatorPerformanceTable({
   creators,
   selectedAgent,
+  isAgentView = false,
 }: {
   creators: CreatorStat[];
   selectedAgent: string;
+  isAgentView?: boolean;
 }) {
   const [
     search,
@@ -234,6 +192,8 @@ export default function CreatorPerformanceTable({
   /*
     FILTER + SORT
   */
+
+  const [sortBy, setSortBy] = useState("priority");
 
   const filteredCreators =
     useMemo(() => {
@@ -302,6 +262,31 @@ export default function CreatorPerformanceTable({
           );
         })
         .sort((a, b) => {
+          if (sortBy === "diamonds-high") {
+            return Number(b.diamonds ?? 0) -
+              Number(a.diamonds ?? 0);
+          }
+
+          if (sortBy === "diamonds-low") {
+            return Number(a.diamonds ?? 0) -
+              Number(b.diamonds ?? 0);
+          }
+
+          if (sortBy === "days") {
+            return Number(b.live_days ?? 0) -
+              Number(a.live_days ?? 0);
+          }
+
+          if (sortBy === "hours") {
+            return Number(b.live_duration ?? 0) -
+              Number(a.live_duration ?? 0);
+          }
+
+          if (sortBy === "username") {
+            return a.username.localeCompare(b.username);
+          }
+
+
           const aDays =
             Number(
               a.live_days ??
@@ -378,9 +363,11 @@ export default function CreatorPerformanceTable({
       creators,
       search,
       requirementFilter,
+      sortBy,
     ]);
 
   function clearFilters() {
+    setSortBy("priority");
     setSearch("");
 
     setRequirementFilter(
@@ -389,14 +376,34 @@ export default function CreatorPerformanceTable({
   }
 
   const filtersActive =
-    search.trim().length > 0 ||
+    sortBy !== "priority" || search.trim().length > 0 ||
     requirementFilter !==
       "all";
 
   return (
     <div className="mt-8">
 
-      {/* HEADER */}
+
+      <div className="rb-creator-sort">
+        <label htmlFor="creator-sort">
+          Sort creators
+        </label>
+
+        <select
+          id="creator-sort"
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+        >
+          <option value="priority">Requirement priority</option>
+          <option value="diamonds-high">Diamonds: highest first</option>
+          <option value="diamonds-low">Diamonds: lowest first</option>
+          <option value="days">Most LIVE days</option>
+          <option value="hours">Most LIVE hours</option>
+          <option value="username">Username: A–Z</option>
+        </select>
+      </div>
+
+{/* HEADER */}
 
       <div className="mb-5">
 
@@ -407,7 +414,7 @@ export default function CreatorPerformanceTable({
         <p className="mt-1 text-sm text-gray-400">
           {selectedAgent ===
           "all"
-            ? "Showing creators across all agents."
+            ? "Showing creators in your selected roster."
             : `Showing creators assigned to ${selectedAgent}.`}
         </p>
 
@@ -527,7 +534,7 @@ export default function CreatorPerformanceTable({
           </p>
 
           {filtersActive && (
-            <p className="text-xs font-semibold text-red-300">
+            <p className="text-xs font-semibold text-gray-400">
               Table filters active
             </p>
           )}
@@ -540,7 +547,7 @@ export default function CreatorPerformanceTable({
 
       <div className="overflow-x-auto rounded-2xl border border-white/10">
 
-        <table className="w-full min-w-[1900px] text-sm">
+        <table className="w-full rb-creator-table text-sm" data-hide-agent={isAgentView && new Set(creators.map(c => c.manager)).size <= 1}>
 
           <thead className="bg-white/10 text-left">
 
@@ -549,53 +556,41 @@ export default function CreatorPerformanceTable({
               <th className="p-4">
                 Creator
               </th>
-
-              <th className="p-4">
-                Days Since Joining
-              </th>
-
-              <th className="p-4">
-                Agent
-              </th>
-
-              <th className="p-4">
-                Matches
-              </th>
-
-              <th className="p-4">
-                Match Diamonds
-              </th>
-
-              <th className="p-4">
+<th className="p-4">
                 Diamonds
               </th>
-
-              <th className="p-4">
-                Change
-              </th>
-
-              <th className="p-4">
+<th className="p-4">
                 Days
               </th>
-
-              <th className="p-4">
+<th className="p-4">
                 Hours
               </th>
-
-              <th className="p-4">
+<th className="p-4">
+                Requirement
+              </th>
+<th className="p-4">
+                % of Last Month
+              </th>
+<th className="p-4">
                 Last Month Diamonds
               </th>
-
-              <th className="p-4">
+<th className="p-4">
+                Matches
+              </th>
+<th className="p-4">
+                Match Diamonds
+              </th>
+<th className="p-4">
+                Days Since Joining
+              </th>
+<th className="p-4 rb-agent-column">
+                Agent
+              </th>
+<th className="p-4">
                 Last Month Days
               </th>
-
-              <th className="p-4">
+<th className="p-4">
                 Last Month Hours
-              </th>
-
-              <th className="p-4">
-                Requirement
               </th>
 
             </tr>
@@ -656,8 +651,6 @@ export default function CreatorPerformanceTable({
                     className="border-t border-white/10 transition hover:bg-white/[0.03]"
                   >
 
-                    {/* CREATOR */}
-
                     <td className="p-4 font-semibold">
 
                       <Link
@@ -678,44 +671,7 @@ export default function CreatorPerformanceTable({
                       </Link>
 
                     </td>
-
-                    {/* DAYS SINCE JOINING */}
-
-                    <td className="p-4 text-gray-300">
-                      {Number(
-                        creator.days_since_joining ??
-                          0
-                      ).toLocaleString()}
-                    </td>
-
-                    {/* AGENT */}
-
-                    <td className="p-4 text-gray-300">
-                      {creator.manager ||
-                        "—"}
-                    </td>
-
-                    {/* MATCHES */}
-
-                    <td className="p-4">
-                      {Number(
-                        creator.matches ??
-                          0
-                      ).toLocaleString()}
-                    </td>
-
-                    {/* MATCH DIAMONDS */}
-
-                    <td className="p-4 font-medium text-purple-300">
-                      {Number(
-                        creator.diamonds_from_matches ??
-                          0
-                      ).toLocaleString()}
-                    </td>
-
-                    {/* DIAMONDS */}
-
-                    <td className="p-4 font-medium">
+<td className="p-4 font-medium">
 
                       <div className="flex flex-col">
 
@@ -732,44 +688,26 @@ export default function CreatorPerformanceTable({
                       </div>
 
                     </td>
-
-                    {/* CHANGE */}
-
-                    <td className="p-4">
-
-                      <span
-                        className={`text-xs font-semibold ${diamondChange.className}`}
-                      >
-                        {diamondChange.text}
-                      </span>
-
-                    </td>
-
-                    {/* DAYS */}
-
-                    <td className="p-4">
+<td className="p-4">
 
                       <span
                         className={
                           days >= 12
                             ? "font-semibold text-green-300"
-                            : "font-semibold text-red-300"
+                            : "font-semibold text-gray-400"
                         }
                       >
                         {days} / 12
                       </span>
 
                     </td>
-
-                    {/* HOURS */}
-
-                    <td className="p-4">
+<td className="p-4">
 
                       <span
                         className={
                           hours >= 25
                             ? "font-semibold text-green-300"
-                            : "font-semibold text-red-300"
+                            : "font-semibold text-gray-400"
                         }
                       >
                         {hours.toFixed(
@@ -779,34 +717,7 @@ export default function CreatorPerformanceTable({
                       </span>
 
                     </td>
-
-                    {/* LAST MONTH DIAMONDS */}
-
-                    <td className="p-4 text-gray-300">
-                      {previousDiamonds.toLocaleString()}
-                    </td>
-
-                    {/* LAST MONTH DAYS */}
-
-                    <td className="p-4 text-gray-300">
-                      {Number(
-                        creator.last_month_days ??
-                          0
-                      )}
-                    </td>
-
-                    {/* LAST MONTH HOURS */}
-
-                    <td className="p-4 text-gray-300">
-                      {Number(
-                        creator.last_month_hours ??
-                          0
-                      ).toFixed(2)}
-                    </td>
-
-                    {/* REQUIREMENT */}
-
-                    <td className="p-4">
+<td className="p-4">
 
                       <span
                         className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${status.className}`}
@@ -815,8 +726,53 @@ export default function CreatorPerformanceTable({
                       </span>
 
                     </td>
+<td className="p-4">
 
-                  </tr>
+                      <span
+                        className={`text-xs font-semibold ${diamondChange.className}`}
+                      >
+                        {diamondChange.text}
+                      </span>
+
+                    </td>
+<td className="p-4 text-gray-300">
+                      {previousDiamonds.toLocaleString()}
+                    </td>
+<td className="p-4">
+                      {Number(
+                        creator.matches ??
+                          0
+                      ).toLocaleString()}
+                    </td>
+<td className="p-4 font-medium text-purple-300">
+                      {Number(
+                        creator.diamonds_from_matches ??
+                          0
+                      ).toLocaleString()}
+                    </td>
+<td className="p-4 text-gray-300">
+                      {Number(
+                        creator.days_since_joining ??
+                          0
+                      ).toLocaleString()}
+                    </td>
+<td className="p-4 text-gray-300 rb-agent-column">
+                      {creator.manager ||
+                        "—"}
+                    </td>
+<td className="p-4 text-gray-300">
+                      {Number(
+                        creator.last_month_days ??
+                          0
+                      )}
+                    </td>
+<td className="p-4 text-gray-300">
+                      {Number(
+                        creator.last_month_hours ??
+                          0
+                      ).toFixed(2)}
+                    </td>
+</tr>
                 );
               }
             )}
