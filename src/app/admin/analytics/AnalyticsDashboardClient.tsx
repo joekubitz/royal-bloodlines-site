@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -73,7 +74,47 @@ export default function AnalyticsDashboardClient({
     setAgentFilter,
   ] = useState("all");
 
+
+  const [activeView, setActiveView] = useState("overview");
+
+  useEffect(() => {
+    function syncView() {
+      const hash = window.location.hash.slice(1);
+
+      const viewMap: Record<string, string> = {
+        "overview": "overview",
+        "creator-performance": "creators",
+        "requirements": "requirements",
+        "performance-alerts": "alerts",
+        "trends": "trends",
+        "agents": "agents",
+        "all": "all",
+      };
+
+      const view = viewMap[hash] ?? "overview";
+      setActiveView(isAgentView && view === "agents" ? "overview" : view);
+    }
+
+    syncView();
+    window.addEventListener("hashchange", syncView);
+    window.addEventListener("rb-analytics-navigation", syncView);
+
+    return () => {
+      window.removeEventListener("hashchange", syncView);
+      window.removeEventListener("rb-analytics-navigation", syncView);
+    };
+  }, [isAgentView]);
+
+
+
+
+
   const effectiveAgentFilter = agentFilter;
+  const trendManager =
+    agentFilter === "all" && isAgentView
+      ? ownManager || "all"
+      : agentFilter;
+
   const normalizedOwnManager = ownManager?.trim().toLowerCase() ?? null;
 
   /*
@@ -122,22 +163,14 @@ export default function AnalyticsDashboardClient({
     SELECTED AGENT HISTORY
   */
 
-  const selectedAgentHistory =
-    useMemo(() => {
-      if (
-        effectiveAgentFilter === "all"
-      ) {
-        return [];
-      }
-
-      const key = Object.keys(agentTrendHistory).find(
-        (manager) => manager.trim().toLowerCase() === effectiveAgentFilter.trim().toLowerCase()
-      );
-      return key ? agentTrendHistory[key] : [];
-    }, [
-      effectiveAgentFilter,
-      agentTrendHistory,
-    ]);
+  const selectedAgentHistory = useMemo(() => {
+    if (trendManager === "all") return [];
+    const key = Object.keys(agentTrendHistory).find(
+      manager => manager.trim().toLowerCase() ===
+        trendManager.trim().toLowerCase()
+    );
+    return key ? agentTrendHistory[key] : [];
+  }, [trendManager, agentTrendHistory]);
 
   /*
     TOTAL CREATORS
@@ -328,44 +361,16 @@ export default function AnalyticsDashboardClient({
         diamondChangePercent !== null
       ) {
         if (
-          diamondChangePercent <= -20
-        ) {
-          results.push({
-            id: "major-diamond-drop",
-            type: "danger",
-            title:
-              "Major Diamond Drop",
-            message: `Diamonds are down ${Math.abs(
-              diamondChangePercent
-            ).toFixed(
-              1
-            )}% compared with last month.`,
-          });
-        } else if (
-          diamondChangePercent <= -10
-        ) {
-          results.push({
-            id: "diamond-drop",
-            type: "warning",
-            title:
-              "Diamonds Are Trending Down",
-            message: `Diamonds are down ${Math.abs(
-              diamondChangePercent
-            ).toFixed(
-              1
-            )}% compared with last month.`,
-          });
-        } else if (
           diamondChangePercent >= 10
         ) {
           results.push({
             id: "diamond-growth",
             type: "success",
             title:
-              "Strong Diamond Growth",
-            message: `Diamonds are up ${diamondChangePercent.toFixed(
+              "Previous Month Total Exceeded",
+            message: `Diamonds have exceeded last month’s total by ${diamondChangePercent.toFixed(
               1
-            )}% compared with last month.`,
+            )}%.`,
           });
         }
       }
@@ -386,10 +391,10 @@ export default function AnalyticsDashboardClient({
       ) {
         results.push({
           id: "low-completion",
-          type: "danger",
+          type: "warning",
           title:
-            "Low Requirement Completion",
-          message: `Only ${Math.round(
+            "Monthly Requirements In Progress",
+          message: `${Math.round(
             completionRate
           )}% of creators currently meet both the 12 day and 25 hour requirements.`,
         });
@@ -400,7 +405,7 @@ export default function AnalyticsDashboardClient({
           id: "completion-watch",
           type: "warning",
           title:
-            "Requirement Completion Watch",
+            "Monthly Requirement Progress",
           message: `${Math.round(
             completionRate
           )}% of creators currently meet both requirements.`,
@@ -524,61 +529,6 @@ export default function AnalyticsDashboardClient({
       }
 
       /*
-        LARGE INDIVIDUAL
-        DIAMOND DROPS
-      */
-
-      const majorCreatorDrops =
-        filteredCreators.filter(
-          (creator) => {
-            const current =
-              Number(
-                creator.diamonds ??
-                  0
-              );
-
-            const previous =
-              Number(
-                creator.last_month_diamonds ??
-                  0
-              );
-
-            if (
-              previous < 100000
-            ) {
-              return false;
-            }
-
-            const change =
-              ((current -
-                previous) /
-                previous) *
-              100;
-
-            return (
-              change <= -50
-            );
-          }
-        ).length;
-
-      if (
-        majorCreatorDrops > 0
-      ) {
-        results.push({
-          id:
-            "major-creator-drops",
-          type: "warning",
-          title:
-            "Large Creator Diamond Drops",
-          message: `${majorCreatorDrops.toLocaleString()} ${
-            majorCreatorDrops === 1
-              ? "creator is"
-              : "creators are"
-          } down at least 50% in diamonds compared with last month after previously producing at least 100,000 diamonds.`,
-        });
-      }
-
-      /*
         100K+ DIAMOND INCREASES
       */
 
@@ -625,12 +575,12 @@ export default function AnalyticsDashboardClient({
   }
 
   return (
-    <div className="text-white">
+    <div className="text-white" data-current-view={activeView} data-agent-view={isAgentView}>
 
       {/* AGENT FILTER - ADMIN AND SUPERVISING AGENTS */}
 
-      {( !isAgentView || agents.some((agent) => agent !== normalizedOwnManager) ) && (
-      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+      {(!isAgentView || agents.length > 1) && (
+      <div className="rb-team-filter rounded-2xl border border-white/10 bg-white/[0.03] p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-sm font-semibold text-white">
@@ -716,15 +666,22 @@ export default function AnalyticsDashboardClient({
 
       )}
 
-      {/* DASHBOARD ALERTS */}
 
-      <DashboardAlerts
-        alerts={alerts}
-      />
 
-      {/* SUMMARY CARDS */}
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+<section data-analytics-view="alerts" hidden={activeView !== "all" && activeView !== "alerts"}>
+{/* DASHBOARD ALERTS */}
+
+      <section id="performance-alerts">
+        <DashboardAlerts alerts={alerts} />
+      </section>
+
+      </section>
+
+      <section data-analytics-view="overview" hidden={activeView !== "all" && activeView !== "overview"}>
+{/* SUMMARY CARDS */}
+
+      <div className="rb-summary-grid">
 
         <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
           <p className="text-sm text-gray-400">
@@ -745,24 +702,10 @@ export default function AnalyticsDashboardClient({
             {totalDiamonds.toLocaleString()}
           </p>
 
-          {diamondChangePercent !==
-            null && (
-            <p
-              className={`mt-1 text-xs font-semibold ${
-                diamondChangePercent >=
-                0
-                  ? "text-green-300"
-                  : "text-red-300"
-              }`}
-            >
-              {diamondChangePercent >=
-              0
-                ? "▲"
-                : "▼"}{" "}
-              {Math.abs(
-                diamondChangePercent
-              ).toFixed(1)}
-              % vs last month
+          {lastMonthDiamonds > 0 && (
+            <p className="mt-2 text-sm font-semibold text-gray-400">
+              {((totalDiamonds / lastMonthDiamonds) * 100).toFixed(1)}%
+              {" of last month's total"}
             </p>
           )}
         </div>
@@ -851,7 +794,7 @@ export default function AnalyticsDashboardClient({
 
         <div className="rounded-2xl border border-red-500/20 bg-red-500/5 p-5">
           <p className="text-sm text-gray-400">
-            Need Attention
+            Creators Not Yet Complete
           </p>
 
           <p className="mt-2 text-3xl font-bold text-red-300">
@@ -875,9 +818,12 @@ export default function AnalyticsDashboardClient({
         </>
       )}
 
-      {/* REQUIREMENT PROGRESS */}
+      </section>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
+      <section data-analytics-view="requirements" hidden={activeView !== "all" && activeView !== "requirements"}>
+{/* REQUIREMENT PROGRESS */}
+
+      <div id="requirements" className="mt-8 grid gap-4 md:grid-cols-2">
 
         <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
           <div className="flex items-end justify-between gap-4">
@@ -951,23 +897,74 @@ export default function AnalyticsDashboardClient({
 
       </div>
 
-      {/* AGENT TREND TRACKING */}
-
-      {effectiveAgentFilter !==
-        "all" && (
-        <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.02] p-6">
-          <AgentTrendCharts
-            agent={
-              effectiveAgentFilter
-            }
-            history={
-              selectedAgentHistory
-            }
-          />
+      <div className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-5">
+        <h2 className="text-xl font-bold">Closest to Completion</h2>
+        <p className="mt-1 text-sm text-gray-400">
+          Creators closest to meeting both monthly requirements.
+        </p>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full text-left">
+            <thead>
+              <tr>
+                <th>Creator</th>
+                <th>Days remaining</th>
+                <th>Hours remaining</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredCreators
+                .filter(c => Number(c.live_days ?? 0) < 12 || Number(c.live_duration ?? 0) < 25)
+                .sort((a, b) => {
+                  const score = (c: CreatorStat) =>
+                    Math.min(Number(c.live_days ?? 0) / 12, 1) +
+                    Math.min(Number(c.live_duration ?? 0) / 25, 1);
+                  return score(b) - score(a);
+                })
+                .slice(0, 10)
+                .map(c => (
+                  <tr key={c.id}>
+                    <td>
+                      <a href={`/admin/analytics/creator/${encodeURIComponent(c.username)}`}>
+                        @{c.username}
+                      </a>
+                    </td>
+                    <td>{Math.max(0, 12 - Number(c.live_days ?? 0))}</td>
+                    <td>{Math.max(0, 25 - Number(c.live_duration ?? 0)).toFixed(2)}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+          {complete === totalCreators && (
+            <p className="mt-4 text-sm text-gray-400">
+              No outstanding requirements.
+            </p>
+          )}
         </div>
+      </div>
+
+      </section>
+
+      {(activeView === "trends" || activeView === "all") && (
+        <section data-analytics-view="trends">
+          {trendManager === "all" ? (
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+              <h2 className="text-xl font-bold">Performance Trends</h2>
+              <p className="mt-2 text-sm text-gray-400">
+                Select an agent to view historical performance.
+              </p>
+            </div>
+          ) : (
+            <AgentTrendCharts
+              key={trendManager}
+              agent={trendManager}
+              history={selectedAgentHistory}
+            />
+          )}
+        </section>
       )}
 
-      {/* AGENT PERFORMANCE - ADMIN ONLY */}
+      <section data-analytics-view="agents" hidden={activeView !== "all" && activeView !== "agents"}>
+{/* AGENT PERFORMANCE - ADMIN ONLY */}
 
       {!isAgentView && (
         <AgentPerformanceTable
@@ -983,8 +980,12 @@ export default function AnalyticsDashboardClient({
         />
       )}
 
-      {/* CREATOR PERFORMANCE */}
+      </section>
 
+      <section data-analytics-view="creators" hidden={activeView !== "all" && activeView !== "creators"}>
+{/* CREATOR PERFORMANCE */}
+
+      <section id="creator-performance">
       <CreatorPerformanceTable
         creators={
           filteredCreators
@@ -992,7 +993,12 @@ export default function AnalyticsDashboardClient({
         selectedAgent={
           effectiveAgentFilter
         }
+        isAgentView={isAgentView}
       />
+
+      </section>
+
+      </section>
 
       <RBAIChat
         selectedAgent={

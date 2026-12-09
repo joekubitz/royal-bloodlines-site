@@ -97,10 +97,10 @@ export default function CreatorTrendCharts({
   }
 
   const tooltipStyle = {
-    backgroundColor: "#090909",
-    border: "1px solid rgba(255,255,255,.12)",
+    backgroundColor: "var(--ra-panel)",
+    border: "1px solid var(--ra-border)",
     borderRadius: "12px",
-    color: "#ffffff",
+    color: "var(--ra-text)",
   };
 
   return (
@@ -111,7 +111,7 @@ export default function CreatorTrendCharts({
         </h2>
 
         <p className="mt-1 text-sm text-gray-400">
-          Performance across saved Backstage imports.
+          Cumulative totals from saved Backstage imports. Monthly resets may appear as decreases.
         </p>
       </div>
 
@@ -129,11 +129,8 @@ export default function CreatorTrendCharts({
             </p>
           </div>
 
-          <div className="mt-5 h-[300px]">
-            <ResponsiveContainer
-              width="100%"
-              height="100%"
-            >
+          <div className="mt-5 min-w-0 h-[300px]">
+            <ResponsiveContainer width="100%" height={300} minWidth={0} debounce={100}>
               <LineChart
                 data={chartData}
                 margin={{
@@ -145,22 +142,22 @@ export default function CreatorTrendCharts({
               >
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke="rgba(255,255,255,.08)"
+                  stroke="var(--ra-border)"
                 />
 
                 <XAxis
                   dataKey="date"
-                  stroke="#737373"
+                  stroke="var(--ra-muted)"
                   tick={{
-                    fill: "#a3a3a3",
+                    fill: "var(--ra-muted)",
                     fontSize: 12,
                   }}
                 />
 
                 <YAxis
-                  stroke="#737373"
+                  stroke="var(--ra-muted)"
                   tick={{
-                    fill: "#a3a3a3",
+                    fill: "var(--ra-muted)",
                     fontSize: 12,
                   }}
                   tickFormatter={(value) =>
@@ -219,11 +216,8 @@ export default function CreatorTrendCharts({
             </p>
           </div>
 
-          <div className="mt-5 h-[300px]">
-            <ResponsiveContainer
-              width="100%"
-              height="100%"
-            >
+          <div className="mt-5 min-w-0 h-[300px]">
+            <ResponsiveContainer width="100%" height={300} minWidth={0} debounce={100}>
               <LineChart
                 data={chartData}
                 margin={{
@@ -235,22 +229,22 @@ export default function CreatorTrendCharts({
               >
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke="rgba(255,255,255,.08)"
+                  stroke="var(--ra-border)"
                 />
 
                 <XAxis
                   dataKey="date"
-                  stroke="#737373"
+                  stroke="var(--ra-muted)"
                   tick={{
-                    fill: "#a3a3a3",
+                    fill: "var(--ra-muted)",
                     fontSize: 12,
                   }}
                 />
 
                 <YAxis
-                  stroke="#737373"
+                  stroke="var(--ra-muted)"
                   tick={{
-                    fill: "#a3a3a3",
+                    fill: "var(--ra-muted)",
                     fontSize: 12,
                   }}
                 />
@@ -306,11 +300,8 @@ export default function CreatorTrendCharts({
             </p>
           </div>
 
-          <div className="mt-5 h-[300px]">
-            <ResponsiveContainer
-              width="100%"
-              height="100%"
-            >
+          <div className="mt-5 min-w-0 h-[300px]">
+            <ResponsiveContainer width="100%" height={300} minWidth={0} debounce={100}>
               <LineChart
                 data={chartData}
                 margin={{
@@ -322,22 +313,22 @@ export default function CreatorTrendCharts({
               >
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke="rgba(255,255,255,.08)"
+                  stroke="var(--ra-border)"
                 />
 
                 <XAxis
                   dataKey="date"
-                  stroke="#737373"
+                  stroke="var(--ra-muted)"
                   tick={{
-                    fill: "#a3a3a3",
+                    fill: "var(--ra-muted)",
                     fontSize: 12,
                   }}
                 />
 
                 <YAxis
-                  stroke="#737373"
+                  stroke="var(--ra-muted)"
                   tick={{
-                    fill: "#a3a3a3",
+                    fill: "var(--ra-muted)",
                     fontSize: 12,
                   }}
                 />
@@ -393,11 +384,8 @@ export default function CreatorTrendCharts({
             </p>
           </div>
 
-          <div className="mt-5 h-[300px]">
-            <ResponsiveContainer
-              width="100%"
-              height="100%"
-            >
+          <div className="mt-5 min-w-0 h-[300px]">
+            <ResponsiveContainer width="100%" height={300} minWidth={0} debounce={100}>
               <LineChart
                 data={chartData}
                 margin={{
@@ -409,22 +397,22 @@ export default function CreatorTrendCharts({
               >
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke="rgba(255,255,255,.08)"
+                  stroke="var(--ra-border)"
                 />
 
                 <XAxis
                   dataKey="date"
-                  stroke="#737373"
+                  stroke="var(--ra-muted)"
                   tick={{
-                    fill: "#a3a3a3",
+                    fill: "var(--ra-muted)",
                     fontSize: 12,
                   }}
                 />
 
                 <YAxis
-                  stroke="#737373"
+                  stroke="var(--ra-muted)"
                   tick={{
-                    fill: "#a3a3a3",
+                    fill: "var(--ra-muted)",
                     fontSize: 12,
                   }}
                   tickFormatter={(value) =>

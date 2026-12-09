@@ -989,37 +989,7 @@ export default async function AnalyticsPage() {
             </div>
 
             <div className="flex flex-wrap gap-3">
-              {isAdmin && (
-                <>
-                  <Link
-                    href="/admin/analytics/agents"
-                    className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm font-semibold text-red-200"
-                  >
-                    Manage Agent Access
-                  </Link>
 
-                  <Link
-                    href="/admin/analytics/goals"
-                    className="rounded-xl border border-[#d3a33c]/30 bg-[#d3a33c]/10 px-4 py-2 text-sm font-semibold text-[#d3a33c]"
-                  >
-                    Diamond Goals
-                  </Link>
-
-                  <Link
-                    href="/admin/analytics/imports"
-                    className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-white"
-                  >
-                    Import History
-                  </Link>
-
-                  <Link
-                    href="/admin/analytics/upload"
-                    className="rounded-xl bg-red-700 px-4 py-2 text-sm font-semibold text-white"
-                  >
-                    Upload Backstage Data
-                  </Link>
-                </>
-              )}
 
               <LogoutButton />
             </div>
@@ -1062,30 +1032,7 @@ export default async function AnalyticsPage() {
             </div>
 
             <div className="flex flex-wrap gap-3">
-              {isAdmin && (
-                <>
-                  <Link
-                    href="/admin/analytics/agents"
-                    className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm font-semibold text-red-200"
-                  >
-                    Manage Agent Access
-                  </Link>
 
-                  <Link
-                    href="/admin/analytics/goals"
-                    className="rounded-xl border border-[#d3a33c]/30 bg-[#d3a33c]/10 px-4 py-2 text-sm font-semibold text-[#d3a33c]"
-                  >
-                    Diamond Goals
-                  </Link>
-
-                  <Link
-                    href="/admin/analytics/upload"
-                    className="rounded-xl bg-red-700 px-4 py-2 text-sm font-semibold text-white"
-                  >
-                    Upload Backstage Data
-                  </Link>
-                </>
-              )}
 
               <LogoutButton />
             </div>
@@ -1139,7 +1086,7 @@ export default async function AnalyticsPage() {
 
   return (
     <main className="min-h-screen bg-black text-white">
-      <div className="mx-auto max-w-7xl px-6 pt-8">
+      <div className="mx-auto max-w-[1600px] pt-2">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <Link
@@ -1168,44 +1115,14 @@ export default async function AnalyticsPage() {
           </div>
 
           <div className="flex flex-wrap gap-3">
-            {isAdmin && (
-              <>
-                <Link
-                  href="/admin/analytics/agents"
-                  className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm font-semibold text-red-200"
-                >
-                  Manage Agent Access
-                </Link>
 
-                <Link
-                  href="/admin/analytics/goals"
-                  className="rounded-xl border border-[#d3a33c]/30 bg-[#d3a33c]/10 px-4 py-2 text-sm font-semibold text-[#d3a33c]"
-                >
-                  Diamond Goals
-                </Link>
-
-                <Link
-                  href="/admin/analytics/imports"
-                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-white"
-                >
-                  Import History
-                </Link>
-
-                <Link
-                  href="/admin/analytics/upload"
-                  className="rounded-xl bg-red-700 px-4 py-2 text-sm font-semibold text-white"
-                >
-                  Upload Backstage Data
-                </Link>
-              </>
-            )}
 
             <LogoutButton />
           </div>
         </div>
 
         {/* MONTHLY DIAMOND GOAL */}
-        <div className="mt-7">
+        <div className="mt-7 rb-monthly-goal">
           {visibleGoal ? (
             <DiamondGoalCard
               eyebrow={
@@ -1257,7 +1174,7 @@ export default async function AnalyticsPage() {
         creators={creators}
         latestImport={latestImport}
         agentTrendHistory={agentTrendHistory}
-        isAgentView={isAgent}
+        isAgentView={isAgent && !isAdmin}
         ownManager={backstageManager}
         allowedManagers={isAdmin ? [] : [...visibleManagers]}
       />
