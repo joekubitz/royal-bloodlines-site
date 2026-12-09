@@ -55,6 +55,21 @@ async function getAuthenticatedUser(
   return user;
 }
 
+
+async function getLatestAnalyticsImport(
+  db: ReturnType<typeof createAdminClient>
+) {
+  const { data, error } = await db
+    .from("backstage_imports")
+    .select("id, data_period")
+    .order("imported_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
 export async function GET(
   request: NextRequest
 ) {
@@ -171,10 +186,13 @@ export async function GET(
     if (
       analyticsLink?.creator_record_id
     ) {
+      const latestImport =
+        await getLatestAnalyticsImport(adminSupabase);
+
       const {
         data: latestStats,
         error: statsError,
-      } = await adminSupabase
+      } = latestImport ? await adminSupabase
         .from("backstage_creator_stats")
         .select(`
           creator_id,
@@ -192,6 +210,7 @@ export async function GET(
           import_id,
           imported_at
         `)
+        .eq("import_id", latestImport.id)
         .eq(
           "creator_id",
           analyticsLink.creator_record_id
@@ -203,7 +222,7 @@ export async function GET(
           }
         )
         .limit(1)
-        .maybeSingle();
+        .maybeSingle() : { data: null, error: null };
 
       if (statsError) {
         console.error(

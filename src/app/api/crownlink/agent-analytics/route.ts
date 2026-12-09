@@ -50,6 +50,21 @@ async function getAuthenticatedUser(request: NextRequest) {
   return user;
 }
 
+
+async function getLatestAnalyticsImport(
+  db: ReturnType<typeof createAdminClient>
+) {
+  const { data, error } = await db
+    .from("backstage_imports")
+    .select("id, data_period")
+    .order("imported_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
 export async function GET(request: NextRequest) {
   try {
     const user = await getAuthenticatedUser(request);
@@ -166,108 +181,113 @@ export async function GET(request: NextRequest) {
       });
     }
 
+
     const manager = agentAccess.backstage_manager;
 
-    /*
-      LOAD ALL STATS FOR THIS MANAGER.
+    const latestImport =
+      await getLatestAnalyticsImport(adminSupabase);
 
-      Rows are sorted newest first so that when
-      duplicate usernames exist, the newest row
-      is the one we keep.
-    */
-    const {
-      data: statsRows,
-      error: statsError,
-    } = await adminSupabase
-      .from("backstage_creator_stats")
-      .select(`
-        creator_id,
-        username,
-        manager,
-        diamonds,
-        live_days,
-        live_duration,
-        matches,
-        diamonds_from_matches,
-        last_month_diamonds,
-        last_month_days,
-        last_month_hours,
-        days_since_joining,
-        imported_at
-      `)
-      .eq("manager", manager)
-      .order("imported_at", {
-        ascending: false,
-      });
+    const ownManager = manager.trim().toLowerCase();
+    const visibleManagers = new Set([ownManager]);
 
-    if (statsError) {
-      console.error(
-        "Agent analytics stats error:",
-        statsError
-      );
+    const { data: reports, error: reportsError } =
+      await adminSupabase
+        .from("analytics_agent_hierarchy")
+        .select("child_agent_id")
+        .eq("parent_agent_id", user.id);
 
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Unable to load team analytics.",
-        },
-        {
-          status: 500,
-        }
-      );
-    }
+    if (reportsError) throw reportsError;
 
-    /*
-      REMOVE DUPLICATE CREATORS.
+    const childIds = (reports ?? [])
+      .map(row => row.child_agent_id);
 
-      Backstage may contain multiple Creator IDs
-      for the same TikTok username, so username is
-      the unique key here.
+    if (childIds.length) {
+      const { data: childAccess, error: childError } =
+        await adminSupabase
+          .from("analytics_agent_access")
+          .select("backstage_manager")
+          .in("user_id", childIds)
+          .eq("status", "active");
 
-      We normalize capitalization, spaces, and @.
-    */
-    const creatorMap = new Map<
-      string,
-      NonNullable<typeof statsRows>[number]
-    >();
+      if (childError) throw childError;
 
-    for (const row of statsRows ?? []) {
-      const normalizedUsername = row.username
-        .trim()
-        .toLowerCase()
-        .replace(/^@/, "");
+      for (const row of childAccess ?? []) {
+        const name = row.backstage_manager
+          ?.trim().toLowerCase();
 
-      if (
-        normalizedUsername &&
-        !creatorMap.has(normalizedUsername)
-      ) {
-        creatorMap.set(normalizedUsername, row);
+        if (name) visibleManagers.add(name);
       }
     }
 
-    /*
-      SORT CURRENT CREATORS BY DIAMONDS
-    */
-    const creators = Array.from(
-      creatorMap.values()
-    ).sort(
+    const { data: backstageReports, error: hierarchyError } =
+      await adminSupabase
+        .from("analytics_backstage_hierarchy")
+        .select("underagent_manager")
+        .eq("supervisor_manager", ownManager);
+
+    if (hierarchyError) throw hierarchyError;
+
+    for (const row of backstageReports ?? []) {
+      const name = row.underagent_manager
+        ?.trim().toLowerCase();
+
+      if (name) visibleManagers.add(name);
+    }
+
+    const loadPage = (from: number) =>
+      adminSupabase
+        .from("backstage_creator_stats")
+        .select(`
+          creator_id,
+          username,
+          manager,
+          diamonds,
+          live_days,
+          live_duration,
+          matches,
+          diamonds_from_matches,
+          last_month_diamonds,
+          last_month_days,
+          last_month_hours,
+          days_since_joining,
+          imported_at
+        `)
+        .eq("import_id", latestImport!.id)
+        .order("id", { ascending: true })
+        .range(from, from + 999);
+
+    type StatsRow = NonNullable<
+      Awaited<ReturnType<typeof loadPage>>["data"]
+    >[number];
+
+    const creators: StatsRow[] = [];
+
+    if (latestImport) {
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await loadPage(from);
+
+        if (error) throw error;
+
+        const rows = data ?? [];
+
+        creators.push(
+          ...rows.filter(row =>
+            visibleManagers.has(
+              row.manager?.trim().toLowerCase() ?? ""
+            )
+          )
+        );
+
+        if (rows.length < 1000) break;
+      }
+    }
+
+    creators.sort(
       (a, b) =>
         Number(b.diamonds ?? 0) -
         Number(a.diamonds ?? 0)
     );
-console.log(
-  "AGENT ANALYTICS SAMPLE:",
-  creators.slice(0, 3).map((creator) => ({
-    username: creator.username,
-    diamonds: creator.diamonds,
-    live_days: creator.live_days,
-    live_duration: creator.live_duration,
-  }))
-);
 
-    /*
-      TEAM TOTALS
-    */
     const totals = creators.reduce(
       (result, creator) => {
         result.creators += 1;

@@ -61,6 +61,21 @@ async function getAuthenticatedUser(request: NextRequest) {
 
 // MARK: - Route
 
+
+async function getLatestAnalyticsImport(
+  db: ReturnType<typeof createAdminClient>
+) {
+  const { data, error } = await db
+    .from("backstage_imports")
+    .select("id, data_period")
+    .order("imported_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
 export async function GET(request: NextRequest) {
   try {
     const user = await getAuthenticatedUser(request);
@@ -145,11 +160,14 @@ export async function GET(request: NextRequest) {
       imported_at: string | null;
     };
 
+    const latestImport =
+      await getLatestAnalyticsImport(adminSupabase);
+
     const rows: BackstageCreatorRow[] = [];
     const pageSize = 1000;
     let page = 0;
 
-    while (true) {
+    while (latestImport) {
       const from = page * pageSize;
       const to = from + pageSize - 1;
 
@@ -168,7 +186,8 @@ export async function GET(request: NextRequest) {
           last_month_diamonds,
           imported_at
         `)
-        .order("imported_at", {
+        .eq("import_id", latestImport.id)
+        .order("id", {
           ascending: false,
         })
         .range(from, to);
@@ -209,31 +228,7 @@ export async function GET(request: NextRequest) {
       the first row we encounter for a username
       is the row we retain.
     */
-    const creatorMap = new Map<
-      string,
-      NonNullable<typeof rows>[number]
-    >();
-
-    for (const row of rows ?? []) {
-      const normalizedUsername = String(
-        row.username ?? ""
-      )
-        .trim()
-        .toLowerCase()
-        .replace(/^@/, "");
-
-      if (!normalizedUsername) {
-        continue;
-      }
-
-      if (!creatorMap.has(normalizedUsername)) {
-        creatorMap.set(normalizedUsername, row);
-      }
-    }
-
-    const creators = Array.from(
-      creatorMap.values()
-    );
+    const creators = rows;
 
     /*
       AGENCY TOTALS
