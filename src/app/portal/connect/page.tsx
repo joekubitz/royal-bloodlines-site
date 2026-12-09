@@ -10,6 +10,11 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function ConnectPage() {
+  console.info("[CONNECT PAGE]", {
+    environment: process.env.VERCEL_ENV ?? "missing",
+    enabled: process.env.ROYALS_CONNECT_ENABLED === "true",
+  });
+
   if (
     process.env.VERCEL_ENV !== "preview" ||
     process.env.ROYALS_CONNECT_ENABLED !== "true"
