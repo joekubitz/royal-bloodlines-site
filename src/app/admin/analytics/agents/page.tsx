@@ -35,7 +35,7 @@ export default async function AnalyticsAgentsPage() {
     <>
       <AgentAccessClient />
 
-      <div className="mx-auto max-w-3xl px-6 pb-12">
+      <div className="mx-auto w-full max-w-7xl pb-12">
         {/* Existing website agent hierarchy */}
         <HierarchyClient />
 

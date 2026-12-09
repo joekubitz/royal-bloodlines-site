@@ -685,7 +685,7 @@ export default function AnalyticsUploadClient() {
         <div className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-6">
           <label className="block">
             <span className="text-sm font-semibold">
-              Backstage Spreadsheet
+              Select Backstage Spreadsheet
             </span>
 
             <input
@@ -704,9 +704,14 @@ export default function AnalyticsUploadClient() {
                   );
                 }
               }}
-              className="mt-3 block w-full rounded-xl border border-white/10 bg-black p-4 text-sm text-gray-300"
+              className="rb-backstage-file mt-3 block w-full rounded-xl border border-white/10 bg-black p-4 text-sm text-gray-300"
             />
           </label>
+
+          <p className="mt-3 text-sm text-gray-400">
+            Supported formats: XLSX, XLS and CSV.
+            Select your exported TikTok LIVE Backstage creator report.
+          </p>
 
           {fileName && (
             <p className="mt-3 text-sm text-gray-500">

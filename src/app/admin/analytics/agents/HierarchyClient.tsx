@@ -322,7 +322,7 @@ export default function HierarchyClient() {
   }
 
   return (
-    <section className="mt-8 rounded-2xl border border-white/10 bg-[#110b0d] p-6 text-white shadow-xl">
+    <section className="mt-8 rounded-2xl border border-white/10 rb-admin-panel p-6 text-white shadow-xl">
       <h2 className="text-xl font-bold">
         Agent Hierarchy
       </h2>
@@ -618,7 +618,7 @@ export function BackstageHierarchyClient() {
   }
 
   return (
-    <section className="mt-8 rounded-2xl border border-red-900/30 bg-[#110b0d] p-6 text-white shadow-xl">
+    <section className="mt-8 rounded-2xl border border-red-900/30 rb-admin-panel p-6 text-white shadow-xl">
       <h2 className="text-xl font-bold">
         Backstage Agent Hierarchy
       </h2>

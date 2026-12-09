@@ -412,7 +412,7 @@ export default async function DiamondGoalsPage() {
         </div>
 
         {/* OVERALL GOAL */}
-        <section className="mt-8 rounded-3xl border border-[#d3a33c]/20 bg-gradient-to-br from-red-950/20 to-neutral-950 p-7">
+        <section className="mt-8 rounded-3xl border border-[#d3a33c]/20 rb-admin-panel p-7">
           <p className="text-[10px] font-black uppercase tracking-[0.25em] text-[#d3a33c]">
             Overall Agency
           </p>
