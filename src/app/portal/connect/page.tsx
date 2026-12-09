@@ -1,0 +1,44 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { createClient } from "@/app/supabase/server";
+import { hasConnectAccess } from "./access";
+import ConnectWorkspace from "./ConnectWorkspace";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+export default async function ConnectPage() {
+  if (
+    process.env.VERCEL_ENV !== "preview" ||
+    process.env.ROYALS_CONNECT_ENABLED !== "true"
+  ) notFound();
+
+  const supabase = await createClient();
+
+  const { data: { user }, error } =
+    await supabase.auth.getUser();
+
+  if (error || !user) redirect("/login");
+
+  if (!(await hasConnectAccess(user.id))) notFound();
+
+  return (
+    <>
+      <div className="border-b border-white/10 bg-black px-5 py-3 text-white">
+        <div className="mx-auto flex max-w-7xl items-center justify-between">
+          <Link
+            href="/portal"
+            className="text-xs font-bold text-amber-400 hover:underline"
+          >
+            ← Member Portal
+          </Link>
+          <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[10px] font-bold text-amber-400">
+            PRIVATE PREVIEW
+          </span>
+        </div>
+      </div>
+
+      <ConnectWorkspace />
+    </>
+  );
+}
