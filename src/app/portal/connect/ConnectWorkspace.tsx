@@ -153,6 +153,7 @@ export default function ConnectWorkspace() {
   const pending = useRef<{ key: string; id: string } | null>(null);
   const lastRead = useRef("");
   const historyBusy = useRef(false);
+  const inboxBusy = useRef(false);
 
   const conversation = conversations.find(c => c.id === selected);
 
@@ -163,6 +164,9 @@ export default function ConnectWorkspace() {
   );
 
   const loadInbox = useCallback(async () => {
+    if (inboxBusy.current) return;
+    inboxBusy.current = true;
+
     try {
       const data = await request<{
         conversations: Conversation[];
@@ -178,19 +182,40 @@ export default function ConnectWorkspace() {
         active.current &&
         !data.conversations.some(c => c.id === active.current)
       ) {
+        generation.current++;
         active.current = "";
         setSelected("");
         setMessages([]);
+        setResults(null);
+        setDraft("");
+        setFiles([]);
+        uploadedFiles.current.clear();
+        setReply(null);
+        setEditing(null);
+        setTyping([]);
+        setManagerOpen(false);
+        pending.current = null;
       }
     } catch (e) {
+      generation.current++;
       setConversations([]);
       setMessages([]);
+      setResults(null);
+      setDraft("");
+      setFiles([]);
+      uploadedFiles.current.clear();
+      setReply(null);
+      setEditing(null);
+      setTyping([]);
+      setManagerOpen(false);
+      pending.current = null;
       setWrites(false);
       setWritable([]);
       active.current = "";
       setSelected("");
       setError((e as Error).message);
     } finally {
+      inboxBusy.current = false;
       setLoading(false);
     }
   }, []);
@@ -217,13 +242,17 @@ export default function ConnectWorkspace() {
 
       setMessages(recent);
 
-      if (recent.length < 50) setHasOlder(false);
+      setHasOlder(recent.length === 50);
       setTyping(
         (data.typing_users || []).map(m => m.display_name || "Someone")
       );
     } catch (e) {
-      if (active.current === id) {
+      if (
+        active.current === id &&
+        generation.current === version
+      ) {
         setMessages([]);
+        setResults(null);
         setTyping([]);
         setError((e as Error).message);
       }
@@ -287,6 +316,8 @@ export default function ConnectWorkspace() {
   }, [latestId, selected, writes, historyPage, results, mobileChat]);
 
   function openConversation(id: string) {
+    if (busy) return;
+
     generation.current++;
     setMobileChat(true);
     setHistoryPage(false);
@@ -466,6 +497,10 @@ export default function ConnectWorkspace() {
             uploadedFiles.current.set(file, uploadId);
           }
 
+          if (active.current !== id) {
+            throw new Error("Conversation is no longer available.");
+          }
+
           uploadIds.push(uploadId);
         }
 
@@ -512,6 +547,8 @@ export default function ConnectWorkspace() {
 
     try {
       await request("manage", body);
+      setResults(null);
+      setHistoryPage(false);
       await loadHistory(active.current);
       await loadInbox();
     } catch (e) {
@@ -787,7 +824,7 @@ export default function ConnectWorkspace() {
                           {message.deleted_at ? "Message deleted" : message.body}
                         </p>
 
-                        {message.attachments?.map(file => (
+                        {!message.deleted_at && message.attachments?.map(file => (
                           <button
                             key={file.id}
                             className="mt-2 block text-sm text-amber-400 underline"

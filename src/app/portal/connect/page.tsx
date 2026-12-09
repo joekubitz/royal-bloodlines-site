@@ -3,6 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/app/supabase/server";
 import { hasConnectAccess } from "./access";
 import ConnectWorkspace from "./ConnectWorkspace";
+import { createAdminClient } from "@/app/supabase/admin";
+
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -22,6 +24,16 @@ export default async function ConnectPage() {
 
   if (!(await hasConnectAccess(user.id))) notFound();
 
+  const db = createAdminClient();
+
+  const { data: moderator, error: moderatorError } =
+    await db.rpc("royals_connect_can_moderate", {
+      p_actor_id: user.id,
+    });
+
+  const canModerate = !moderatorError && moderator === true;
+
+
   return (
     <>
       <div className="border-b border-white/10 bg-black px-5 py-3 text-white">
@@ -32,6 +44,16 @@ export default async function ConnectPage() {
           >
             ← Member Portal
           </Link>
+
+          {canModerate && (
+            <Link
+              href="/portal/connect/moderation"
+              className="rounded-lg border border-amber-500/20 px-3 py-2 text-xs font-bold text-amber-400"
+            >
+              Moderation Center
+            </Link>
+          )}
+
           <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[10px] font-bold text-amber-400">
             PRIVATE PREVIEW
           </span>
