@@ -615,20 +615,37 @@ export default function ConnectWorkspace() {
       .toLowerCase().includes(filter.toLowerCase())
   );
 
-  const sections = [...new Set(visible.map(section))];
+  const [categoryOverrides, setCategoryOverrides] =
+    useState<Record<string, boolean>>({});
+
+  const categoryRank = (group: string) => {
+    if (group === "Direct Messages") return 0;
+    if (group === "Group Messages" || group === "Groups") return 1;
+    if (group === "Royals Network") return 2;
+    if (group === "Leadership") return 3;
+    return 4;
+  };
+
+  const sections = [...new Set(visible.map(section))]
+    .sort((a, b) =>
+      categoryRank(a) - categoryRank(b) ||
+      a.localeCompare(b)
+    );
+
+  function categoryOpen(group: string) {
+    return !!filter.trim() ||
+      (categoryOverrides[group] ?? categoryRank(group) < 3);
+  }
+
+  function toggleCategory(group: string) {
+    setCategoryOverrides(previous => ({
+      ...previous,
+      [group]: !categoryOpen(group),
+    }));
+  }
 
   return (
-    <div className="mx-auto max-w-[1600px] p-4 text-white">
-      <div className="mb-5">
-        <div className="text-xs font-semibold uppercase tracking-[0.25em] text-amber-400">
-          Royals Bloodline · Preview
-        </div>
-        <h1 className="mt-2 text-3xl font-bold">Royals Connect</h1>
-        <p className="mt-1 text-sm text-zinc-400">
-          Your network. Your conversations. One place.
-        </p>
-      </div>
-
+    <div className="connect-workspace flex min-h-0 flex-1 flex-col overflow-hidden text-white">
       {error && (
         <div role="alert" className="mb-4 flex justify-between rounded-xl border border-red-500/30 bg-red-950/40 p-3 text-sm">
           {error}
@@ -636,8 +653,8 @@ export default function ConnectWorkspace() {
         </div>
       )}
 
-      <div className="grid min-h-[650px] overflow-hidden rounded-2xl border border-white/10 bg-zinc-950 md:grid-cols-[300px_minmax(0,1fr)]">
-        <aside className={`${mobileChat && selected ? "hidden md:block" : "block"} border-b border-white/10 p-4 md:border-b-0 md:border-r`}>
+      <div className="grid min-h-0 flex-1 overflow-hidden bg-zinc-950 md:grid-cols-[300px_minmax(0,1fr)]">
+        <aside className={`${mobileChat && selected ? "hidden md:flex" : "flex"} min-h-0 flex-col border-r border-white/10 bg-[#101013] p-3`}>
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-semibold">Conversations</h2>
             <button
@@ -666,7 +683,7 @@ export default function ConnectWorkspace() {
             </button>
           )}
 
-          <div className="mt-5 max-h-[620px] space-y-6 overflow-y-auto">
+          <div className="mt-4 min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
             {loading && <p className="text-sm text-zinc-500">Loading conversations...</p>}
 
             {!loading && !visible.length && (
@@ -675,22 +692,44 @@ export default function ConnectWorkspace() {
 
             {sections.map(group => (
               <section key={group}>
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                  {group}
-                </h3>
+                <button
+                  type="button"
+                  aria-expanded={categoryOpen(group)}
+                  onClick={() => toggleCategory(group)}
+                  className="mb-1 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-xs font-semibold uppercase tracking-wide text-zinc-400 hover:bg-white/5 hover:text-white"
+                >
+                  <span className="text-amber-400">
+                    {categoryOpen(group) ? "▾" : "▸"}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">{group}</span>
+                  {!categoryOpen(group) &&
+                    visible.some(c =>
+                      section(c) === group && !!c.unread_count
+                    ) && (
+                      <span className="rounded-full bg-amber-500 px-2 py-1 text-black">
+                        {visible.filter(c => section(c) === group)
+                          .reduce((sum, c) => sum + (c.unread_count || 0), 0)}
+                      </span>
+                    )}
+                </button>
 
-                {visible.filter(c => section(c) === group).map(c => (
+                {categoryOpen(group) && visible
+                  .filter(c => section(c) === group)
+                  .sort((a, b) =>
+                    (a.sort_order ?? 100) - (b.sort_order ?? 100)
+                  )
+                  .map(c => (
                   <button
                     key={c.id}
                     disabled={busy}
                     onClick={() => openConversation(c.id)}
-                    className={`mb-1 flex w-full items-center gap-3 rounded-xl p-3 text-left ${
+                    className={`mb-1 flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left ${
                       selected === c.id
                         ? "bg-amber-500/10 ring-1 ring-amber-500/30"
                         : "hover:bg-white/5"
                     }`}
                   >
-                    <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 font-bold text-amber-400">
+                    <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/5 font-bold text-amber-400">
                       {c.kind === "direct" ? title(c).slice(0, 1).toUpperCase() : "#"}
                       {c.is_opponent_online && (
                         <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-green-500 ring-2 ring-zinc-950" />
@@ -714,7 +753,7 @@ export default function ConnectWorkspace() {
           </div>
         </aside>
 
-        <main className={`${mobileChat && selected ? "flex" : "hidden md:flex"} min-w-0 flex-col`}>
+        <main className={`${mobileChat && selected ? "flex" : "hidden md:flex"} min-h-0 min-w-0 flex-col overflow-hidden`}>
           {!conversation ? (
             <div className="flex flex-1 flex-col items-center justify-center p-10 text-center">
               <div className="mb-4 text-5xl text-amber-400">♛</div>
@@ -738,7 +777,7 @@ export default function ConnectWorkspace() {
 
                   <h2 className="text-lg font-bold">{title(conversation)}</h2>
                   <p className="text-xs text-zinc-500">
-                    {conversation.description || section(conversation)}
+                    {conversation.agency_name ? `${conversation.agency_name} · ` : ""}{conversation.description || section(conversation)}
                     {!canWrite && " · Read only"}
                   </p>
                 </div>
@@ -780,7 +819,7 @@ export default function ConnectWorkspace() {
 
               <div
                 ref={messageList}
-                className="h-[50dvh] min-h-[250px] flex-1 space-y-4 overflow-y-auto p-3 md:h-[500px] md:p-5"
+                className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-3 md:p-5"
               >
                 {historyPage && (
                   <button

@@ -22,7 +22,7 @@ export default function RootLayout({
           } as React.CSSProperties
         }
       >
-        <Navbar />
+        <div className="public-site-navigation"><Navbar /></div>
         {children}
       </body>
     </html>
