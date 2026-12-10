@@ -318,6 +318,14 @@ export default async function CrownLinkAdminPage() {
             />
 
             <ControlCard
+              href="/bloodline-arena/admin/flyers"
+              symbol="✦"
+              title="Flyer Studio"
+              description="Design battle templates and generate promotional flyers."
+              accent
+            />
+
+            <ControlCard
               href="/bloodline-arena/admin/schedule-export"
               symbol="▤"
               title="Schedule Export"

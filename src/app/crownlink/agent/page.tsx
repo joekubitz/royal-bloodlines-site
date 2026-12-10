@@ -286,7 +286,29 @@ export default async function CrownLinkAgentDashboardPage() {
                 ← Portal
               </Link>
 
-              <Link
+
+
+<a href="/bloodline-arena/flyers/pictures"
+  className="inline-block rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm font-bold text-amber-400">
+  Manage Creator Battle Pictures
+</a>
+<a
+                href="/bloodline-arena/flyers"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: "12px 20px",
+                  borderRadius: "12px",
+                  background: "#fbbf24",
+                  color: "#111111",
+                  fontWeight: 700,
+                  textDecoration: "none"
+                }}
+              >
+                Battle Flyers
+              </a>
+    <Link
                 href="/bloodline-arena/agent/events"
                 style={heroPrimaryButton}
               >

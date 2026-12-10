@@ -280,7 +280,24 @@ export default async function CrownLinkMyBattlesPage() {
       >
         {/* BACK */}
         <div style={{ marginBottom: 16 }}>
-          <Link
+
+              <a
+                href="/bloodline-arena/flyers"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: "12px 20px",
+                  borderRadius: "12px",
+                  background: "#fbbf24",
+                  color: "#111111",
+                  fontWeight: 700,
+                  textDecoration: "none"
+                }}
+              >
+                Battle Flyers
+              </a>
+    <Link
             href="/bloodline-arena"
             style={backButtonStyle}
           >
