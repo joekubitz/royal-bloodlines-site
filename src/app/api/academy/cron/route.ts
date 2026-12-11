@@ -32,7 +32,7 @@ export async function GET(request: Request) {
   }
 
   if (
-    process.env.VERCEL_ENV !== "preview" ||
+    !["preview", "production"].includes(process.env.VERCEL_ENV ?? "") ||
     process.env.ACADEMY_FINALIZATION_ENABLED !== "true"
   ) {
     return NextResponse.json({
@@ -42,13 +42,14 @@ export async function GET(request: Request) {
     });
   }
 
+  const production = process.env.VERCEL_ENV === "production";
   const testClassId = process.env.ACADEMY_TEST_CLASS_ID;
 
   if (
-    !testClassId ||
+    !production && (!testClassId ||
     !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
       testClassId
-    )
+    ))
   ) {
     return NextResponse.json(
       { error: "A designated test class is required." },
@@ -59,39 +60,61 @@ export async function GET(request: Request) {
   try {
     const admin = createAdminClient();
 
-    const closure = await closeExpiredAcademyClass(testClassId);
-
-    if (closure.status !== "closure_reconfirmed") {
-      return NextResponse.json(
-        {
-          success: true,
-          enabled: true,
-          closure,
-          processed: 0,
-          results: [],
-        },
-        {
-          headers: {
-            "Cache-Control": "private, no-store",
-          },
-        }
-      );
-    }
-
     const cutoff = new Date(
       Date.now() - 6 * 60 * 1000
     ).toISOString();
 
-    const { data: classes, error } = await admin
+    const releaseDate = "2026-12-11T19:52:00Z";
+
+    let query = admin
       .from("academy_classes")
-      .select("id,title,room_closed_at,actual_ended_at")
-      .eq("id", testClassId)
-      .eq("status", "completed")
+      .select("id,title,status,ends_at,actual_ended_at,room_closed_at")
+      .in("status", ["published", "live", "completed"])
       .is("finalized_at", null)
-      .not("actual_ended_at", "is", null)
-      .lte("room_closed_at", cutoff);
+      .lte("ends_at", new Date().toISOString());
+
+    if (production) {
+      query = query
+        .gte("created_at", releaseDate)
+        .in("visibility", ["network", "agency"]);
+    } else {
+      query = query.eq("id", testClassId!);
+    }
+
+    const { data: candidates, error } = await query
+      .order("ends_at", { ascending: true })
+      .limit(3);
 
     if (error) throw error;
+
+    const classes = [];
+    const closure = [];
+
+    for (const item of candidates ?? []) {
+      try {
+        const result = await closeExpiredAcademyClass(item.id);
+
+        closure.push({
+          classId: item.id,
+          status: result.status,
+        });
+
+        if (
+          result.status === "closure_reconfirmed" &&
+          item.room_closed_at &&
+          item.actual_ended_at &&
+          Date.parse(item.room_closed_at) <= Date.parse(cutoff)
+        ) {
+          classes.push(item);
+        }
+      } catch (error) {
+        console.error("CLASSROOM CLOSURE FAILED:", item.id, error);
+        closure.push({
+          classId: item.id,
+          status: "failed",
+        });
+      }
+    }
 
     const results = [];
 

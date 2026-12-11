@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
   const actual = Buffer.from(supplied);
 
   if (
-    process.env.VERCEL_ENV !== "preview" ||
+    !["preview", "production"].includes(process.env.VERCEL_ENV ?? "") ||
     process.env.ROYALS_CONNECT_CLEANUP_ENABLED !== "true" ||
     secret.length < 32 ||
     expected.length !== actual.length ||

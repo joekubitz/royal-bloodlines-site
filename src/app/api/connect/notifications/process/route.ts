@@ -1,3 +1,4 @@
+import { getActiveConnectUsers } from "@/app/lib/connect/active-users";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/app/supabase/admin";
 import { sendApplePush } from "@/app/lib/apns";
@@ -40,7 +41,7 @@ function authorized(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   if (
-    process.env.VERCEL_ENV !== "preview" ||
+    !["preview", "production"].includes(process.env.VERCEL_ENV ?? "") ||
     process.env.ROYALS_CONNECT_ENABLED !== "true" ||
     process.env.ROYALS_CONNECT_WRITES_ENABLED !== "true" ||
     process.env.ROYALS_CONNECT_PUSH_ENABLED !== "true" ||
@@ -51,12 +52,17 @@ export async function POST(request: NextRequest) {
 
   const db = createAdminClient();
 
-  const allowedUsers = new Set(
-    (process.env.ROYALS_CONNECT_TEST_USER_IDS ?? "")
-      .split(",")
-      .map(id => id.trim().toLowerCase())
-      .filter(Boolean)
-  );
+  const production = process.env.VERCEL_ENV === "production";
+  const environment = production ? "production" : "sandbox";
+
+  const allowedUsers = production
+    ? await getActiveConnectUsers()
+    : new Set(
+        (process.env.ROYALS_CONNECT_TEST_USER_IDS ?? "")
+          .split(",")
+          .map(id => id.trim().toLowerCase())
+          .filter(Boolean)
+      );
 
   let completed = 0;
   let skipped = 0;
@@ -141,33 +147,38 @@ export async function POST(request: NextRequest) {
             return;
           }
 
-          const { data: approved, error: approvedError } =
-            await db
-              .from("royals_connect_test_devices")
-              .select("device_id")
-              .eq("user_id", job.recipient_id);
+          let deviceQuery = db
+            .from("push_device_tokens")
+            .select("id")
+            .eq("user_id", job.recipient_id)
+            .eq("platform", "ios")
+            .eq("enabled", true)
+            .eq("apns_environment", environment);
 
-          if (approvedError) throw approvedError;
+          if (!production) {
+            const { data: approved, error: approvedError } =
+              await db
+                .from("royals_connect_test_devices")
+                .select("device_id")
+                .eq("user_id", job.recipient_id);
 
-          const deviceIds = (approved ?? []).map(
-            device => device.device_id
-          );
+            if (approvedError) throw approvedError;
 
-          if (!deviceIds.length) {
-            await finish("skipped", "No approved test device.");
-            skipped++;
-            return;
+            const deviceIds = (approved ?? []).map(
+              device => device.device_id
+            );
+
+            if (!deviceIds.length) {
+              await finish("skipped", "No approved test device.");
+              skipped++;
+              return;
+            }
+
+            deviceQuery = deviceQuery.in("id", deviceIds);
           }
 
           const { data: devices, error: deviceError } =
-            await db
-              .from("push_device_tokens")
-              .select("id")
-              .in("id", deviceIds)
-              .eq("user_id", job.recipient_id)
-              .eq("platform", "ios")
-              .eq("enabled", true)
-              .eq("apns_environment", "sandbox");
+            await deviceQuery;
 
           if (deviceError) throw deviceError;
 
@@ -203,6 +214,7 @@ export async function POST(request: NextRequest) {
               return;
             }
 
+            if (!production) {
             const { data: approval, error: approvalError } =
               await db
                 .from("royals_connect_test_devices")
@@ -214,6 +226,8 @@ export async function POST(request: NextRequest) {
             if (approvalError) throw approvalError;
             if (!approval) continue;
 
+            }
+
             const { data: current, error: currentError } =
               await db
                 .from("push_device_tokens")
@@ -222,7 +236,7 @@ export async function POST(request: NextRequest) {
                 .eq("user_id", job.recipient_id)
                 .eq("enabled", true)
                 .eq("platform", "ios")
-                .eq("apns_environment", "sandbox")
+                .eq("apns_environment", environment)
                 .maybeSingle();
 
             if (currentError) throw currentError;
@@ -254,7 +268,7 @@ export async function POST(request: NextRequest) {
                 body: "You have a new message.",
                 type: "connect_message",
                 href: `/portal/connect/${job.conversation_id}`,
-                environment: "sandbox",
+                environment,
                 threadId: `connect-${job.conversation_id}`,
                 collapseId: `connect-${job.message_id}`,
                 expiration: Math.floor(
