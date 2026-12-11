@@ -1,3 +1,4 @@
+import { getActiveConnectUsers } from "@/app/lib/connect/active-users";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/app/supabase/admin";
 
@@ -51,12 +52,7 @@ export async function POST(request: NextRequest) {
       }, 401);
     }
 
-    const allowed = (
-      process.env.ROYALS_CONNECT_TEST_USER_IDS ?? ""
-    )
-      .split(",")
-      .map(id => id.trim().toLowerCase())
-      .filter(isUUID);
+    const allowed = Array.from(await getActiveConnectUsers());
 
     if (!allowed.includes(user.id.toLowerCase())) {
       return respond({
