@@ -6,8 +6,11 @@ export async function closeExpiredAcademyClass(
 ) {
   if (
     process.env.ACADEMY_FINALIZATION_ENABLED !== "true" ||
-    !process.env.ACADEMY_TEST_CLASS_ID ||
-    classId !== process.env.ACADEMY_TEST_CLASS_ID
+    !["preview", "production"].includes(process.env.VERCEL_ENV ?? "") ||
+    (process.env.VERCEL_ENV === "preview" && (
+      !process.env.ACADEMY_TEST_CLASS_ID ||
+      classId !== process.env.ACADEMY_TEST_CLASS_ID
+    ))
   ) {
     throw new Error("Automatic classroom closure is locked.");
   }
