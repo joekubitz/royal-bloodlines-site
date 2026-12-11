@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/app/supabase/admin";
+import { createClient } from "@/app/supabase/server";
 
 export async function proxy(request: NextRequest) {
   if (process.env.ROYALS_PRIVATE_BETA !== "true") {
@@ -21,18 +22,27 @@ export async function proxy(request: NextRequest) {
 
   const authorization = request.headers.get("authorization");
 
-  if (!authorization?.startsWith("Bearer ")) {
-    return denied();
-  }
-
-  const token = authorization.slice(7).trim();
-
-  if (!token) return denied();
-
   try {
     const db = createAdminClient();
 
-    const { data, error } = await db.auth.getUser(token);
+    let result;
+
+    if (authorization) {
+      if (!authorization.toLowerCase().startsWith("bearer ")) {
+        return denied();
+      }
+
+      const token = authorization.slice(7).trim();
+
+      if (!token) return denied();
+
+      result = await db.auth.getUser(token);
+    } else {
+      const supabase = await createClient();
+      result = await supabase.auth.getUser();
+    }
+
+    const { data, error } = result;
 
     if (
       error ||
