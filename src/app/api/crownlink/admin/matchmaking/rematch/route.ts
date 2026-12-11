@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { automaticallyGenerateFlyers } from "@/app/lib/flyers/automatic";
 import { battlePreviewGuard } from "../../_lib/battle-preview";
 import { NextResponse } from "next/server";
 import { createRequestClient } from "@/app/supabase/request";
@@ -265,6 +267,14 @@ export async function POST(request: Request) {
         { status: 409 }
       );
     }
+
+    // Refresh flyers for both affected battles.
+    after(async () => {
+      await automaticallyGenerateFlyers([
+        target.id,
+        best.otherMatchId
+      ]);
+    });
 
     const changeRevision = crypto.randomUUID();
 

@@ -1,5 +1,6 @@
-import Link from "next/link";
 import { hasConnectAccess } from "./connect/access";
+import { createAdminClient } from "@/app/supabase/admin";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/supabase/server";
 
@@ -49,6 +50,26 @@ export default async function PortalPage() {
     redirect("/login");
   }
 
+
+  let accountPicture: string | null = null;
+
+  if (hasBattleAccess) {
+    const db = createAdminClient();
+    const { data: picture } = await db
+      .from("crownlink_flyer_photos")
+      .select("storage_path")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (picture?.storage_path) {
+      const signed = await db.storage
+        .from("battle-photos")
+        .createSignedUrl(picture.storage_path, 300);
+
+      accountPicture = signed.data?.signedUrl ?? null;
+    }
+  }
+
   let displayRole = "Member";
   let subtitle =
     "Access your available Royals Bloodline tools.";
@@ -84,6 +105,9 @@ export default async function PortalPage() {
 
   const toolCount = [
     hasMessagingAccess,
+    hasBattleAccess,
+    hasBattleAccess,
+    isAdmin || isCreator,
     hasBattleAccess,
     hasAnalyticsAccess,
     isAdmin,
@@ -132,6 +156,31 @@ export default async function PortalPage() {
           </div>
         </header>
 
+
+        {hasBattleAccess && (
+          <Link
+            href="/crownlink/profile/battle-picture"
+            className="mb-6 flex items-center gap-4 rounded-2xl border border-[#d3a33c]/25 bg-neutral-950 p-5 transition hover:border-[#d3a33c]/60"
+          >
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#d3a33c]/10 text-2xl text-[#d3a33c]">
+              {accountPicture ? (
+                <img
+                  src={accountPicture}
+                  alt="Your profile picture"
+                  className="h-full w-full rounded-full object-cover"
+                />
+              ) : "♛"}
+            </div>
+            <div className="flex-1">
+              <h2 className="font-black text-white">My Profile Picture</h2>
+              <p className="mt-1 text-sm text-gray-400">
+                Manage your picture for your account and battle flyers.
+              </p>
+            </div>
+            <span className="text-xl text-[#d3a33c]">→</span>
+          </Link>
+        )}
+
         {/* WELCOME PANEL */}
         <section className="relative mb-8 overflow-hidden rounded-3xl border border-[#d3a33c]/15 bg-gradient-to-br from-red-950/40 via-neutral-950 to-black p-8 shadow-2xl">
           <div className="relative z-10 max-w-2xl">
@@ -170,6 +219,59 @@ export default async function PortalPage() {
             {toolCount} available
           </span>
         </div>
+
+
+        {hasBattleAccess && (
+          <Link
+            href="/crownlink/flyers"
+            className="mb-5 flex items-center justify-between rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5 transition hover:bg-amber-500/10"
+          >
+            <div>
+              <p className="text-xs font-bold tracking-widest text-amber-400">
+                ROYALS FLYER STUDIO
+              </p>
+              <h2 className="mt-2 text-xl font-black">
+                Battle Flyers
+              </h2>
+              <p className="mt-1 text-sm text-gray-400">
+                View and download personalized battle flyers.
+              </p>
+            </div>
+            <span className="text-2xl text-amber-400">→</span>
+          </Link>
+        )}
+
+
+        {(isAdmin || isCreator) && (
+          <Link
+            href={isAdmin ? "/crownlink/admin/academy" : "/crownlink/academy"}
+            className="group mb-5 flex flex-col rounded-3xl border border-[#d3a33c]/25 bg-gradient-to-br from-red-950/30 via-neutral-950 to-black p-6 shadow-xl transition hover:border-[#d3a33c]/60"
+          >
+            <div className="flex items-center justify-between">
+              <div className="text-3xl">🎓</div>
+              <span className="rounded-full border border-[#d3a33c]/30 px-3 py-1 text-xs font-bold text-[#d3a33c]">
+                {isAdmin ? "INSTRUCTOR" : "LEARNING CENTER"}
+              </span>
+            </div>
+
+            <h3 className="mt-5 text-2xl font-black text-white">
+              Royals Academy
+            </h3>
+
+            <p className="mt-3 text-sm leading-6 text-gray-400">
+              {isAdmin
+                ? "Manage classes, teach live sessions, and review student attendance."
+                : "Join live training classes, develop your skills, and advance your creator journey."}
+            </p>
+
+            <div className="mt-6 flex justify-between font-bold text-[#d3a33c]">
+              <span>
+                {isAdmin ? "Open Academy Management" : "Enter Royals Academy"}
+              </span>
+              <span>→</span>
+            </div>
+          </Link>
+        )}
 
         {/* CARDS */}
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">

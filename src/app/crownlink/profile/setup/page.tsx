@@ -1041,6 +1041,31 @@ export default function CrownLinkProfileSetupPage() {
           )}
         </form>
 
+        <section className="cl-card" style={{ marginTop: 16 }}>
+          <p className="cl-section-label">FLYER STUDIO</p>
+          <h2 style={{ margin: "8px 0" }}>Your Battle Picture</h2>
+          <p style={{ color: "#b8b8b8", lineHeight: 1.6 }}>
+            Choose the picture you want displayed on your official
+            Bloodline Arena battle flyers.
+          </p>
+          <a
+            href="/bloodline-arena/profile/battle-picture"
+            style={{
+              display: "inline-block",
+              marginTop: 12,
+              padding: "12px 18px",
+              borderRadius: 12,
+              background: "#c99732",
+              color: "#111",
+              fontWeight: 800,
+              textDecoration: "none"
+            }}
+          >
+            Manage Battle Picture
+          </a>
+        </section>
+
+
         <footer className="cl-footer">
           <span>ROYALS BLOODLINE</span>
           <span>

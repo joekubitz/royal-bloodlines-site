@@ -201,6 +201,7 @@ export async function GET(request: Request) {
       {
         success: true,
         classes: catalog,
+        isAdmin,
       },
       {
         headers: {

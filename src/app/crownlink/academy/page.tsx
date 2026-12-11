@@ -4,6 +4,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
+import AcademyLearning from "./AcademyLearning";
+
 type AcademyClass = {
   id: string;
   title: string;
@@ -23,6 +25,7 @@ type RegistrationResponse = {
 };
 
 export default function RoyalsAcademyPage() {
+  const [isAdmin, setIsAdmin] = useState(false);
   const [classes, setClasses] = useState<AcademyClass[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -73,6 +76,7 @@ export default function RoyalsAcademyPage() {
         if (!active) return;
 
         setClasses(data.classes ?? []);
+        setIsAdmin(data.isAdmin === true);
         await loadRegistrations();
       } catch (err) {
         if (active) {
@@ -178,6 +182,8 @@ export default function RoyalsAcademyPage() {
             from across the Crown Link network.
           </p>
         </header>
+
+        <AcademyLearning />
 
         {/* Available Classes */}
         <section>
@@ -353,7 +359,27 @@ export default function RoyalsAcademyPage() {
                         </div>
                       )}
 
-                      {isRegistered ? (
+                      {isAdmin ? (
+                        <div className="space-y-3">
+                          <p className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-center text-sm text-amber-300">
+                            Instructor Access · No registration required
+                          </p>
+                          {Date.now() >=
+                            new Date(academyClass.starts_at).getTime() - 15 * 60 * 1000 &&
+                            Date.now() < new Date(academyClass.ends_at).getTime() ? (
+                            <Link
+                              href={`/crownlink/academy/${academyClass.id}/room`}
+                              className="block rounded-xl bg-amber-500 p-3 text-center font-bold text-black"
+                            >
+                              Join as Instructor
+                            </Link>
+                          ) : (
+                            <p className="text-center text-sm text-gray-400">
+                              Classroom opens 15 minutes before class.
+                            </p>
+                          )}
+                        </div>
+                      ) : isRegistered ? (
                         <>
                           <div className="rounded-xl border border-green-500/20 bg-green-500/10 p-3 text-center text-sm font-semibold text-green-300">
                             ✓ You&apos;re Registered!

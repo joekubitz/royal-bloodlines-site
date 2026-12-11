@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { automaticallyGenerateFlyers } from "@/app/lib/flyers/automatic";
 import { battlePreviewGuard } from "../../_lib/battle-preview";
 import { NextResponse } from "next/server";
 import { createRequestClient } from "@/app/supabase/request";
@@ -465,6 +467,15 @@ export async function POST(request: Request) {
       const { data, error } = await db.from("crownlink_matches").insert(proposed).select();
       if (error) throw new Error(error.message);
       created = (data ?? []) as Array<ProposedMatch & { id: string }>;
+    }
+
+    // Generate flyers independently of matchmaking.
+    if (created.length > 0) {
+      after(async () => {
+        await automaticallyGenerateFlyers(
+          created.map(match => match.id)
+        );
+      });
     }
 
     // Existing behavior: notify only after the new matches are saved.
