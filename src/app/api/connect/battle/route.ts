@@ -20,7 +20,7 @@ function isUUID(value: unknown): value is string {
 export async function POST(request: NextRequest) {
   try {
     if (
-      process.env.VERCEL_ENV !== "preview" ||
+      !["preview", "production"].includes(process.env.VERCEL_ENV ?? "") ||
       process.env.ROYALS_CONNECT_ENABLED !== "true" ||
       process.env.ROYALS_CONNECT_WRITES_ENABLED !== "true"
     ) {

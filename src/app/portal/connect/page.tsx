@@ -16,7 +16,7 @@ export default async function ConnectPage() {
   });
 
   if (
-    process.env.VERCEL_ENV !== "preview" ||
+    !["preview", "production"].includes(process.env.VERCEL_ENV ?? "") ||
     process.env.ROYALS_CONNECT_ENABLED !== "true"
   ) notFound();
 
@@ -64,7 +64,7 @@ export default async function ConnectPage() {
           )}
 
           <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[10px] font-bold text-amber-400">
-            PRIVATE PREVIEW
+            {process.env.VERCEL_ENV === "production" ? "MEMBER MESSAGING" : "PRIVATE PREVIEW"}
           </span>
         </div>
       </div>

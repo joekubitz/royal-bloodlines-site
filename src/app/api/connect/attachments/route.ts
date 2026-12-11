@@ -25,7 +25,7 @@ function respond(body: object, status = 200) {
 
 async function authenticate(request: NextRequest) {
   if (
-    process.env.VERCEL_ENV !== "preview" ||
+    !["preview", "production"].includes(process.env.VERCEL_ENV ?? "") ||
     process.env.ROYALS_CONNECT_ENABLED !== "true" ||
     process.env.ROYALS_CONNECT_ATTACHMENTS_ENABLED !== "true"
   ) return null;

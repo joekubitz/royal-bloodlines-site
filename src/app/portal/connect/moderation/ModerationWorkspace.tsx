@@ -132,7 +132,7 @@ export default function ModerationWorkspace() {
 
         <header className="my-8">
           <p className="text-xs font-bold tracking-widest text-amber-400">
-            ADMINISTRATION / PRIVATE PREVIEW
+            ADMINISTRATION / ROYALS CONNECT
           </p>
           <h1 className="mt-2 text-3xl font-black md:text-4xl">
             Moderation Center

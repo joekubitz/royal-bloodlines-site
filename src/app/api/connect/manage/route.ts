@@ -19,7 +19,7 @@ function isUUID(value: unknown): value is string {
 
 async function authenticate(request: NextRequest) {
   if (
-    process.env.VERCEL_ENV !== "preview" ||
+    !["preview", "production"].includes(process.env.VERCEL_ENV ?? "") ||
     process.env.ROYALS_CONNECT_ENABLED !== "true"
   ) return null;
 

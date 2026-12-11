@@ -3,7 +3,7 @@ import "server-only";
 import { createAdminClient } from "@/app/supabase/admin";
 
 export async function hasConnectAccess(userId: string) {
-  const preview = process.env.VERCEL_ENV === "preview";
+  const preview = ["preview", "production"].includes(process.env.VERCEL_ENV ?? "");
   const enabled = process.env.ROYALS_CONNECT_ENABLED === "true";
 
   const allowed = await getActiveConnectUsers();
