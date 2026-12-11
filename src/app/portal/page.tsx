@@ -104,6 +104,7 @@ export default async function PortalPage() {
     hasBattleAccess && await hasConnectAccess(user.id);
 
   const toolCount = [
+    isAdmin,
     hasBattleAccess,
     hasMessagingAccess,
     hasBattleAccess,
@@ -330,6 +331,47 @@ export default async function PortalPage() {
 
               <div className="mt-auto flex items-center justify-between pt-8 text-sm font-black text-[#d3a33c]">
                 <span>Open Battle Flyers</span>
+                <span className="text-xl transition group-hover:translate-x-1">
+                  →
+                </span>
+              </div>
+            </Link>
+          )}
+
+
+          {isAdmin && (
+            <Link
+              href="/crownlink/admin/flyers"
+              className="group flex min-h-[300px] flex-col rounded-3xl border border-[#d3a33c]/25 bg-gradient-to-br from-red-950/30 via-neutral-950 to-black p-6 text-white shadow-xl transition hover:-translate-y-1 hover:border-[#d3a33c]/60"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#d3a33c]/20 bg-[#d3a33c]/10 text-xl text-[#d3a33c]">
+                  ✦
+                </div>
+
+                <span className="rounded-full border border-[#d3a33c]/20 bg-[#d3a33c]/5 px-3 py-1 text-[8px] font-black tracking-[0.2em] text-[#d3a33c]">
+                  ADMIN
+                </span>
+              </div>
+
+              <div className="mt-8">
+                <p className="text-[9px] font-black tracking-[0.25em] text-[#d3a33c]">
+                  DESIGN & AUTOMATION
+                </p>
+
+                <h3 className="mt-2 text-2xl font-black">
+                  Royals Flyer Studio
+                </h3>
+
+                <p className="mt-3 text-sm leading-6 text-gray-400">
+                  Design battle flyers, generate AI artwork,
+                  manage templates, and configure automatic
+                  flyer generation for events.
+                </p>
+              </div>
+
+              <div className="mt-auto flex items-center justify-between pt-8 text-sm font-black text-[#d3a33c]">
+                <span>Open Flyer Studio</span>
                 <span className="text-xl transition group-hover:translate-x-1">
                   →
                 </span>
