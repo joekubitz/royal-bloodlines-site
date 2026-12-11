@@ -29,13 +29,6 @@ export async function proxy(request: NextRequest) {
 
   if (!token) return denied();
 
-  const allowed = new Set(
-    (process.env.ROYALS_CONNECT_TEST_USER_IDS ?? "")
-      .split(",")
-      .map((id) => id.trim().toLowerCase())
-      .filter(Boolean)
-  );
-
   try {
     const db = createAdminClient();
 
@@ -43,8 +36,7 @@ export async function proxy(request: NextRequest) {
 
     if (
       error ||
-      !data.user ||
-      !allowed.has(data.user.id.toLowerCase())
+      !data.user
     ) {
       return denied();
     }
