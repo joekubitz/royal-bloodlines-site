@@ -1,3 +1,4 @@
+import { getActiveConnectUsers } from "@/app/lib/connect/active-users";
 import "server-only";
 import { createAdminClient } from "@/app/supabase/admin";
 
@@ -5,12 +6,7 @@ export async function hasConnectAccess(userId: string) {
   const preview = process.env.VERCEL_ENV === "preview";
   const enabled = process.env.ROYALS_CONNECT_ENABLED === "true";
 
-  const allowed = new Set(
-    (process.env.ROYALS_CONNECT_TEST_USER_IDS ?? "")
-      .split(",")
-      .map(id => id.trim().toLowerCase())
-      .filter(Boolean)
-  );
+  const allowed = await getActiveConnectUsers();
 
   const allowlisted = allowed.has(userId.toLowerCase());
 

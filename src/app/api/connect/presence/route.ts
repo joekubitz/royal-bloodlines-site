@@ -1,3 +1,4 @@
+import { getActiveConnectUsers } from "@/app/lib/connect/active-users";
 import { NextRequest, NextResponse } from "next/server";
 import { createRequestClient } from "@/app/supabase/request";
 import { createAdminClient } from "@/app/supabase/admin";
@@ -31,12 +32,7 @@ async function authenticate(request: NextRequest) {
 
   if (error || !user) return null;
 
-  const allowed = new Set(
-    (process.env.ROYALS_CONNECT_TEST_USER_IDS ?? "")
-      .split(",")
-      .map(id => id.trim().toLowerCase())
-      .filter(Boolean)
-  );
+  const allowed = await getActiveConnectUsers();
 
   if (!allowed.has(user.id.toLowerCase())) return null;
 
@@ -113,12 +109,7 @@ export async function GET(request: NextRequest) {
 
       if (error) return failure(error);
 
-      const allowed = new Set(
-        (process.env.ROYALS_CONNECT_TEST_USER_IDS ?? "")
-          .split(",")
-          .map(id => id.trim().toLowerCase())
-          .filter(Boolean)
-      );
+      const allowed = await getActiveConnectUsers();
 
       const members = Array.isArray(data)
         ? data.filter(member =>
