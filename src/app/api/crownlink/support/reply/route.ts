@@ -76,10 +76,10 @@ export async function POST(request: NextRequest) {
     }
 
     if (
-      process.env.VERCEL_ENV !== "preview" ||
+      !["preview", "production"].includes(process.env.VERCEL_ENV ?? "") ||
       process.env.SUPPORT_REPLIES_ENABLED !== "true" ||
-      user.id !== process.env.SUPPORT_TEST_USER_ID ||
-      ticketId !== process.env.SUPPORT_TEST_TICKET_ID
+      (process.env.VERCEL_ENV === "preview" && user.id !== process.env.SUPPORT_TEST_USER_ID) ||
+      (process.env.VERCEL_ENV === "preview" && ticketId !== process.env.SUPPORT_TEST_TICKET_ID)
     ) {
       return respond({
         success: false,

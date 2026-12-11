@@ -29,7 +29,7 @@ function notes(value: unknown) {
 export async function POST(request: Request) {
   try {
     if (
-      process.env.VERCEL_ENV !== "preview" ||
+      !["preview", "production"].includes(process.env.VERCEL_ENV ?? "") ||
       process.env.BATTLE_RESULTS_VALIDATION_ENABLED !== "true"
     ) {
       return respond({
@@ -64,7 +64,7 @@ export async function POST(request: Request) {
     if (
       role?.role !== "admin" ||
       role.status !== "active" ||
-      user.id !== process.env.BATTLE_TEST_USER_ID
+      (process.env.VERCEL_ENV === "preview" && user.id !== process.env.BATTLE_TEST_USER_ID)
     ) {
       return respond({
         success: false,
@@ -120,7 +120,7 @@ export async function POST(request: Request) {
       }, 404);
     }
 
-    if (match.event_id !== process.env.BATTLE_TEST_EVENT_ID) {
+    if ((process.env.VERCEL_ENV === "preview" && match.event_id !== process.env.BATTLE_TEST_EVENT_ID)) {
       return respond({
         success: false,
         error: "Battle is outside the designated test event."

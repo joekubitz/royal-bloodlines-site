@@ -103,9 +103,9 @@ export async function GET(request: NextRequest) {
       success: true,
       can_manage_support: canManageSupport,
       writes_enabled: (
-        process.env.VERCEL_ENV === "preview" &&
+        ["preview", "production"].includes(process.env.VERCEL_ENV ?? "") &&
         process.env.SUPPORT_TICKET_CREATION_ENABLED === "true" &&
-        user.id === process.env.SUPPORT_TEST_USER_ID
+        (process.env.VERCEL_ENV === "production" || user.id === process.env.SUPPORT_TEST_USER_ID)
       ),
       summary: {
         total: tickets.length,
@@ -174,9 +174,9 @@ export async function POST(request: NextRequest) {
     }
 
     if (
-      process.env.VERCEL_ENV !== "preview" ||
+      !["preview", "production"].includes(process.env.VERCEL_ENV ?? "") ||
       process.env.SUPPORT_TICKET_CREATION_ENABLED !== "true" ||
-      user.id !== process.env.SUPPORT_TEST_USER_ID
+      (process.env.VERCEL_ENV === "preview" && user.id !== process.env.SUPPORT_TEST_USER_ID)
     ) {
       return respond({
         success: false,

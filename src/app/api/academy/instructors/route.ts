@@ -11,7 +11,7 @@ const UUID =
 export async function PATCH(request: Request) {
   // Disabled until isolated testing is available.
   if (
-    process.env.VERCEL_ENV !== "preview" ||
+    !["preview", "production"].includes(process.env.VERCEL_ENV ?? "") ||
     process.env.ACADEMY_INSTRUCTOR_WRITES_ENABLED !== "true"
   ) {
     return NextResponse.json(
@@ -46,7 +46,7 @@ export async function PATCH(request: Request) {
     if (
       role?.role !== "admin" ||
       role.status !== "active" ||
-      user.id !== process.env.ACADEMY_TEST_USER_ID
+      (process.env.VERCEL_ENV === "preview" && user.id !== process.env.ACADEMY_TEST_USER_ID)
     ) {
       return NextResponse.json(
         { error: "Administrator access required." },
@@ -72,8 +72,8 @@ export async function PATCH(request: Request) {
 
     // Restrict development mutations to a designated test account.
     if (
-      !process.env.ACADEMY_TEST_INSTRUCTOR_ID ||
-      body.userId !== process.env.ACADEMY_TEST_INSTRUCTOR_ID
+      (process.env.VERCEL_ENV === "preview" && !process.env.ACADEMY_TEST_INSTRUCTOR_ID) ||
+      (process.env.VERCEL_ENV === "preview" && body.userId !== process.env.ACADEMY_TEST_INSTRUCTOR_ID)
     ) {
       return NextResponse.json(
         { error: "Only the designated test instructor may be modified." },
@@ -359,10 +359,10 @@ export async function GET(request: Request) {
           eligibleCandidates: candidates.length,
         },
         writesEnabled:
-          process.env.VERCEL_ENV === "preview" &&
+          ["preview", "production"].includes(process.env.VERCEL_ENV ?? "") &&
           process.env.ACADEMY_INSTRUCTOR_WRITES_ENABLED === "true" &&
-          Boolean(process.env.ACADEMY_TEST_INSTRUCTOR_ID) &&
-          user.id === process.env.ACADEMY_TEST_USER_ID,
+          (process.env.VERCEL_ENV === "production" || Boolean(process.env.ACADEMY_TEST_INSTRUCTOR_ID)) &&
+          (process.env.VERCEL_ENV === "production" || user.id === process.env.ACADEMY_TEST_USER_ID),
       },
       {
         headers: {

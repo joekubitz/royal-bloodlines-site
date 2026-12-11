@@ -128,10 +128,10 @@ export async function GET(request: NextRequest) {
     return respond({
       success: true,
       writes_enabled:
-        process.env.VERCEL_ENV === "preview" &&
+        ["preview", "production"].includes(process.env.VERCEL_ENV ?? "") &&
         process.env.SUPPORT_REPLIES_ENABLED === "true" &&
-        user.id === process.env.SUPPORT_TEST_USER_ID &&
-        ticket.id === process.env.SUPPORT_TEST_TICKET_ID &&
+        (process.env.VERCEL_ENV === "production" || user.id === process.env.SUPPORT_TEST_USER_ID) &&
+        (process.env.VERCEL_ENV === "production" || ticket.id === process.env.SUPPORT_TEST_TICKET_ID) &&
         ticket.status !== "resolved",
       ticket,
       messages,

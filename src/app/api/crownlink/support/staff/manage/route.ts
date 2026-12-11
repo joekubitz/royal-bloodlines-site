@@ -39,7 +39,7 @@ export async function PATCH(request: NextRequest) {
     }
 
     if (
-      process.env.VERCEL_ENV !== "preview" ||
+      !["preview", "production"].includes(process.env.VERCEL_ENV ?? "") ||
       process.env.SUPPORT_MANAGEMENT_ENABLED !== "true"
     ) {
       return respond({
@@ -67,8 +67,8 @@ export async function PATCH(request: NextRequest) {
     }
 
     if (
-      auth.userId !== process.env.SUPPORT_TEST_USER_ID ||
-      body.ticketId !== process.env.SUPPORT_TEST_TICKET_ID
+      (process.env.VERCEL_ENV === "preview" && auth.userId !== process.env.SUPPORT_TEST_USER_ID) ||
+      (process.env.VERCEL_ENV === "preview" && body.ticketId !== process.env.SUPPORT_TEST_TICKET_ID)
     ) {
       return respond({
         success: false,

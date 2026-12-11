@@ -141,7 +141,7 @@ export async function GET(request: Request) {
           pendingReviews: reviews?.length ?? 0,
           pendingClasses: classes?.length ?? 0,
         },
-        writesEnabled: previewTesting,
+        writesEnabled: previewTesting || (process.env.VERCEL_ENV === "production" && process.env.ACADEMY_ATTENDANCE_WRITES_ENABLED === "true"),
       },
       {
         headers: {
@@ -162,9 +162,9 @@ export async function GET(request: Request) {
 
 export async function PATCH(request: Request) {
   if (
-    process.env.VERCEL_ENV !== "preview" ||
+    !["preview", "production"].includes(process.env.VERCEL_ENV ?? "") ||
     process.env.ACADEMY_ATTENDANCE_WRITES_ENABLED !== "true" ||
-    !process.env.ACADEMY_TEST_CLASS_ID
+    (process.env.VERCEL_ENV === "preview" && !process.env.ACADEMY_TEST_CLASS_ID)
   ) {
     return NextResponse.json(
       { error: "Attendance corrections are locked." },
@@ -198,7 +198,7 @@ export async function PATCH(request: Request) {
     if (
       role?.role !== "admin" ||
       role.status !== "active" ||
-      user.id !== process.env.ACADEMY_TEST_USER_ID
+      (process.env.VERCEL_ENV === "preview" && user.id !== process.env.ACADEMY_TEST_USER_ID)
     ) {
       return NextResponse.json(
         { error: "Administrator access required." },
@@ -242,8 +242,7 @@ export async function PATCH(request: Request) {
       }
 
       if (
-        review.class_id !==
-        process.env.ACADEMY_TEST_CLASS_ID
+        (process.env.VERCEL_ENV === "preview" && review.class_id !== process.env.ACADEMY_TEST_CLASS_ID)
       ) {
         return NextResponse.json(
           { error: "Only designated test class exceptions may be reviewed." },
@@ -322,8 +321,7 @@ export async function PATCH(request: Request) {
     }
 
     if (
-      attendance.class_id !==
-      process.env.ACADEMY_TEST_CLASS_ID
+      (process.env.VERCEL_ENV === "preview" && attendance.class_id !== process.env.ACADEMY_TEST_CLASS_ID)
     ) {
       return NextResponse.json(
         { error: "Only designated test class records may be corrected." },

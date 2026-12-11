@@ -9,7 +9,7 @@ const UUID =
 
 export async function PATCH(request: Request) {
   // Keep this endpoint disabled until isolated testing.
-  if (process.env.VERCEL_ENV !== "preview" ||
+  if (!["preview", "production"].includes(process.env.VERCEL_ENV ?? "") ||
     process.env.ACADEMY_CLASS_EDIT_ENABLED !== "true") {
     return NextResponse.json(
       { error: "Class editing is currently disabled." },
@@ -54,7 +54,7 @@ export async function PATCH(request: Request) {
     if (
       role?.role !== "admin" ||
       role.status !== "active" ||
-      data.user.id !== process.env.ACADEMY_TEST_USER_ID
+      (process.env.VERCEL_ENV === "preview" && data.user.id !== process.env.ACADEMY_TEST_USER_ID)
     ) {
       return NextResponse.json(
         { error: "Administrator access required." },
@@ -91,8 +91,8 @@ export async function PATCH(request: Request) {
 
     // Require an explicitly configured isolated test class.
     if (
-      !process.env.ACADEMY_TEST_CLASS_ID ||
-      body.classId !== process.env.ACADEMY_TEST_CLASS_ID
+      (process.env.VERCEL_ENV === "preview" && !process.env.ACADEMY_TEST_CLASS_ID) ||
+      (process.env.VERCEL_ENV === "preview" && body.classId !== process.env.ACADEMY_TEST_CLASS_ID)
     ) {
       return NextResponse.json(
         { error: "Only the designated test class can be edited." },
