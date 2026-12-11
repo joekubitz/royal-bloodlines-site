@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/app/supabase/server";
 import { createAdminClient } from "@/app/supabase/admin";
-import { sendApplePush } from "@/app/lib/apns";
+import { sendMobilePush } from "@/app/lib/mobile-push";
 
 
 type NotificationQueueJob = {
@@ -244,15 +244,19 @@ export async function POST(request: NextRequest) {
           if (updateError) throw updateError;
         }
 
-        // Deliver to registered Apple devices.
+        // Deliver to registered mobile devices.
         if (job.send_ios && !job.ios_sent_at) {
           const { data: devices, error: deviceError } = await db
             .from("push_device_tokens")
             .select("id, token, apns_environment")
             .eq("user_id", job.user_id)
-            .eq("platform", "ios")
             .eq("enabled", true)
-            .in("apns_environment", ["sandbox", "production"]);
+            .or(
+              process.env.ROYALS_ANDROID_PUSH_ENABLED === "true" &&
+              process.env.VERCEL_ENV === "production"
+                ? "and(platform.eq.ios,apns_environment.in.(sandbox,production)),platform.eq.android"
+                : "and(platform.eq.ios,apns_environment.in.(sandbox,production))"
+            );
 
           if (deviceError) throw deviceError;
 
@@ -298,12 +302,16 @@ export async function POST(request: NextRequest) {
               const { data: current, error: currentError } =
                 await db
                   .from("push_device_tokens")
-                  .select("token, apns_environment")
+                  .select("token, platform, apns_environment")
                   .eq("id", device.id)
                   .eq("user_id", job.user_id)
-                  .eq("platform", "ios")
                   .eq("enabled", true)
-                  .in("apns_environment", ["sandbox", "production"])
+            .or(
+              process.env.ROYALS_ANDROID_PUSH_ENABLED === "true" &&
+              process.env.VERCEL_ENV === "production"
+                ? "and(platform.eq.ios,apns_environment.in.(sandbox,production)),platform.eq.android"
+                : "and(platform.eq.ios,apns_environment.in.(sandbox,production))"
+            )
                   .maybeSingle();
 
               if (currentError) throw currentError;
@@ -319,7 +327,7 @@ export async function POST(request: NextRequest) {
                 continue;
               }
 
-              const result = await sendApplePush({
+              const result = await sendMobilePush(current.platform, {
                 token: current.token,
                 title: job.title,
                 body: job.message,
@@ -333,7 +341,7 @@ export async function POST(request: NextRequest) {
               });
 
               if (!result.success) {
-                throw new Error("APNs did not accept notification.");
+                throw new Error("Mobile push was not accepted.");
               }
 
               const { error: sentError } = await db
@@ -398,7 +406,7 @@ export async function POST(request: NextRequest) {
           if (countError) throw countError;
 
           if (remaining) {
-            throw new Error("Apple device deliveries remain.");
+            throw new Error("Mobile device deliveries remain.");
           }
 
           if (sent > 0) {

@@ -3,7 +3,7 @@ import { registerLarkNewEvent } from "@/app/lib/lark/event-announcements";
 import { NextResponse } from "next/server";
 import { createClient } from "@/app/supabase/server";
 import { createAdminClient } from "@/app/supabase/admin";
-import { sendApplePush } from "@/app/lib/apns";
+import { sendMobilePush } from "@/app/lib/mobile-push";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -48,9 +48,13 @@ async function notifyCreatorsAboutEvent(
   const { data: devices, error: devicesError } = await db
     .from("push_device_tokens")
     .select("user_id, token, platform, apns_environment")
-    .eq("platform", "ios")
+    .in("platform",
+      process.env.ROYALS_ANDROID_PUSH_ENABLED === "true"
+        ? ["ios", "android"]
+        : ["ios"]
+    )
     .eq("enabled", true)
-    .in("apns_environment", ["sandbox", "production"])
+    .or("platform.eq.android,apns_environment.in.(sandbox,production)")
     .in("user_id", creatorIds);
 
   if (devicesError) {
@@ -85,7 +89,7 @@ async function notifyCreatorsAboutEvent(
 
     const results = await Promise.allSettled(
       batch.map((device) =>
-        sendApplePush({
+        sendMobilePush(device.platform, {
           token: device.token,
           title,
           body,
@@ -100,14 +104,14 @@ async function notifyCreatorsAboutEvent(
     );
 
     for (const result of results) {
-      if (result.status === "fulfilled") {
+      if (result.status === "fulfilled" && result.value.success) {
         sent++;
       } else {
         failed++;
 
         console.error(
           "EVENT PUSH DELIVERY ERROR:",
-          result.reason
+          result.status === "rejected" ? result.reason : "Delivery rejected"
         );
       }
     }

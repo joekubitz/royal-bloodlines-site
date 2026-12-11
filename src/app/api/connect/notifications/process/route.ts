@@ -1,7 +1,7 @@
 import { getActiveConnectUsers } from "@/app/lib/connect/active-users";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/app/supabase/admin";
-import { sendApplePush } from "@/app/lib/apns";
+import { sendMobilePush } from "@/app/lib/mobile-push";
 import { timingSafeEqual } from "node:crypto";
 
 export const runtime = "nodejs";
@@ -151,9 +151,13 @@ export async function POST(request: NextRequest) {
             .from("push_device_tokens")
             .select("id")
             .eq("user_id", job.recipient_id)
-            .eq("platform", "ios")
             .eq("enabled", true)
-            .eq("apns_environment", environment);
+            .or(
+              production &&
+              process.env.ROYALS_ANDROID_PUSH_ENABLED === "true"
+                ? "and(platform.eq.ios,apns_environment.eq.production),platform.eq.android"
+                : `and(platform.eq.ios,apns_environment.eq.${environment})`
+            );
 
           if (!production) {
             const { data: approved, error: approvedError } =
@@ -231,12 +235,16 @@ export async function POST(request: NextRequest) {
             const { data: current, error: currentError } =
               await db
                 .from("push_device_tokens")
-                .select("token")
+                .select("token, platform")
                 .eq("id", device.id)
                 .eq("user_id", job.recipient_id)
                 .eq("enabled", true)
-                .eq("platform", "ios")
-                .eq("apns_environment", environment)
+                .or(
+              production &&
+              process.env.ROYALS_ANDROID_PUSH_ENABLED === "true"
+                ? "and(platform.eq.ios,apns_environment.eq.production),platform.eq.android"
+                : `and(platform.eq.ios,apns_environment.eq.${environment})`
+            )
                 .maybeSingle();
 
             if (currentError) throw currentError;
@@ -262,7 +270,7 @@ export async function POST(request: NextRequest) {
                 return;
               }
 
-              const result = await sendApplePush({
+              const result = await sendMobilePush(current.platform, {
                 token: current.token,
                 title: "Royals Connect",
                 body: "You have a new message.",

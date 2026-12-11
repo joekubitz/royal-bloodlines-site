@@ -1,5 +1,8 @@
 "use server";
 
+import { sendMobilePush } from "@/app/lib/mobile-push";
+
+
 import { revalidatePath } from "next/cache";
 import {
   getLarkAnnouncementRecipients,
@@ -637,6 +640,62 @@ export async function createAnnouncement(
    * STEP 4:
    * Discord DMs.
    */
+
+  // Android announcement delivery.
+  if (
+    sendIosPush &&
+    process.env.ROYALS_ANDROID_PUSH_ENABLED === "true"
+  ) {
+    let androidSent = 0;
+    let androidFailed = 0;
+
+    for (let i = 0; i < uniqueUserIds.length; i += 100) {
+      const { data: devices, error } = await db
+        .from("push_device_tokens")
+        .select("token")
+        .in("user_id", uniqueUserIds.slice(i, i + 100))
+        .eq("platform", "android")
+        .eq("enabled", true);
+
+      if (error) {
+        console.error("ANDROID ANNOUNCEMENT LOOKUP FAILED");
+        continue;
+      }
+
+      const tokens = [...new Set(
+        (devices ?? []).map(device => device.token)
+      )];
+
+      for (let j = 0; j < tokens.length; j += 10) {
+        const results = await Promise.allSettled(
+          tokens.slice(j, j + 10).map(token =>
+            sendMobilePush("android", {
+              token,
+              title,
+              body: message,
+              href: href || undefined,
+              type: "announcement",
+              environment: "production",
+            })
+          )
+        );
+
+        for (const result of results) {
+          if (result.status === "fulfilled" && result.value.success) {
+            androidSent++;
+          } else {
+            androidFailed++;
+          }
+        }
+      }
+    }
+
+    console.log("ANDROID ANNOUNCEMENT RESULTS", {
+      sent: androidSent,
+      failed: androidFailed,
+    });
+  }
+
   // Manual iOS push notifications.
   if (sendIosPush) {
     const tokens = new Map<string, "sandbox" | "production">();
