@@ -13,6 +13,7 @@ const categories = [
   "Discord Notification",
   "Profile Issue",
   "Website Bug",
+  "App Bug",
   "Other",
 ];
 

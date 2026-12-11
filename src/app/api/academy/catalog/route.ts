@@ -6,17 +6,31 @@ import { createAdminClient } from "@/app/supabase/admin";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+async function getAuthenticatedUser(request: Request) {
+  const authorization = request.headers.get("authorization");
+
+  if (authorization !== null) {
+    const token = authorization.match(/^Bearer\s+(\S+)$/i)?.[1];
+
+    if (!token) return null;
+
+    const admin = createAdminClient();
+    const { data, error } = await admin.auth.getUser(token);
+
+    return error ? null : data.user;
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getUser();
+
+  return error ? null : data.user;
+}
+
+export async function GET(request: Request) {
   try {
-    // Authenticate with existing website session.
-    const supabase = await createClient();
+    const user = await getAuthenticatedUser(request);
 
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
+    if (!user) {
       return NextResponse.json(
         { error: "Please sign in." },
         { status: 401 }
@@ -113,6 +127,46 @@ export async function GET() {
         );
       }
     );
+
+    // Include the private development classroom only
+    // for the explicitly authorized test administrator.
+    const testClassId = process.env.ACADEMY_TEST_CLASS_ID;
+
+    if (
+      process.env.VERCEL_ENV === "preview" &&
+      process.env.ACADEMY_LIVE_TEST_ENABLED === "true" &&
+      isAdmin &&
+      user.id === process.env.ACADEMY_TEST_USER_ID &&
+      testClassId
+    ) {
+      const { data: testClass, error: testError } =
+        await admin
+          .from("academy_classes")
+          .select(`
+            id,
+            title,
+            description,
+            agency_id,
+            class_mode,
+            visibility,
+            starts_at,
+            ends_at,
+            max_students,
+            status
+          `)
+          .eq("id", testClassId)
+          .eq("instructor_id", user.id)
+          .eq("visibility", "invite")
+          .eq("status", "published")
+          .gt("ends_at", new Date().toISOString())
+          .maybeSingle();
+
+      if (testError) throw testError;
+
+      if (testClass) {
+        visibleClasses.unshift(testClass);
+      }
+    }
 
     // Load official agency names.
     const { data: agencies, error: agenciesError } =

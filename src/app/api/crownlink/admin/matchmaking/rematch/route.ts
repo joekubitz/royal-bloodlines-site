@@ -1,5 +1,6 @@
+import { battlePreviewGuard } from "../../_lib/battle-preview";
 import { NextResponse } from "next/server";
-import { createClient } from "@/app/supabase/server";
+import { createRequestClient } from "@/app/supabase/request";
 import { createAdminClient } from "@/app/supabase/admin";
 import { sendMatchApprovedDiscordNotifications } from "@/app/lib/crownlink/sendMatchApprovedDiscordNotifications";
 
@@ -8,7 +9,7 @@ const pairKey = (a: string, b: string) =>
 
 export async function POST(request: Request) {
   try {
-    const supabase = await createClient();
+    const supabase = await createRequestClient(request);
     const { data: { user } } = await supabase.auth.getUser();
 
     if (!user) {
@@ -58,6 +59,9 @@ export async function POST(request: Request) {
         { status: 404 }
       );
     }
+
+    const blockedRequest = battlePreviewGuard(user.id, target.event_id);
+    if (blockedRequest) return blockedRequest;
 
     if (
       !["approved", "suggested"].includes(target.status) ||
@@ -264,14 +268,15 @@ export async function POST(request: Request) {
 
     const changeRevision = crypto.randomUUID();
 
-    const notifications = await Promise.allSettled([
+    const notifications = await Promise.allSettled(
+      process.env.VERCEL_ENV === "production" ? [
       sendMatchApprovedDiscordNotifications(
         target.id, "battle_changed", changeRevision
       ),
       sendMatchApprovedDiscordNotifications(
         best.otherMatchId, "battle_changed", changeRevision
       )
-    ]);
+    ] : []);
 
     return NextResponse.json({
       success: true,

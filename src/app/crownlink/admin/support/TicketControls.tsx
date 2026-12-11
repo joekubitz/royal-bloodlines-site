@@ -12,6 +12,7 @@ type Props = {
   initialStatus: TicketStatus;
   initialPriority: TicketPriority;
   initialAdminNotes: string | null;
+  initialUpdatedAt: string;
 };
 
 export default function TicketControls({
@@ -19,6 +20,7 @@ export default function TicketControls({
   initialStatus,
   initialPriority,
   initialAdminNotes,
+  initialUpdatedAt,
 }: Props) {
   const router = useRouter();
 
@@ -42,7 +44,7 @@ export default function TicketControls({
     setError("");
 
     try {
-      const result = await updateTicket(ticketId, status, priority, adminNotes);
+      const result = await updateTicket(ticketId, status, priority, adminNotes, initialUpdatedAt);
       setSuccess(`Changes saved. ${result.warning}`.trim());
 
       router.refresh();

@@ -1,5 +1,6 @@
+import { battlePreviewGuard } from "../../_lib/battle-preview";
 import { NextResponse } from "next/server";
-import { createClient } from "@/app/supabase/server";
+import { createRequestClient } from "@/app/supabase/request";
 import { createAdminClient } from "@/app/supabase/admin";
 import { rebuildScheduleSlots } from "@/app/lib/crownlink/rebuildScheduleSlots";
 import { sendMatchApprovedDiscordNotifications } from "@/app/lib/crownlink/sendMatchApprovedDiscordNotifications";
@@ -276,7 +277,7 @@ function planDate(
 
 export async function POST(request: Request) {
   try {
-    const supabase = await createClient();
+    const supabase = await createRequestClient(request);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: "Not authenticated." }, { status: 401 });
 
@@ -293,6 +294,10 @@ export async function POST(request: Request) {
     const eventId = typeof body.eventId === "string" ? body.eventId.trim() : "";
     const preview = body.preview === true;
     if (!eventId) return NextResponse.json({ error: "Event ID is required." }, { status: 400 });
+
+    const blockedRequest = battlePreviewGuard(user.id, eventId);
+    if (blockedRequest) return blockedRequest;
+
 
     const db = createAdminClient();
     const { data: event, error: eventError } = await db
@@ -424,6 +429,18 @@ export async function POST(request: Request) {
         scheduleSlotId: match.schedule_slot_id,
         creatorOneId: match.creator_one_id,
         creatorTwoId: match.creator_two_id,
+        eventDate: dates.find(
+          (date) => date.id === match.event_date_id
+        )?.event_date ?? null,
+        slotTime: slots.find(
+          (slot) => slot.id === match.schedule_slot_id
+        )?.slot_time ?? null,
+        creatorOneDiamonds: creators.find(
+          (creator) => creator.userId === match.creator_one_id
+        )?.diamonds ?? 0,
+        creatorTwoDiamonds: creators.find(
+          (creator) => creator.userId === match.creator_two_id
+        )?.diamonds ?? 0,
       })),
     };
 
@@ -452,7 +469,9 @@ export async function POST(request: Request) {
 
     // Existing behavior: notify only after the new matches are saved.
     const notificationResults = await Promise.allSettled(
-      created.map((match) => sendMatchApprovedDiscordNotifications(match.id))
+      process.env.VERCEL_ENV === "production"
+        ? created.map((match) => sendMatchApprovedDiscordNotifications(match.id))
+        : []
     );
     const notifications = notificationResults.reduce(
       (acc, result) => {

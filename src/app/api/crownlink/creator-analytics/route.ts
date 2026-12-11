@@ -1,3 +1,4 @@
+import { buildCreatorIntelligence } from "@/lib/royals-intelligence/analytics";
 import { NextRequest, NextResponse } from "next/server";
 
 import { createClient } from "@/app/supabase/server";
@@ -52,6 +53,21 @@ async function getAuthenticatedUser(
   }
 
   return user;
+}
+
+
+async function getLatestAnalyticsImport(
+  db: ReturnType<typeof createAdminClient>
+) {
+  const { data, error } = await db
+    .from("backstage_imports")
+    .select("id, data_period")
+    .order("imported_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
 }
 
 export async function GET(
@@ -170,10 +186,13 @@ export async function GET(
     if (
       analyticsLink?.creator_record_id
     ) {
+      const latestImport =
+        await getLatestAnalyticsImport(adminSupabase);
+
       const {
         data: latestStats,
         error: statsError,
-      } = await adminSupabase
+      } = latestImport ? await adminSupabase
         .from("backstage_creator_stats")
         .select(`
           creator_id,
@@ -188,8 +207,10 @@ export async function GET(
           last_month_days,
           last_month_hours,
           days_since_joining,
+          import_id,
           imported_at
         `)
+        .eq("import_id", latestImport.id)
         .eq(
           "creator_id",
           analyticsLink.creator_record_id
@@ -201,7 +222,7 @@ export async function GET(
           }
         )
         .limit(1)
-        .maybeSingle();
+        .maybeSingle() : { data: null, error: null };
 
       if (statsError) {
         console.error(
@@ -221,6 +242,21 @@ export async function GET(
         );
       }
 
+      let reportingPeriod: string | null = null;
+
+      if (latestStats?.import_id) {
+        const { data: snapshot, error: snapshotError } =
+          await adminSupabase
+            .from("backstage_imports")
+            .select("data_period")
+            .eq("id", latestStats.import_id)
+            .maybeSingle();
+
+        if (snapshotError) throw snapshotError;
+
+        reportingPeriod = snapshot?.data_period ?? null;
+      }
+
       return NextResponse.json({
         success: true,
         state: "connected",
@@ -232,6 +268,10 @@ export async function GET(
             analyticsLink.approved_at,
         },
         stats: latestStats ?? null,
+        reporting_period: reportingPeriod,
+        intelligence: latestStats
+          ? buildCreatorIntelligence(latestStats, reportingPeriod)
+          : null,
         pendingRequest: null,
       });
     }

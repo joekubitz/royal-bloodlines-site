@@ -1,3 +1,7 @@
+import {
+  buildCreatorIntelligence,
+  intelligenceToday,
+} from "@/lib/royals-intelligence/analytics";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/app/supabase/admin";
 
@@ -246,7 +250,17 @@ export async function GET(request: NextRequest) {
       throw new Error("Reporting snapshot is incomplete.");
     }
 
-    const creators = [...creatorMap.values()].sort(
+    const today = intelligenceToday();
+
+    const creators = [...creatorMap.values()].map(row => ({
+      ...row,
+      intelligence: buildCreatorIntelligence(
+        row,
+        latest.data_period,
+        undefined,
+        today
+      ),
+    })).sort(
       (a, b) => Number(b.diamonds ?? 0) - Number(a.diamonds ?? 0)
     );
 

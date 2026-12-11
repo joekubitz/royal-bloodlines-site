@@ -8,9 +8,10 @@ export const dynamic = "force-dynamic";
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-async function PATCH(request: Request) {
+export async function PATCH(request: Request) {
   // Disabled until isolated testing is available.
   if (
+    process.env.VERCEL_ENV !== "preview" ||
     process.env.ACADEMY_INSTRUCTOR_WRITES_ENABLED !== "true"
   ) {
     return NextResponse.json(
@@ -44,7 +45,8 @@ async function PATCH(request: Request) {
 
     if (
       role?.role !== "admin" ||
-      role.status !== "active"
+      role.status !== "active" ||
+      user.id !== process.env.ACADEMY_TEST_USER_ID
     ) {
       return NextResponse.json(
         { error: "Administrator access required." },
@@ -356,7 +358,11 @@ export async function GET(request: Request) {
           ),
           eligibleCandidates: candidates.length,
         },
-        writesEnabled: false,
+        writesEnabled:
+          process.env.VERCEL_ENV === "preview" &&
+          process.env.ACADEMY_INSTRUCTOR_WRITES_ENABLED === "true" &&
+          Boolean(process.env.ACADEMY_TEST_INSTRUCTOR_ID) &&
+          user.id === process.env.ACADEMY_TEST_USER_ID,
       },
       {
         headers: {

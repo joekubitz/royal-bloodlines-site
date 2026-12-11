@@ -16,6 +16,10 @@ type PushMessage = {
   notificationId?: string;
   href?: string;
   type?: string;
+  badge?: number;
+  threadId?: string;
+  collapseId?: string;
+  expiration?: number;
 };
 
 type APNsResult = {
@@ -68,6 +72,12 @@ export async function sendApplePush(
         body: message.body,
       },
       sound: "default",
+      ...(typeof message.badge === "number"
+        ? { badge: Math.max(0, Math.floor(message.badge)) }
+        : {}),
+      ...(message.threadId
+        ? { "thread-id": message.threadId }
+        : {}),
     },
     ...(message.notificationId
       ? { notification_id: message.notificationId }
@@ -119,6 +129,12 @@ export async function sendApplePush(
       "apns-topic": bundleId,
       "apns-push-type": "alert",
       "apns-priority": "10",
+      ...(message.collapseId
+        ? { "apns-collapse-id": message.collapseId }
+        : {}),
+      ...(typeof message.expiration === "number"
+        ? { "apns-expiration": String(message.expiration) }
+        : {}),
       "content-type": "application/json",
     });
 

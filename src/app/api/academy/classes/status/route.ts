@@ -1,6 +1,6 @@
 
 import { NextResponse } from "next/server";
-import { createClient } from "@/app/supabase/server";
+import { getAcademyAuthenticatedUser } from "@/app/supabase/academy-auth";
 import { createAdminClient } from "@/app/supabase/admin";
 
 export const runtime = "nodejs";
@@ -11,12 +11,11 @@ const UUID_REGEX =
 
 export async function PATCH(request: Request) {
   try {
-    const supabase = await createClient();
 
     const {
       data: { user },
       error: authError,
-    } = await supabase.auth.getUser();
+    } = await getAcademyAuthenticatedUser(request);
 
     if (authError || !user) {
       return NextResponse.json(
@@ -139,6 +138,8 @@ export async function PATCH(request: Request) {
           await admin
             .from("academy_instructors")
             .select("id")
+          .eq("status", "approved")
+          .is("revoked_at", null)
             .eq("user_id", academyClass.instructor_id)
             .eq("agency_id", academyClass.agency_id)
             .maybeSingle();

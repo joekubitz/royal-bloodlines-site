@@ -1,12 +1,13 @@
+import { battlePreviewGuard } from "../../_lib/battle-preview";
 
 import { NextResponse } from "next/server";
-import { createClient } from "@/app/supabase/server";
+import { createRequestClient } from "@/app/supabase/request";
 import { createAdminClient } from "@/app/supabase/admin";
 import { rebuildScheduleSlots } from "@/app/lib/crownlink/rebuildScheduleSlots";
 
 export async function POST(request: Request) {
   try {
-    const supabase = await createClient();
+    const supabase = await createRequestClient(request);
 
     // Authenticate user
     const {
@@ -100,6 +101,11 @@ export async function POST(request: Request) {
     }
 
     const signup = signups[0];
+
+    const blocked = battlePreviewGuard(user.id, signup.event_id);
+    if (blocked) return blocked;
+
+
 
     if (signup.status !== "signed_up") {
       return NextResponse.json(

@@ -29,6 +29,17 @@ export default async function SupportAdminPage() {
 
   const adminSupabase = createAdminClient();
 
+  const { data: role, error: roleError } = await adminSupabase
+    .from("user_roles")
+    .select("role,status")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (roleError || role?.role !== "admin" ||
+      role.status !== "active") {
+    redirect("/bloodline-arena");
+  }
+
   // Load support tickets
   const { data: tickets, error } = await adminSupabase
     .from("crownlink_support_tickets")
@@ -41,7 +52,6 @@ export default async function SupportAdminPage() {
       message,
       status,
       priority,
-      admin_notes,
       created_at,
       updated_at,
       resolved_at
@@ -53,7 +63,30 @@ export default async function SupportAdminPage() {
     console.error("Support ticket load error:", error);
   }
 
-  const ticketList = tickets ?? [];
+  const notesMap = new Map<string, string>();
+  const ticketRows = tickets ?? [];
+
+  for (let i = 0; i < ticketRows.length; i += 100) {
+    const ids = ticketRows.slice(i, i + 100).map(ticket => ticket.id);
+
+    const { data: notes, error: notesError } = await adminSupabase
+      .from("crownlink_support_internal_notes")
+      .select("ticket_id,notes")
+      .in("ticket_id", ids);
+
+    if (notesError) {
+      throw new Error("Unable to load private support notes.");
+    }
+
+    for (const note of notes ?? []) {
+      notesMap.set(note.ticket_id, note.notes);
+    }
+  }
+
+  const ticketList = ticketRows.map(ticket => ({
+    ...ticket,
+    admin_notes: notesMap.get(ticket.id) ?? null,
+  }));
 
   // Load unread creator messages
   const { data: unreadMessages, error: unreadError } =
@@ -716,6 +749,8 @@ export default async function SupportAdminPage() {
 
                     {/* MANAGEMENT CONTROLS */}
                     <TicketControls
+                      key={`${ticket.id}:${ticket.updated_at}`}
+                      initialUpdatedAt={ticket.updated_at}
                       ticketId={
                         ticket.id
                       }
