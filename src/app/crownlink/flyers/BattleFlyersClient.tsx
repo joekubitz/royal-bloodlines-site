@@ -8,6 +8,7 @@ type Match = {
   event: string;
   creatorOne: string;
   creatorTwo: string;
+  ready: boolean;
 };
 
 export default function BattleFlyersClient() {
@@ -140,14 +141,21 @@ export default function BattleFlyersClient() {
             <p className="mt-2 font-bold">
               {username(match.creatorOne)} vs {username(match.creatorTwo)}
             </p>
+            <p className={`mt-2 text-xs font-bold ${
+              match.ready ? "text-green-400" : "text-amber-400"
+            }`}>
+              {match.ready
+                ? "Ready to generate"
+                : "Waiting for creator profile pictures"}
+            </p>
           </div>
 
           <button
-            disabled={Boolean(busy)}
+            disabled={Boolean(busy) || !match.ready}
             onClick={() => openFlyer(match)}
             className="rounded-xl bg-amber-400 px-5 py-3 font-bold text-black disabled:opacity-50"
           >
-            {busy === match.id ? "Preparing..." : "View Flyer"}
+            {!match.ready ? "Awaiting Pictures" : busy === match.id ? "Preparing..." : "View Flyer"}
           </button>
         </article>
       ))}

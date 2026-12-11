@@ -142,6 +142,7 @@ export async function GET(
           .select("id")
           .eq("user_id", user.id)
           .eq("agency_id", academyClass.agency_id)
+          .eq("status", "approved")
           .maybeSingle();
 
       if (instructorError) throw instructorError;
@@ -352,6 +353,7 @@ export async function GET(
 
     // Load agency assignments for report participants.
     const participantAgencies = new Map<string, string | null>();
+    const administratorIds = new Set<string>();
     const agencyIds = new Set<string>();
 
     for (let i = 0; i < participantIds.length; i += 100) {
@@ -360,12 +362,16 @@ export async function GET(
       const { data: memberRoles, error: memberError } =
         await admin
           .from("user_roles")
-          .select("user_id, agency_id")
+          .select("user_id, agency_id, role, status")
           .in("user_id", batch);
 
       if (memberError) throw memberError;
 
       for (const member of memberRoles ?? []) {
+        if (member.role === "admin" && member.status === "active") {
+          administratorIds.add(member.user_id);
+        }
+
         participantAgencies.set(
           member.user_id,
           member.agency_id
@@ -422,7 +428,8 @@ export async function GET(
           attended: participant.connections > 0,
 
           isInstructor:
-            participant.userId === academyClass.instructor_id,
+            participant.userId === academyClass.instructor_id ||
+            administratorIds.has(participant.userId),
         };
       })
       .sort(
@@ -433,11 +440,15 @@ export async function GET(
 
 
     // 11. Calculate report summary.
-    const registered = enrollments.length;
+    const registered = rows.filter(
+      participant => participant.registered && !participant.isInstructor
+    ).length;
 
     const attendedRows = rows.filter(
       (participant) =>
-        participant.registered && participant.attended
+        participant.registered &&
+        participant.attended &&
+        !participant.isInstructor
     );
 
     const attended = attendedRows.length;

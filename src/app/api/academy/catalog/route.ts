@@ -147,6 +147,7 @@ export async function GET() {
       {
         success: true,
         classes: catalog,
+        isAdmin,
       },
       {
         headers: {

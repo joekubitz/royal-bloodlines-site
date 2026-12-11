@@ -18,7 +18,7 @@ export default async function BattlePicturePage() {
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (role?.role !== "creator" || role.status !== "active") {
+  if (!role || !["creator", "agent", "admin"].includes(role.role) || role.status !== "active") {
     redirect("/bloodline-arena");
   }
 

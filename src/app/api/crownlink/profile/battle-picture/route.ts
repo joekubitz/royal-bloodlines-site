@@ -10,9 +10,9 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const access = await getFlyerAccess(request);
 
-  if (!access || access.role.role !== "creator") {
+  if (!access || !["creator", "agent", "admin"].includes(access.role.role)) {
     return NextResponse.json(
-      { error: "Creator access required." },
+      { error: "Active member access required." },
       { status: 403 }
     );
   }
@@ -63,9 +63,9 @@ export async function POST(request: Request) {
   try {
     const access = await getFlyerAccess(request);
 
-    if (!access || access.role.role !== "creator") {
+    if (!access || !["creator", "agent", "admin"].includes(access.role.role)) {
       return NextResponse.json(
-        { error: "Creator access required." },
+        { error: "Active member access required." },
         { status: 403 }
       );
     }
@@ -76,7 +76,7 @@ export async function POST(request: Request) {
 
     if (!(file instanceof File)) {
       return NextResponse.json(
-        { error: "Select a battle picture." },
+        { error: "Select a profile picture." },
         { status: 400 }
       );
     }

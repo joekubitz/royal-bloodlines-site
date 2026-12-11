@@ -147,6 +147,19 @@ export async function GET(request: Request) {
         .map(s => s.event_id)
     );
 
+    const photos = await db
+      .from("crownlink_flyer_photos")
+      .select("user_id,storage_path")
+      .in("user_id", userIds);
+
+    if (photos.error) throw photos.error;
+
+    const photoUsers = new Set(
+      (photos.data || [])
+        .filter(p => Boolean(p.storage_path))
+        .map(p => p.user_id)
+    );
+
     const eventMap = new Map(
       (events.data || []).map(e => [e.id, e.name])
     );
@@ -165,7 +178,13 @@ export async function GET(request: Request) {
           id: m.id,
           event: eventMap.get(m.event_id) || "Battle",
           creatorOne: profileMap.get(m.creator_one_id) || "",
-          creatorTwo: profileMap.get(m.creator_two_id) || ""
+          creatorTwo: profileMap.get(m.creator_two_id) || "",
+          ready: Boolean(
+            photoUsers.has(m.creator_one_id) &&
+            photoUsers.has(m.creator_two_id) &&
+            profileMap.get(m.creator_one_id) &&
+            profileMap.get(m.creator_two_id)
+          )
         }))
     }, {
       headers: { "Cache-Control": "private, no-store" }

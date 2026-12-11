@@ -83,7 +83,7 @@ export default function BattlePictureClient() {
       }
 
       setFile(null);
-      setMessage("Your battle picture has been saved.");
+      setMessage("Your profile picture has been saved.");
       await loadPicture();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed.");
@@ -115,11 +115,11 @@ export default function BattlePictureClient() {
             ROYALS FLYER STUDIO
           </p>
           <h1 style={{ fontSize: 36, margin: "8px 0" }}>
-            Your Battle Picture
+            Your Profile Picture
           </h1>
           <p style={{ color: "#aaa", lineHeight: 1.6 }}>
-            Make your next battle flyer your own. Upload a clear
-            picture of yourself for use on official event flyers.
+            Personalize your Royals Bloodline account. Upload a clear
+            picture of yourself for your profile and official event flyers.
           </p>
         </header>
 
@@ -145,7 +145,7 @@ export default function BattlePictureClient() {
               /* eslint-disable-next-line @next/next/no-img-element */
               <img
                 src={preview || current}
-                alt="Your battle picture"
+                alt="Your profile picture"
                 style={{
                   width: "100%",
                   height: "100%",
@@ -155,7 +155,7 @@ export default function BattlePictureClient() {
             ) : (
               <div style={{ textAlign: "center", color: "#c99732" }}>
                 <div style={{ fontSize: 48 }}>♛</div>
-                {loading ? "Loading picture..." : "No battle picture yet"}
+                {loading ? "Loading picture..." : "No profile picture yet"}
               </div>
             )}
           </div>
@@ -210,7 +210,7 @@ export default function BattlePictureClient() {
               cursor: !file || busy ? "default" : "pointer"
             }}
           >
-            {busy ? "Saving Picture..." : "Save Battle Picture"}
+            {busy ? "Saving Picture..." : "Save Profile Picture"}
           </button>
 
           {error && <p role="alert" style={{ color: "#ff9999" }}>{error}</p>}
@@ -230,7 +230,7 @@ export default function BattlePictureClient() {
             <div>• Keep your face near the center.</div>
             <div>• Avoid screenshots, text and heavy filters.</div>
             <div>• Only upload pictures you have permission to use.</div>
-            <div>• Your regular profile picture will not change.</div>
+            <div>• This picture will be used for your profile and eligible battle flyers.</div>
           </div>
         </section>
       </div>

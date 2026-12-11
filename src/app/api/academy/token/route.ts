@@ -223,28 +223,31 @@ export async function POST(request: Request) {
       );
     }
 
-    // Step 6: Verify instructor authorization.
+    // All active platform administrators are instructors.
+    // Non-admin instructors must be assigned and approved.
     const assignedInstructor =
       academyClass.instructor_id === user.id;
 
-    let isInstructor = false;
+    let isInstructor = isAdmin;
 
-    if (assignedInstructor) {
-      if (isAdmin) {
-        isInstructor = true;
-      } else if (sameAgency && classAgencyId) {
-        const { data: instructor, error: instructorError } =
-          await admin
-            .from("academy_instructors")
-            .select("id")
-            .eq("user_id", user.id)
-            .eq("agency_id", classAgencyId)
-            .maybeSingle();
+    if (
+      !isAdmin &&
+      assignedInstructor &&
+      sameAgency &&
+      classAgencyId
+    ) {
+      const { data: instructor, error: instructorError } =
+        await admin
+          .from("academy_instructors")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("agency_id", classAgencyId)
+          .eq("status", "approved")
+          .maybeSingle();
 
-        if (instructorError) throw instructorError;
+      if (instructorError) throw instructorError;
 
-        isInstructor = Boolean(instructor);
-      }
+      isInstructor = Boolean(instructor);
     }
 
     // Step 7: Verify active enrollment.
@@ -307,6 +310,9 @@ export async function POST(request: Request) {
       name: displayName,
 
       ttl: "5m",
+      metadata: JSON.stringify({
+        academyRole: isInstructor ? "instructor" : "student",
+      }),
     });
 
 

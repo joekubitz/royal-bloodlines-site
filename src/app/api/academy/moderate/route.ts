@@ -107,6 +107,7 @@ export async function POST(request: Request) {
           .select("id")
           .eq("user_id", user.id)
           .eq("agency_id", academyClass.agency_id)
+          .eq("status", "approved")
           .maybeSingle();
 
       if (instructorError) throw instructorError;
