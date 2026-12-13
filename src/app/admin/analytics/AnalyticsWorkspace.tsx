@@ -109,6 +109,7 @@ export default function AnalyticsWorkspace({
             <Link href="/admin/analytics/upload" className="rb-admin-upload" aria-current={pathname === "/admin/analytics/upload" ? "page" : undefined}><span>↑</span> Upload Backstage Data</Link>
             <Link href="/admin/analytics/imports" aria-current={pathname.startsWith("/admin/analytics/imports") ? "page" : undefined}><span>◷</span> Import History</Link>
             <Link href="/admin/analytics/goals" aria-current={pathname === "/admin/analytics/goals" ? "page" : undefined}><span>◎</span> Diamond Goals</Link>
+            <Link href="/admin/analytics/challenges" aria-current={pathname.startsWith("/admin/analytics/challenges") ? "page" : undefined}><span>♛</span> Agent Challenges</Link>
             <Link href="/admin/analytics/agents" aria-current={pathname === "/admin/analytics/agents" ? "page" : undefined}><span>♙</span> Manage Agent Access</Link>
           </nav>
         </div>

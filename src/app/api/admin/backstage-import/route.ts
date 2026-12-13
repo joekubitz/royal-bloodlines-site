@@ -1,3 +1,4 @@
+import { refreshChallengesAfterImport } from "@/lib/agent-challenges/refresh";
 import { NextResponse } from "next/server";
 import { createClient } from "@/app/supabase/server";
 
@@ -305,7 +306,35 @@ export async function POST(request: Request) {
       importedCount += batch.length;
     }
 
+    // Update challenge standings only after
+    // the entire Backstage import has completed.
+    let challengeRefresh = {
+      refreshed: 0,
+      failed: 0,
+      skipped: true,
+    };
+
+    try {
+      challengeRefresh =
+        await refreshChallengesAfterImport(
+          importRecord.id,
+          dataPeriod
+        );
+    } catch (error) {
+      console.error(
+        "Challenge refresh integration error:",
+        error
+      );
+
+      challengeRefresh = {
+        refreshed: 0,
+        failed: 1,
+        skipped: false,
+      };
+    }
+
     return NextResponse.json({
+      challengeRefresh,
       success: true,
       count: importedCount,
       importId: importRecord.id,
