@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 type Task = {
   id: string;
@@ -12,6 +14,10 @@ type Task = {
   created_at: string;
   provider_run_id?: string;
   actual_cost_usd?: number;
+  total_cost_usd?: number | null;
+  started_at?: string | null;
+  completed_at?: string | null;
+  notification_status?: string | null;
   result_summary?: string;
   error_message?: string;
 };
@@ -72,6 +78,14 @@ export default function TaskManager() {
 
   useEffect(() => {
     void load();
+
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void load();
+      }
+    }, 15000);
+
+    return () => window.clearInterval(timer);
   }, [load]);
 
   async function action(
@@ -329,7 +343,15 @@ export default function TaskManager() {
           >
             <div className="flex flex-wrap justify-between gap-2">
               <p className="font-semibold">{task.title}</p>
-              <span className="text-sm text-amber-400">
+              <span className={`text-sm font-medium ${
+                task.status === "completed"
+                  ? "text-green-400"
+                  : task.status === "failed"
+                    ? "text-red-400"
+                    : task.status === "cancelled"
+                      ? "text-neutral-400"
+                      : "text-amber-400"
+              }`}>
                 {task.status.replaceAll("_", " ").toUpperCase()}
               </span>
             </div>
@@ -347,6 +369,29 @@ export default function TaskManager() {
               </p>
             )}
 
+            <div className="flex flex-wrap gap-4 text-xs text-neutral-400">
+              {task.started_at && task.completed_at && (
+                <span>
+                  Duration: {Math.max(0, Math.round(
+                    (new Date(task.completed_at).getTime() -
+                     new Date(task.started_at).getTime()) / 1000
+                  ))} seconds
+                </span>
+              )}
+
+              <span>
+                Lark: {task.notification_status === "sent"
+                  ? "Delivered"
+                  : task.notification_status ?? "Pending"}
+              </span>
+
+              {task.total_cost_usd != null && (
+                <span>
+                  Total cost: ${Number(task.total_cost_usd).toFixed(4)}
+                </span>
+              )}
+            </div>
+
             {task.error_message && (
               <p className="text-sm text-amber-400">
                 {task.error_message}
@@ -358,9 +403,25 @@ export default function TaskManager() {
                 <summary className="cursor-pointer text-sm">
                   View execution result
                 </summary>
-                <p className="mt-3 whitespace-pre-wrap break-words text-sm text-neutral-300">
-                  {task.result_summary}
-                </p>
+                <div className="mt-3 space-y-3 break-words text-sm text-neutral-300">
+                  <ReactMarkdown
+                    remarkPlugins={[remarkGfm]}
+                    skipHtml
+                    disallowedElements={["img", "a"]}
+                    unwrapDisallowed
+                    components={{
+                      h1: ({children}) => <h3 className="text-lg font-bold">{children}</h3>,
+                      h2: ({children}) => <h3 className="text-base font-bold">{children}</h3>,
+                      h3: ({children}) => <h4 className="font-semibold">{children}</h4>,
+                      ul: ({children}) => <ul className="list-disc pl-5 space-y-1">{children}</ul>,
+                      ol: ({children}) => <ol className="list-decimal pl-5 space-y-1">{children}</ol>,
+                      p: ({children}) => <p className="mb-2">{children}</p>,
+                      pre: ({children}) => <pre className="overflow-x-auto rounded-lg bg-black p-3">{children}</pre>
+                    }}
+                  >
+                    {task.result_summary}
+                  </ReactMarkdown>
+                </div>
               </details>
             )}
 

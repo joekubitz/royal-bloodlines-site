@@ -89,6 +89,9 @@ export async function POST(request: NextRequest) {
 
       await stopAssignmentBrowsers(task.provider_session_id);
 
+      const browserClosedAt = new Date().toISOString();
+
+
 
       if (run.status !== status) continue;
 
@@ -99,6 +102,7 @@ export async function POST(request: NextRequest) {
         completed_at: task.completed_at ?? now,
         last_polled_at: now,
         updated_at: now,
+        browser_closed_at: browserClosedAt,
         notification_status: "sending"
       };
 
@@ -138,7 +142,15 @@ export async function POST(request: NextRequest) {
           "ROYALS AI ASSISTANT",
           "",
           "Assignment execution update",
+          `Assignment: ${String(task.title).replace(/[\r\n]/g, " ").slice(0, 120)}`,
           `Assignment ID: ${task.id}`,
+          task.started_at
+            ? `Duration: ${Math.max(0, Math.round(
+                (new Date(task.completed_at ?? now).getTime() -
+                 new Date(task.started_at).getTime()) / 1000
+              ))} seconds`
+            : "Duration unavailable",
+          "Browser shutdown: Confirmed",
           `Provider status: ${status.toUpperCase()}`,
           run.totalCostUsd != null && Number.isFinite(cost)
             ? `Reported run cost: $${cost.toFixed(4)}`
@@ -169,8 +181,88 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  const billingResults = [];
+
+  if (results.length === 0) {
+    const cutoff = new Date(Date.now() - 180000).toISOString();
+
+    const { data: billingTasks } = await db
+      .from("ai_assistant_tasks")
+      .select("id, provider_session_id")
+      .in("status", ["completed", "failed", "cancelled"])
+      .eq("notification_status", "sent")
+      .not("provider_session_id", "is", null)
+      .lt("completed_at", cutoff)
+      .is("cost_checked_at", null)
+      .limit(1);
+
+    for (const task of billingTasks ?? []) {
+      try {
+        const sessionId = task.provider_session_id;
+
+        if (!/^[0-9a-f-]{36}$/i.test(sessionId)) continue;
+
+        const cost = await providerRequest(
+          `v4/sessions/${sessionId}/cost`
+        );
+
+        if (cost.sessionId !== sessionId || cost.numRuns !== 1) {
+          throw new Error("Session billing ownership not confirmed");
+        }
+
+        const money = (value: unknown) => {
+          if (
+            typeof value !== "string" &&
+            typeof value !== "number"
+          ) {
+            throw new Error("Missing billing value");
+          }
+
+          if (typeof value === "string" && !value.trim()) {
+            throw new Error("Empty billing value");
+          }
+
+          const amount = Number(value);
+
+          if (!Number.isFinite(amount) || amount < 0) {
+            throw new Error("Invalid billing value");
+          }
+
+          return amount;
+        };
+
+        const { error: billingError } = await db
+          .from("ai_assistant_tasks")
+          .update({
+            llm_cost_usd: money(cost.llmCostUsd),
+            search_cost_usd: money(cost.searchCostUsd),
+            browser_cost_usd: money(cost.browserCostUsd),
+            proxy_cost_usd: money(cost.proxyCostUsd),
+            total_cost_usd: money(cost.totalCostUsd),
+            cost_checked_at: new Date().toISOString()
+          })
+          .eq("id", task.id)
+          .is("cost_checked_at", null);
+
+        if (billingError) throw billingError;
+
+        billingResults.push({
+          id: task.id,
+          status: "cost_recorded"
+        });
+
+      } catch {
+        billingResults.push({
+          id: task.id,
+          status: "billing_unavailable"
+        });
+      }
+    }
+  }
+
   return NextResponse.json({
     success: true,
-    results
+    results,
+    billingResults
   });
 }

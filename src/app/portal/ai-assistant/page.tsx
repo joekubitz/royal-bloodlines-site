@@ -1,3 +1,4 @@
+import ScheduleManager from "@/app/lib/ai-assistant/schedule-manager";
 import TaskManager from "@/app/lib/ai-assistant/task-manager";
 import LiveBrowserOverview from "@/app/lib/ai-assistant/live-overview";
 import Link from "next/link";
@@ -79,6 +80,7 @@ export default async function AIAssistantPage() {
           <LiveBrowserOverview />
 
           <TaskManager />
+          <ScheduleManager />
 
         {error && (
           <p className="text-red-400">
