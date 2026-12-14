@@ -1,3 +1,4 @@
+import BackstageManager from "@/app/lib/ai-assistant/backstage-manager";
 import ScheduleManager from "@/app/lib/ai-assistant/schedule-manager";
 import TaskManager from "@/app/lib/ai-assistant/task-manager";
 import LiveBrowserOverview from "@/app/lib/ai-assistant/live-overview";
@@ -81,6 +82,7 @@ export default async function AIAssistantPage() {
 
           <TaskManager />
           <ScheduleManager />
+        <BackstageManager />
 
         {error && (
           <p className="text-red-400">
