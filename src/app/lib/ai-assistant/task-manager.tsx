@@ -6,6 +6,7 @@ import remarkGfm from "remark-gfm";
 
 type Task = {
   id: string;
+  task_type?: string;
   title: string;
   instructions: string;
   status: string;
@@ -63,7 +64,11 @@ export default function TaskManager() {
         throw new Error(data.error || "Unable to load tasks");
       }
 
-      setTasks(data.tasks || []);
+      setTasks(
+        (data.tasks || []).filter(
+          (task: Task) => task.task_type !== "backstage_sync"
+        )
+      );
       setLaunchEnabled(
         data.settings?.task_launching_enabled === true
       );

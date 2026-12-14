@@ -34,6 +34,7 @@ export async function POST(request: NextRequest) {
   const { data: tasks, error } = await db
     .from("ai_assistant_tasks")
     .select("*")
+    .neq("task_type", "backstage_sync")
     .in("status", ["running", "completed", "failed", "cancelled"])
     .not("provider_run_id", "is", null)
     .is("notification_status", null)

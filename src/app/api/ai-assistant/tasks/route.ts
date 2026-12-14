@@ -178,6 +178,23 @@ export async function POST(request: NextRequest) {
   }
 
 
+  const { data: targetTask, error: targetError } =
+    await auth.db
+      .from("ai_assistant_tasks")
+      .select("task_type")
+      .eq("id", body.id)
+      .maybeSingle();
+
+  if (targetError || !targetTask) {
+    return reply({ error: "Assignment unavailable" }, 404);
+  }
+
+  if (targetTask.task_type === "backstage_sync") {
+    return reply({
+      error: "Backstage assignments are managed by the dedicated automation workflow."
+    }, 409);
+  }
+
   if (body.action === "launch") {
     const [taskResult, settingsResult] = await Promise.all([
       auth.db.from("ai_assistant_tasks")
