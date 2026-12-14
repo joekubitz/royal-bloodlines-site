@@ -3,6 +3,32 @@ import "server-only";
 import { createAdminClient } from "@/app/supabase/admin";
 import { providerRequest } from "./execution";
 
+
+const APPROVED_BACKSTAGE_DOMAINS = [
+  "analytics.tiktok.com",
+  "lf16-cdn-tos.tiktokcdn-us.com",
+  "lf16-tiktok-common.tiktokcdn-us.com",
+  "lf16-tiktok-web.tiktokcdn-us.com",
+  "live-backstage.tiktok.com",
+  "maliva-mcs.byteoversea.com",
+  "mcs-va.tiktok.com",
+  "mcs.tiktokv.us",
+  "mcs.tiktokw.us",
+  "mon16-normal-useast5.tiktokv.us",
+  "mssdk.tiktokw.us",
+  "p16-common-sign.tiktokcdn-us.com",
+  "p19-common-sign.tiktokcdn-us.com",
+  "sf-i18n-resources.tiktokcdn-us.com",
+  "sf-tcc-config.tiktokcdn.com",
+  "sf16-sg.tiktokcdn.com",
+  "starling.tiktokv.us",
+  "ttwid-va.tiktok.com",
+  "ttwid.tiktokw.us",
+  "verification.tiktokw.us",
+  "www.tiktok.com",
+  "www.tiktokw.us"
+];
+
 function requiredId(name: string) {
   const value = process.env[name];
 
@@ -79,8 +105,10 @@ export async function verifyBackstageExecutionReadiness() {
     networkPolicy.id !== networkPolicyId ||
     networkPolicy.defaultAction !== "block" ||
     !Array.isArray(networkPolicy.allow?.domains) ||
-    networkPolicy.allow.domains.length !== 1 ||
-    networkPolicy.allow.domains[0] !== "live-backstage.tiktok.com"
+    networkPolicy.allow.domains.length !== APPROVED_BACKSTAGE_DOMAINS.length ||
+    !APPROVED_BACKSTAGE_DOMAINS.every(
+      domain => networkPolicy.allow.domains.includes(domain)
+    )
   ) {
     throw new Error("Provider configuration verification failed");
   }
