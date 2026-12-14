@@ -492,7 +492,8 @@ export default async function PortalPage() {
             </Link>
           )}
           {isAdmin && (
-            <Link
+            <>
+<Link
               href="/portal/lark"
               className="group flex min-h-[300px] flex-col rounded-3xl border border-[#d3a33c]/15 bg-gradient-to-br from-neutral-950 to-black p-6 text-white shadow-xl transition hover:-translate-y-1 hover:border-[#d3a33c]/40"
             >
@@ -529,6 +530,43 @@ export default async function PortalPage() {
                 </span>
               </div>
             </Link>
+<Link
+              href="/portal/ai-assistant"
+              className="group flex min-h-[300px] flex-col rounded-3xl border border-[#d3a33c]/15 bg-gradient-to-br from-neutral-950 to-black p-6 text-white shadow-xl transition hover:-translate-y-1 hover:border-[#d3a33c]/40"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#d3a33c]/20 bg-[#d3a33c]/10 text-xl text-[#d3a33c]">
+                  ✉
+                </div>
+
+                <span className="rounded-full border border-[#d3a33c]/20 bg-[#d3a33c]/5 px-3 py-1 text-[8px] font-black tracking-[0.2em] text-[#d3a33c]">
+                  ADMIN
+                </span>
+              </div>
+
+              <div className="mt-8">
+                <p className="text-[9px] font-black tracking-[0.25em] text-[#d3a33c]">
+                  COMMUNICATION & AUTOMATION
+                </p>
+
+                <h3 className="mt-2 text-2xl font-black">
+                  AI Assistant Center
+                </h3>
+
+                <p className="mt-3 text-sm leading-6 text-gray-400">
+                  Manage AI executions, automated analytics imports, Lark notifications, and operational monitoring.
+                </p>
+              </div>
+
+              <div className="mt-auto flex items-center justify-between pt-8 text-sm font-black text-[#d3a33c]">
+                <span>Open AI Assistant</span>
+                <span className="text-xl transition group-hover:translate-x-1">
+                  →
+                </span>
+              </div>
+            </Link>
+</>
+
           )}
         </div>
 
