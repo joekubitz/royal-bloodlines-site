@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/app/supabase/admin";
-import { providerRequest } from "@/app/lib/ai-assistant/execution";
+import { providerRequest, stopAssignmentBrowsers } from "@/app/lib/ai-assistant/execution";
 import { sendAssistantNotification } from "@/app/lib/ai-assistant/lark";
 
 export const runtime = "nodejs";
@@ -77,6 +77,18 @@ export async function POST(request: NextRequest) {
       }
 
       const run = await providerRequest(`v4/runs/${runId}`);
+
+      if (run.status !== status) continue;
+
+      if (
+        !task.provider_session_id ||
+        run.sessionId !== task.provider_session_id
+      ) {
+        throw new Error("Assignment session ownership not confirmed");
+      }
+
+      await stopAssignmentBrowsers(task.provider_session_id);
+
 
       if (run.status !== status) continue;
 
