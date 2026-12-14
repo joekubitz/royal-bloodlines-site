@@ -32,7 +32,16 @@ function numberValue(
   label: string,
   integer = false
 ) {
-  const raw = text(value).replace(/,/g, "");
+  const original = text(value);
+
+  if (
+    original.includes(",") &&
+    !/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(original)
+  ) {
+    throw new Error(`Invalid ${label}`);
+  }
+
+  const raw = original.replace(/,/g, "");
 
   if (!/^\d+(\.\d+)?$/.test(raw)) {
     throw new Error(`Invalid ${label}`);
@@ -67,11 +76,22 @@ function duration(value: unknown, label: string) {
     throw new Error(`Invalid ${label}`);
   }
 
-  return (
-    Number(match[1] ?? 0) +
-    Number(match[2] ?? 0) / 60 +
-    Number(match[3] ?? 0) / 3600
-  );
+  const hours = Number(match[1] ?? 0);
+  const minutes = Number(match[2] ?? 0);
+  const seconds = Number(match[3] ?? 0);
+
+  const result = hours + minutes / 60 + seconds / 3600;
+
+  if (
+    !Number.isFinite(result) ||
+    result > Number.MAX_SAFE_INTEGER ||
+    minutes >= 60 ||
+    seconds >= 60
+  ) {
+    throw new Error(`Invalid ${label}`);
+  }
+
+  return result;
 }
 
 export function validateBackstageWorkbook(buffer: Buffer) {
@@ -94,6 +114,16 @@ export function validateBackstageWorkbook(buffer: Buffer) {
 
   if (range.e.r > 10000 || range.e.c > 100) {
     throw new Error("Spreadsheet exceeds validation limits");
+  }
+
+  for (const [address, cell] of Object.entries(sheet)) {
+    if (address.startsWith("!")) continue;
+
+    if (cell && typeof cell === "object") {
+      if (cell.f || cell.t === "e") {
+        throw new Error("Spreadsheet contains formulas or error cells");
+      }
+    }
   }
 
   const source = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
@@ -182,7 +212,7 @@ export function validateBackstageWorkbook(buffer: Buffer) {
 
       return isDuration
         ? duration(value, label)
-        : numberValue(value, label);
+        : numberValue(value, label, true);
     };
 
     const row = {
@@ -208,6 +238,13 @@ export function validateBackstageWorkbook(buffer: Buffer) {
       last_month_days:
         historical(12, "previous month days")
     };
+
+    if (
+      row.days_since_joining > 2147483647 ||
+      row.matches > 2147483647
+    ) {
+      throw new Error("Creator metrics exceed database limits");
+    }
 
     if (!username) {
       excludedRecords++;
