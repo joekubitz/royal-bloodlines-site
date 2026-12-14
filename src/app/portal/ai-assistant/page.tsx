@@ -1,3 +1,4 @@
+import TaskManager from "@/app/lib/ai-assistant/task-manager";
 import LiveBrowserOverview from "@/app/lib/ai-assistant/live-overview";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -76,6 +77,8 @@ export default async function AIAssistantPage() {
         </header>
 
           <LiveBrowserOverview />
+
+          <TaskManager />
 
         {error && (
           <p className="text-red-400">
