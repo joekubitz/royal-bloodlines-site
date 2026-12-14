@@ -75,7 +75,12 @@ export async function verifyBackstageExecutionReadiness() {
 
   if (
     profile.id !== profileId ||
-    networkPolicy.id !== networkPolicyId
+    profile.name !== "Royals Backstage Automation" ||
+    networkPolicy.id !== networkPolicyId ||
+    networkPolicy.defaultAction !== "block" ||
+    !Array.isArray(networkPolicy.allow?.domains) ||
+    networkPolicy.allow.domains.length !== 1 ||
+    networkPolicy.allow.domains[0] !== "live-backstage.tiktok.com"
   ) {
     throw new Error("Provider configuration verification failed");
   }
