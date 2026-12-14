@@ -1,3 +1,4 @@
+import LiveBrowserOverview from "@/app/lib/ai-assistant/live-overview";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/supabase/server";
@@ -73,6 +74,8 @@ export default async function AIAssistantPage() {
             Automation reports, operational history and Lark delivery.
           </p>
         </header>
+
+          <LiveBrowserOverview />
 
         {error && (
           <p className="text-red-400">
