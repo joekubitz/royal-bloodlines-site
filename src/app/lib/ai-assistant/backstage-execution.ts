@@ -75,7 +75,7 @@ export async function verifyBackstageExecutionReadiness() {
 
   if (
     profile.id !== profileId ||
-    profile.name !== "Royals Backstage Automation" ||
+    profile.name !== "Personal Profile" ||
     networkPolicy.id !== networkPolicyId ||
     networkPolicy.defaultAction !== "block" ||
     !Array.isArray(networkPolicy.allow?.domains) ||
