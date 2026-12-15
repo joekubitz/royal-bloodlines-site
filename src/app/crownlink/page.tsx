@@ -2040,6 +2040,17 @@ export default async function CrownLinkPage() {
             />
 
             <ActionCard
+              number="ACADEMY"
+              eyebrow="Learn & Grow"
+              title="Royals Academy"
+              description="Explore upcoming training classes, register for live sessions, attend classrooms, and earn certificates and badges."
+              action="Explore Academy"
+              href="/bloodline-arena/academy"
+              symbol="🎓"
+              featured
+            />
+
+            <ActionCard
               number="04"
               eyebrow="Help Center"
               title="Support"

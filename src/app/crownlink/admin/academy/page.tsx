@@ -581,6 +581,27 @@ export default function AcademyAdminPage() {
                         {/* Class Actions */}
                         <div className="mt-4 flex flex-wrap gap-2">
 
+{item.status === "published" && (
+  <button
+    type="button"
+    onClick={async () => {
+      const url = window.location.origin +
+        "/bloodline-arena/academy?class=" +
+        encodeURIComponent(item.id);
+
+      try {
+        await navigator.clipboard.writeText(url);
+        window.alert("Class link copied!");
+      } catch {
+        window.prompt("Copy class link:", url);
+      }
+    }}
+    className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-black hover:bg-amber-400"
+  >
+    🔗 Copy Class Link
+  </button>
+)}
+
 {/* Join Classroom */}
 {item.status === "published" &&
   Date.now() >=

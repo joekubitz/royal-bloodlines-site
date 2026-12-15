@@ -26,6 +26,13 @@ type RegistrationResponse = {
 
 export default function RoyalsAcademyPage() {
   const [isAdmin, setIsAdmin] = useState(false);
+  const [sharedClassId, setSharedClassId] = useState("");
+
+  useEffect(() => {
+    setSharedClassId(
+      new URLSearchParams(window.location.search).get("class") ?? ""
+    );
+  }, []);
   const [classes, setClasses] = useState<AcademyClass[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -65,6 +72,13 @@ export default function RoyalsAcademyPage() {
           cache: "no-store",
         });
 
+        if (response.status === 401) {
+          const next = window.location.pathname + window.location.search;
+          window.location.href =
+            "/bloodline-arena/login?next=" + encodeURIComponent(next);
+          return;
+        }
+
         const data = await response.json();
 
         if (!response.ok) {
@@ -75,7 +89,17 @@ export default function RoyalsAcademyPage() {
 
         if (!active) return;
 
-        setClasses(data.classes ?? []);
+        const sharedClassId = new URLSearchParams(
+          window.location.search
+        ).get("class");
+
+        const availableClasses: AcademyClass[] = data.classes ?? [];
+
+        setClasses(
+          sharedClassId
+            ? availableClasses.filter(item => item.id === sharedClassId)
+            : availableClasses
+        );
         setIsAdmin(data.isAdmin === true);
         await loadRegistrations();
       } catch (err) {
@@ -183,7 +207,7 @@ export default function RoyalsAcademyPage() {
           </p>
         </header>
 
-        <AcademyLearning />
+        {!sharedClassId && <AcademyLearning />}
 
         {/* Available Classes */}
         <section>

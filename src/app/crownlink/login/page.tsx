@@ -102,6 +102,13 @@ export default function CrownLinkLoginPage() {
         CREATORS GO DIRECTLY
         INTO BLOODLINE ARENA
       */
+      const next = new URLSearchParams(window.location.search).get("next");
+
+      if (next && /^\/bloodline-arena\/academy\?class=[a-f0-9-]{36}$/i.test(next)) {
+        window.location.href = next;
+        return;
+      }
+
       if (
         userRole?.role === "creator" &&
         userRole?.status === "active"
