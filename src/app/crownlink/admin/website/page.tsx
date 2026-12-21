@@ -39,6 +39,8 @@ export default async function WebsiteManagementPage() {
     return (
       <main className="wm-shell">
         <div className="wm-container">
+
+
           <h1>Website Management unavailable</h1>
           <p>Administrator authorization could not be verified.</p>
           <Link href="/bloodline-arena/admin">
@@ -118,7 +120,24 @@ export default async function WebsiteManagementPage() {
         </section>
 
         <section className="wm-notice">
-          <strong>Website Management is being configured.</strong>
+          <strong>Content Studio is ready.</strong>
+          <div style={{ marginTop: 16 }}>
+            <Link
+              href="/bloodline-arena/admin/website/publishing"
+              style={{
+                display: "inline-flex",
+                padding: "12px 20px",
+                borderRadius: 10,
+                background: "#d4b675",
+                color: "#17120b",
+                fontSize: 13,
+                fontWeight: 700,
+              }}
+            >
+              Publishing Control Center ↗
+            </Link>
+          </div>
+
           <p>
             The current website remains available.
             Content editors, draft previews and publishing

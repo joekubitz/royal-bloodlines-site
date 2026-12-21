@@ -1,6 +1,12 @@
 import Link from "next/link";
-import Image from "next/image";
 import "./people.css";
+import { notFound } from "next/navigation";
+import {
+  getPublishedPeople,
+  publicProfileImage,
+} from "@/app/lib/website/public-people";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Meet Our Founder | Royals Bloodline",
@@ -14,7 +20,25 @@ const expertise = [
   ["04", "Leadership Development", "Developing leadership within LIVE environments."],
 ];
 
-export default function LeadershipPage() {
+export default async function LeadershipPage() {
+  const published = await getPublishedPeople("leadership");
+
+  if (published !== null && published.length === 0) {
+    notFound();
+  }
+
+  const founder = published?.[0];
+
+  const founderName = founder?.name ?? "CameraKings";
+  const founderTitle = founder?.title ?? "Founder & CEO";
+
+  const founderImage = founder
+    ? publicProfileImage(founder)
+    : "/leadership/camerakings.png";
+
+  const founderJoinLink = founder
+    ? founder.joinLink
+    : "https://www.tiktok.com/t/ZS2AxPFhy/";
   return (
     <main className="rbp-page">
       <section className="rbp-founder-hero rbp-container">
@@ -32,20 +56,22 @@ export default function LeadershipPage() {
           </p>
 
           <div className="rbp-founder-identity">
-            <span className="rbp-eyebrow">FOUNDER & CEO</span>
-            <h2>CameraKings</h2>
-            <p>Royals Bloodline</p>
+            <span className="rbp-eyebrow">{founderTitle}</span>
+            <h2>{founderName}</h2>
+            <p>{founder?.shortBio ?? "Royals Bloodline"}</p>
           </div>
 
           <div className="rbp-actions">
-            <a
-              href="https://www.tiktok.com/t/ZS2AxPFhy/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rbp-button"
-            >
-              Join Under CameraKings ↗
-            </a>
+            {founderJoinLink && (
+              <a
+                href={founderJoinLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rbp-button"
+              >
+                Join Under {founderName} ↗
+              </a>
+            )}
             <Link href="/agents" className="rbp-button-secondary">
               Meet Our Agents
             </Link>
@@ -53,19 +79,20 @@ export default function LeadershipPage() {
         </div>
 
         <div className="rbp-founder-portrait">
-          <Image
-            src="/leadership/camerakings.png"
-            alt="CameraKings, Founder and CEO"
-            fill
-            priority
-            sizes="(max-width: 800px) 100vw, 45vw"
-            className="rbp-portrait-image"
-          />
+          {founderImage ? (
+            <img
+              src={founderImage}
+              alt={founderName}
+              className="rbp-portrait-image rbp-cms-profile-image"
+            />
+          ) : (
+            <span className="rbp-cms-placeholder">♛</span>
+          )}
           <div className="rbp-portrait-shade" />
           <div className="rbp-portrait-caption">
             <span>THE FOUNDER</span>
-            <h2>CameraKings</h2>
-            <p>Founder & CEO · Royals Bloodline</p>
+            <h2>{founderName}</h2>
+            <p>{founderTitle} · Royals Bloodline</p>
           </div>
         </div>
       </section>
@@ -90,6 +117,11 @@ export default function LeadershipPage() {
         </div>
 
         <div className="rbp-story-text">
+          {founder ? (
+            <div className="rbp-cms-biography">{founder.bio}</div>
+          ) : (
+            <>
+
           <p>
             Camera Kings is the Founder and CEO of Royals Bloodline,
             a high-performance TikTok LIVE agency built on structure,
@@ -120,6 +152,9 @@ export default function LeadershipPage() {
             patterns, studying gifting behavior, and engineering
             growth systems designed to produce measurable results.
           </p>
+
+            </>
+          )}
         </div>
       </section>
 

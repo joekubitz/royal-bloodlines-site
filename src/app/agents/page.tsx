@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { createClient } from "../supabase/client";
 import "./agents.css";
 
 type Agent = {
-  id: number;
+  id: number | string;
+  title?: string;
   slug: string;
   name: string;
   bio_short: string;
@@ -21,23 +21,44 @@ export default function AgentsPage() {
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
+    const controller = new AbortController();
+
     async function loadAgents() {
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("agents")
-        .select("id, slug, name, bio_short, image, sort_order")
-        .order("sort_order", { ascending: true });
+      try {
+        const response = await fetch("/api/website/agents", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
 
-      if (error) {
-        setErrorMessage("Unable to load agents. Please try again.");
-      } else {
-        setAgents(data ?? []);
+        if (!response.ok) {
+          throw new Error("Directory unavailable");
+        }
+
+        const result = await response.json();
+
+        if (!Array.isArray(result.agents)) {
+          throw new Error("Invalid directory response");
+        }
+
+        if (!controller.signal.aborted) {
+          setAgents(result.agents);
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setErrorMessage(
+            "Unable to load agents. Please try again."
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
-
-      setLoading(false);
     }
 
     loadAgents();
+
+    return () => controller.abort();
   }, []);
 
   const filtered = useMemo(() => {
@@ -101,7 +122,7 @@ export default function AgentsPage() {
                   )}
                 </div>
                 <div className="rba-card-body">
-                  <span className="rba-kicker">ROYALS BLOODLINE</span>
+                  <span className="rba-kicker">{agent.title || "ROYALS BLOODLINE"}</span>
                   <h3>{agent.name}</h3>
                   <p>{agent.bio_short}</p>
                   <span className="rba-card-link">Explore team ↗</span>

@@ -3,6 +3,12 @@ import { notFound } from "next/navigation";
 import { createClient } from "../../supabase/server";
 import TrackedJoinButton from "./TrackedJoinButton";
 import "../agents.css";
+import {
+  getPublishedAgent,
+  publicProfileImage,
+} from "@/app/lib/website/public-people";
+
+export const dynamic = "force-dynamic";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -10,16 +16,44 @@ type PageProps = {
 
 export default async function AgentProfile({ params }: PageProps) {
   const { slug } = await params;
-  const supabase = await createClient();
+  const published = await getPublishedAgent(slug);
 
-  const { data: agent, error } = await supabase
-    .from("agents")
-    .select("id, slug, name, bio_short, bio, join_link, image")
-    .eq("slug", slug)
-    .single();
+  let agent: {
+    slug: string;
+    name: string;
+    bio_short: string;
+    bio: string;
+    join_link: string | null;
+    image: string | null;
+    title?: string;
+  };
 
-  if (error || !agent) {
-    notFound();
+  if (published.managed) {
+    if (!published.profile) notFound();
+
+    const profile = published.profile;
+
+    agent = {
+      slug: profile.slug,
+      name: profile.name,
+      bio_short: profile.shortBio,
+      bio: profile.bio,
+      join_link: profile.joinLink,
+      image: publicProfileImage(profile),
+      title: profile.title,
+    };
+  } else {
+    const supabase = await createClient();
+
+    const { data, error } = await supabase
+      .from("agents")
+      .select("id, slug, name, bio_short, bio, join_link, image")
+      .eq("slug", slug)
+      .single();
+
+    if (error || !data) notFound();
+
+    agent = data;
   }
 
   const [agentName, ...teamParts] = agent.name.split(" - ");
@@ -42,7 +76,7 @@ export default async function AgentProfile({ params }: PageProps) {
           </div>
 
           <div className="rba-profile-copy">
-            <span className="rba-kicker">MEET YOUR AGENT</span>
+            <span className="rba-kicker">{agent.title || "MEET YOUR AGENT"}</span>
             <h1>{agentName}</h1>
             {teamName && <h2>{teamName}</h2>}
             <p>{agent.bio_short}</p>

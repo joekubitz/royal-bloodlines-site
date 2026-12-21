@@ -552,3 +552,27 @@
     transform: none;
   }
 }
+
+.rbp-cms-profile-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rbp-cms-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 64px;
+  color: #d6b674;
+  background: #17130e;
+}
+
+.rbp-cms-biography {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.85;
+}

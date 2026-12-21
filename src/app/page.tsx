@@ -1,6 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import "./public-home.css";
+import { getPublicHomepage } from "@/app/lib/website/public-content";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Royals Bloodline | Your Crown. Your Journey.",
@@ -57,9 +60,18 @@ const diamondClub = [
   { name: "Jr Neal", handle: "@jrneal74", image: "/jr.jpg" },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const content = await getPublicHomepage();
   return (
     <main className="rb2-home">
+
+      {content.announcementEnabled && (
+        <div className="rb2-public-announcement" role="status">
+          <div className="rb2-container">
+            {content.announcementText}
+          </div>
+        </div>
+      )}
 
       <section className="rb2-hero">
         <div className="rb2-hero-grid rb2-container">
@@ -67,27 +79,25 @@ export default function Home() {
           <div className="rb2-hero-copy">
             <div className="rb2-eyebrow">
               <span className="rb2-dot" />
-              THE NEXT GENERATION OF CREATORS
+              {content.heroEyebrow}
             </div>
 
             <h1>
-              Your Crown.
-              <span>Your Journey.</span>
+              {content.heroHeadline}
+              <span>{content.heroAccent}</span>
             </h1>
 
             <p className="rb2-hero-description">
-              More than a TikTok LIVE agency. A community built
-              for creators ready to grow, connect and create
-              something extraordinary.
+              {content.heroDescription}
             </p>
 
             <div className="rb2-actions">
               <Link href="/join" className="rb2-button rb2-primary">
-                Become a Creator <span>↗</span>
+                {content.heroPrimaryButton} <span>↗</span>
               </Link>
 
               <Link href="/agents" className="rb2-button rb2-secondary">
-                Meet Our Agents
+                {content.heroSecondaryButton}
               </Link>
             </div>
 
@@ -134,16 +144,16 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="about" className="rb2-section rb2-container">
+      {content.aboutEnabled && (
+<section id="about" className="rb2-section rb2-container">
         <div className="rb2-section-heading">
           <div>
-            <div className="rb2-kicker">THE ROYALS DIFFERENCE</div>
-            <h2>More than an agency.</h2>
+            <div className="rb2-kicker">{content.aboutKicker}</div>
+            <h2>{content.aboutHeadline}</h2>
           </div>
 
           <p>
-            The support, community and tools you need to
-            take your next step as a LIVE creator.
+            {content.aboutDescription}
           </p>
         </div>
 
@@ -159,26 +169,26 @@ export default function Home() {
           ))}
         </div>
       </section>
+      )}
 
-      <section id="technology" className="rb2-platform">
+      {content.technologyEnabled && (
+<section id="technology" className="rb2-platform">
         <div className="rb2-container rb2-platform-grid">
 
           <div>
-            <div className="rb2-kicker">THE ROYALS EXPERIENCE</div>
+            <div className="rb2-kicker">{content.technologyKicker}</div>
 
             <h2>
-              Everything you need.
-              <span>One connected experience.</span>
+              {content.technologyHeadline}
+              <span>{content.technologyAccent}</span>
             </h2>
 
             <p>
-              Our dedicated digital platform keeps creators
-              connected to their agency, opportunities and
-              personal progress.
+              {content.technologyDescription}
             </p>
 
             <Link href="/login" className="rb2-button rb2-primary">
-              Member Portal Login ↗
+              {content.technologyButton} ↗
             </Link>
           </div>
 
@@ -217,17 +227,18 @@ export default function Home() {
 
         </div>
       </section>
+      )}
 
-      <section className="rb2-section rb2-container">
+      {content.diamondClubEnabled && (
+<section className="rb2-section rb2-container">
         <div className="rb2-section-heading">
           <div>
-            <div className="rb2-kicker">RECOGNIZING EXCELLENCE</div>
-            <h2>The Diamond Club.</h2>
+            <div className="rb2-kicker">{content.diamondClubKicker}</div>
+            <h2>{content.diamondClubHeadline}</h2>
           </div>
 
           <p>
-            Celebrating Royals Bloodline creators who have
-            achieved the one-million-diamond monthly milestone.
+            {content.diamondClubDescription}
           </p>
         </div>
 
@@ -251,15 +262,19 @@ export default function Home() {
           ))}
         </div>
       </section>
+      )}
 
 
+      {content.diamondClubEnabled && (
       <div className="rb2-container rb2-hall-link">
         <Link href="/hall-of-fame" className="rb2-button rb2-secondary">
-          Explore the Hall of Fame ↗
+          {content.diamondClubButton} ↗
         </Link>
       </div>
+      )}
 
-      <section className="rb2-founder">
+      {content.founderEnabled && (
+<section className="rb2-founder">
         <div className="rb2-container rb2-founder-grid">
           <div className="rb2-founder-photo">
             <Image
@@ -270,30 +285,30 @@ export default function Home() {
             />
           </div>
           <div>
-            <div className="rb2-kicker">THE VISION BEHIND THE BLOODLINE</div>
-            <h2>Built with purpose.</h2>
-            <h3>CameraKings</h3>
+            <div className="rb2-kicker">{content.founderKicker}</div>
+            <h2>{content.founderHeadline}</h2>
+            <h3>{content.founderName}</h3>
             <p>
-              Founder of Royals Bloodline. Building a community
-              centered around creator development, leadership
-              and opportunity.
+              {content.founderDescription}
             </p>
             <Link href="/leadership" className="rb2-button rb2-secondary">
-              Meet Our Founder ↗
+              {content.founderButton} ↗
             </Link>
           </div>
         </div>
       </section>
+      )}
 
-      <section className="rb2-section rb2-container">
-        <div className="rb2-kicker">YOUR NEXT CHAPTER</div>
-        <h2>Start your journey.</h2>
+      {content.journeyEnabled && (
+<section className="rb2-section rb2-container">
+        <div className="rb2-kicker">{content.journeyKicker}</div>
+        <h2>{content.journeyHeadline}</h2>
 
         <div className="rb2-steps">
           {[
-            ["01", "Check your eligibility", "Review our creator requirements.", "/requirements"],
-            ["02", "Find your agent", "Choose the right support for your goals.", "/agents"],
-            ["03", "Join the Bloodline", "Begin your next chapter with Royals.", "/join"],
+            ["01", content.journeyStep1Title, content.journeyStep1Description, "/requirements"],
+            ["02", content.journeyStep2Title, content.journeyStep2Description, "/agents"],
+            ["03", content.journeyStep3Title, content.journeyStep3Description, "/join"],
           ].map(([number, title, description, href]) => (
             <Link href={href} className="rb2-step" key={number}>
               <span>{number} /</span>
@@ -304,19 +319,24 @@ export default function Home() {
           ))}
         </div>
       </section>
+      )}
 
       <section className="rb2-final">
         <div className="rb2-container">
-          <div className="rb2-kicker">THE FUTURE IS YOURS</div>
-          <h2>Ready to claim<br />your crown?</h2>
-          <p>Your next chapter starts here.</p>
+          <div className="rb2-kicker">{content.finalKicker}</div>
+          <h2>
+            {content.finalHeadline === "Ready to claim your crown?"
+              ? <>Ready to claim<br />your crown?</>
+              : content.finalHeadline}
+          </h2>
+          <p>{content.finalDescription}</p>
 
           <div className="rb2-actions">
             <Link href="/join" className="rb2-button rb2-primary">
-              Join Royals Bloodline ↗
+              {content.finalPrimaryButton} ↗
             </Link>
             <Link href="/apply" className="rb2-button rb2-secondary">
-              Become an Agent
+              {content.finalSecondaryButton}
             </Link>
           </div>
         </div>

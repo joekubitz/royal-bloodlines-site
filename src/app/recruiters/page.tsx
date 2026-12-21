@@ -1,6 +1,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import "../leadership/people.css";
+import {
+  getPublishedPeople,
+  publicProfileImage,
+} from "@/app/lib/website/public-people";
+import { slugify } from "@/app/lib/website/people";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Meet Our Recruiters | Royals Bloodline",
@@ -40,7 +47,32 @@ const recruiters = [
   },
 ];
 
-export default function RecruitersPage() {
+export default async function RecruitersPage() {
+  const published = await getPublishedPeople("recruiters");
+
+  const displayRecruiters = published === null
+    ? recruiters.map(recruiter => ({
+        ...recruiter,
+        id: slugify(recruiter.name),
+        title: "ROYALS RECRUITER",
+        joinLink: "/join",
+      }))
+    : published.map(profile => {
+        const original = recruiters.find(
+          recruiter =>
+            "recruiter-" + slugify(recruiter.name) === profile.id
+        );
+
+        return {
+          id: profile.id,
+          name: profile.name,
+          username: original?.username ?? "",
+          bio: profile.bio || profile.shortBio,
+          image: publicProfileImage(profile),
+          title: profile.title,
+          joinLink: profile.joinLink || "/join",
+        };
+      });
   return (
     <main className="rbp-page">
       <section className="rbp-centered-hero rbp-container">
@@ -92,31 +124,37 @@ export default function RecruitersPage() {
         </p>
 
         <div className="rbp-recruiter-grid">
-          {recruiters.map((recruiter) => (
+          {displayRecruiters.map((recruiter) => (
             <article
               className="rbp-recruiter-card"
-              key={recruiter.username}
+              key={recruiter.id}
             >
               <div className="rbp-recruiter-photo">
-                <Image
-                  src={recruiter.image}
-                  alt={recruiter.name}
-                  fill
-                  sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw"
-                />
+                {recruiter.image ? (
+                  <img
+                    src={recruiter.image}
+                    alt={recruiter.name}
+                    loading="lazy"
+                    className="rbp-cms-profile-image"
+                  />
+                ) : (
+                  <span className="rbp-cms-placeholder">♛</span>
+                )}
                 <div className="rbp-recruiter-shade" />
                 <span className="rbp-role-label">
-                  ROYALS RECRUITER
+                  {recruiter.title || 'ROYALS RECRUITER'}
                 </span>
               </div>
 
               <div className="rbp-recruiter-content">
                 <h3>{recruiter.name}</h3>
-                <span className="rbp-handle">
-                  {recruiter.username}
-                </span>
+                {recruiter.username && (
+                  <span className="rbp-handle">
+                    {recruiter.username}
+                  </span>
+                )}
                 <p>{recruiter.bio}</p>
-                <Link href="/join" className="rbp-text-link">
+                <Link href={recruiter.joinLink} className="rbp-text-link">
                   Explore joining Royals ↗
                 </Link>
               </div>
