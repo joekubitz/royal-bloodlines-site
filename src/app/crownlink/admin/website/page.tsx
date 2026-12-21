@@ -171,8 +171,8 @@ export default async function WebsiteManagementPage() {
                   View page ↗
                 </a>
 
-                {section.key === "homepage" ? (
-                  <Link href="/bloodline-arena/admin/website/homepage">
+                {["homepage", "agents", "recruiters", "leadership"].includes(section.key) ? (
+                  <Link href={"/bloodline-arena/admin/website/" + section.key}>
                     Edit content →
                   </Link>
                 ) : (
