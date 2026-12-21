@@ -306,3 +306,28 @@
     grid-column: 1 / -1;
   }
 }
+
+.rb2-cms-brand-logo {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.rb2-footer-brand .rb2-cms-brand-logo {
+  width: 68px;
+  height: 68px;
+}
+
+.rb2-cms-global-announcement {
+  padding: 12px 20px;
+  background: #21190e;
+  color: #e8cc90;
+  border-top: 1px solid rgba(212, 175, 55, .2);
+  border-bottom: 1px solid rgba(212, 175, 55, .2);
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

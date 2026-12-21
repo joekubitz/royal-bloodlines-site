@@ -1,0 +1,415 @@
+#royals-agent-application [hidden] {
+  display: none !important;
+}
+
+#royals-agent-application {
+  width: 100%;
+}
+
+#royals-agent-application input:not([type="checkbox"]),
+#royals-agent-application select,
+#royals-agent-application textarea {
+  background: #101010 !important;
+  border: 1px solid #ffffff20 !important;
+  border-radius: 12px !important;
+  padding: 15px !important;
+  color: #f5f3ef !important;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+#royals-agent-application input:focus,
+#royals-agent-application select:focus,
+#royals-agent-application textarea:focus {
+  border-color: #d9b66b !important;
+  box-shadow: 0 0 0 3px #d9b66b15;
+  outline: none;
+}
+
+#royals-agent-application select option {
+  background: #151515;
+  color: white;
+}
+
+#royals-agent-application input[type="checkbox"] {
+  accent-color: #d9b66b;
+}
+
+.rbaw-wizard {
+  width: 100%;
+  padding: 28px 0 0;
+  margin-top: 24px;
+  border-top: 1px solid #ffffff15;
+}
+
+.rbaw-progress-heading {
+  display: flex;
+  justify-content: space-between;
+  color: #dfbd73;
+  font-size: 11px;
+  letter-spacing: .14em;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.rbaw-progress {
+  height: 5px;
+  border-radius: 20px;
+  background: #ffffff10;
+  overflow: hidden;
+}
+
+.rbaw-progress > div {
+  height: 100%;
+  background: linear-gradient(90deg, #f1d895, #b58b42);
+  transition: width .35s ease;
+}
+
+.rbaw-stages {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 22px 0 30px;
+}
+
+.rbaw-stages button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #ffffff12;
+  border-radius: 10px;
+  padding: 12px;
+  color: #777;
+  background: #ffffff03;
+  text-align: left;
+  font-size: 12px;
+}
+
+.rbaw-stages button span {
+  color: #aaa;
+}
+
+.rbaw-stages button.active {
+  color: #efd18c;
+  background: #dfbd7310;
+  border-color: #dfbd7360;
+}
+
+.rbaw-stages button.complete {
+  color: #dfbd73;
+  cursor: pointer;
+}
+
+.rbaw-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rbaw-primary,
+.rbaw-secondary {
+  padding: 15px 25px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rbaw-primary {
+  background: linear-gradient(110deg, #efd69a, #c59d50);
+  color: #101010;
+  margin-left: auto;
+}
+
+.rbaw-secondary {
+  background: #ffffff06;
+  border: 1px solid #ffffff20;
+  color: white;
+}
+
+.rbaw-note {
+  margin-top: 20px;
+  color: #999;
+  font-size: 12px;
+  text-align: center;
+}
+
+.rbaw-review {
+  margin: 25px 0;
+}
+
+.rbaw-review h2,
+.rbaw-success h2 {
+  font-size: clamp(25px, 4vw, 36px);
+  font-weight: 700;
+  letter-spacing: -.035em;
+}
+
+.rbaw-review > p,
+.rbaw-success p {
+  color: #aaa;
+  margin: 12px 0 25px;
+  line-height: 1.7;
+}
+
+.rbaw-review-row {
+  border-bottom: 1px solid #ffffff10;
+  padding: 15px 0;
+}
+
+.rbaw-review-row small {
+  color: #dfbd73;
+  font-size: 12px;
+}
+
+.rbaw-review-row p {
+  color: #eee;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.rbaw-success {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.rbaw-success > span {
+  font-size: 52px;
+  color: #dfbd73;
+}
+
+.rbaw-success a {
+  display: inline-block;
+  padding: 15px 24px;
+  border-radius: 12px;
+  background: #dfbd73;
+  color: black;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .rbaw-stages {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .rbaw-actions button {
+    flex: 1;
+    padding: 14px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rbaw-progress > div {
+    transition: none;
+  }
+}
+
+/* Royals Bloodline recruitment experience */
+
+.rbaw-header {
+  padding: 48px 12px 40px;
+  text-align: center;
+}
+
+.rbaw-eyebrow {
+  display: block;
+  color: #d9b76c;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .22em;
+}
+
+.rbaw-header h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(42px, 7vw, 78px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -.04em;
+  margin: 24px 0;
+}
+
+.rbaw-header h1 em {
+  color: #dfbd73;
+  font-weight: 400;
+}
+
+.rbaw-header p {
+  max-width: 580px;
+  margin: 0 auto;
+  color: #aaa49b;
+  line-height: 1.8;
+  font-size: 16px;
+}
+
+.rbaw-header-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.rbaw-header-tags span {
+  padding: 8px 14px;
+  border: 1px solid rgba(223,189,115,.2);
+  border-radius: 999px;
+  color: #d9c8a4;
+  font-size: 11px;
+}
+
+#royals-agent-application {
+  display: flex !important;
+  flex-direction: column;
+  padding: clamp(20px, 4vw, 44px) !important;
+  background: #10100f !important;
+  border: 1px solid rgba(223,189,115,.2) !important;
+  border-radius: 24px !important;
+  scroll-margin-top: 110px;
+  box-shadow: 0 30px 90px rgba(0,0,0,.4);
+}
+
+#royals-agent-application [hidden] {
+  display: none !important;
+}
+
+#royals-agent-application .rbaw-wizard {
+  display: contents;
+}
+
+#royals-agent-application .rbaw-progress-heading {
+  order: 0;
+}
+
+#royals-agent-application .rbaw-progress {
+  order: 0;
+}
+
+#royals-agent-application .rbaw-stages {
+  order: 1;
+  margin-bottom: 30px;
+}
+
+#royals-agent-application [data-application-step] {
+  order: 2;
+}
+
+#royals-agent-application .rbaw-review {
+  order: 2;
+}
+
+#royals-agent-application .rbaw-actions {
+  order: 3;
+  border-top: 1px solid rgba(255,255,255,.08);
+  padding-top: 24px;
+  margin-top: 28px;
+}
+
+#royals-agent-application button[type="submit"] {
+  order: 4;
+}
+
+#royals-agent-application > p {
+  order: 5;
+}
+
+#royals-agent-application .rbaw-note {
+  order: 6;
+  text-align: center;
+  margin-top: 20px;
+}
+
+#royals-agent-application input:not([type="checkbox"]):not([type="radio"]),
+#royals-agent-application select,
+#royals-agent-application textarea {
+  min-height: 48px;
+  background: #080808 !important;
+  border: 1px solid #33302a !important;
+  border-radius: 10px !important;
+  transition: border-color .2s, box-shadow .2s;
+  color-scheme: dark;
+}
+
+#royals-agent-application input:focus,
+#royals-agent-application select:focus,
+#royals-agent-application textarea:focus {
+  border-color: #dfbd73 !important;
+  box-shadow: 0 0 0 3px rgba(223,189,115,.09);
+  outline: none;
+}
+
+#royals-agent-application input[type="checkbox"],
+#royals-agent-application input[type="radio"] {
+  accent-color: #dfbd73;
+}
+
+#royals-agent-application .rbaw-success {
+  order: 0;
+}
+
+#royals-agent-application .rbaw-review-row {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .rbaw-header {
+    padding: 22px 0 30px;
+  }
+
+  .rbaw-header h1 {
+    font-size: 43px;
+  }
+
+  #royals-agent-application {
+    border-radius: 16px !important;
+    padding: 18px !important;
+  }
+
+  #royals-agent-application input,
+  #royals-agent-application select,
+  #royals-agent-application textarea {
+    font-size: 16px;
+  }
+}
+
+
+.rbaw-cms-guidance {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 18px;
+  width: 100%;
+  max-width: 1000px;
+  margin: 24px auto;
+}
+
+.rbaw-cms-guidance article {
+  padding: 24px;
+  background: #14110e;
+  border: 1px solid rgba(212, 175, 55, .22);
+  border-radius: 16px;
+}
+
+.rbaw-cms-guidance h2 {
+  font-size: 22px;
+  color: #e8cc90;
+  margin-bottom: 18px;
+}
+
+.rbaw-cms-guidance h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #f2ede4;
+  margin-top: 16px;
+}
+
+.rbaw-cms-guidance p {
+  font-size: 14px;
+  color: #b9b4aa;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rbaw-cms-guidance a {
+  color: #d4af37;
+  font-size: 13px;
+}

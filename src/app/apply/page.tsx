@@ -1,10 +1,30 @@
 "use client";
 
+import {
+  usePublishedContent,
+  contentText,
+  contentEntries,
+  contentImage,
+} from "@/components/public/usePublishedContent";
+
+
 import { useMemo, useState } from "react";
+import AgentApplicationWizard from "./AgentApplicationWizard";
+import "./application.css";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
 export default function ApplyPage() {
+  const publishedContent = usePublishedContent("application");
+
+  const instructions = contentEntries(
+    publishedContent, "instructions"
+  );
+
+  const expectations = contentEntries(
+    publishedContent, "expectations"
+  );
+
   const [status, setStatus] = useState<Status>("idle");
   const [serverMsg, setServerMsg] = useState<string>("");
 
@@ -30,6 +50,8 @@ export default function ApplyPage() {
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (status === "submitting" || status === "success") return;
+    if (!e.currentTarget.reportValidity()) return;
     setStatus("submitting");
     setServerMsg("");
 
@@ -121,94 +143,52 @@ export default function ApplyPage() {
       }}
     >
       <div style={{ width: "100%", maxWidth: 980 }}>
-        {/* HERO BANNER */}
-        <div
-          style={{
-            borderRadius: 22,
-            overflow: "hidden",
-            position: "relative",
-            border: "1px solid rgba(255,255,255,0.10)",
-            boxShadow: "0 30px 100px rgba(0,0,0,0.75)",
-            marginBottom: 22,
-          }}
-        >
-          <img
-            src="/agent-banner.png"
-            alt="Royals Bloodline Agent Application"
-            style={{
-              width: "100%",
-              height: 420,
-              objectFit: "cover",
-              display: "block",
-              filter: "saturate(1.05) contrast(1.05)",
-            }}
-          />
 
-          {/* overlay */}
-          <div
-            style={{
-              position: "absolute",
-              inset: 0,
-              background:
-                "linear-gradient(180deg, rgba(0,0,0,0.30) 0%, rgba(0,0,0,0.72) 70%, rgba(7,7,7,0.95) 100%)",
-            }}
-          />
-
-          {/* glow */}
-          <div
-            style={{
-              position: "absolute",
-              inset: -40,
-              background:
-                "radial-gradient(50% 35% at 50% 35%, rgba(255,215,0,0.22), transparent 60%)",
-              pointerEvents: "none",
-            }}
-          />
-
-          {/* hero text */}
-          <div
-            style={{
-              position: "absolute",
-              left: 22,
-              right: 22,
-              bottom: 18,
-              display: "flex",
-              flexDirection: "column",
-              gap: 8,
-            }}
-          >
-            <div
-              style={{
-                fontFamily:
-                  'ui-serif, Georgia, Cambria, "Times New Roman", Times, serif',
-                fontSize: 36,
-                fontWeight: 800,
-                letterSpacing: 0.8,
-                textShadow: "0 6px 30px rgba(0,0,0,0.65)",
-              }}
-            >
-              👑 Royals Bloodline Agent Application
-            </div>
-
-            <div style={{ color: "rgba(255,255,255,0.75)", maxWidth: 720 }}>
-              Complete the application below. Leadership will review and follow up.
-            </div>
-
-            <div
-              style={{
-                height: 2,
-                width: 280,
-                borderRadius: 999,
-                background:
-                  "linear-gradient(90deg, rgba(255,215,0,0.0), rgba(255,215,0,0.95), rgba(255,215,0,0.0))",
-                marginTop: 6,
-              }}
-            />
+        <header className="rbaw-header">
+          <span className="rbaw-eyebrow">
+            {contentText(publishedContent, "eyebrow", "ROYALS BLOODLINE • LEADERSHIP OPPORTUNITIES")}
+          </span>
+          <h1>{publishedContent
+            ? contentText(publishedContent, "headline")
+            : <>Build your team.<br /><em>Build your legacy.</em></>
+          }</h1>
+          <p>{contentText(
+            publishedContent,
+            "description",
+            "Become a Royals Bloodline agent and help shape the next generation of LIVE creators."
+          )}</p>
+          <div className="rbaw-header-tags">
+            <span>Agent recruitment</span>
+            <span>6 application stages</span>
+            <span>Leadership review</span>
           </div>
-        </div>
+        </header>
 
-        {/* FORM CARD */}
-        <form
+
+      {publishedContent &&
+        (instructions.length > 0 || expectations.length > 0) && (
+        <section className="rbaw-cms-guidance">
+          {[
+            { title: "Before you apply", entries: instructions },
+            { title: "Agent expectations", entries: expectations },
+          ].map(group => group.entries.length > 0 && (
+            <article key={group.title}>
+              <h2>{group.title}</h2>
+              {group.entries.map(entry => (
+                <div key={entry.id}>
+                  <h3>{entry.title}</h3>
+                  <p>{entry.description}</p>
+                  {entry.link && (
+                    <a href={entry.link}>Learn more ↗</a>
+                  )}
+                </div>
+              ))}
+            </article>
+          ))}
+        </section>
+      )}
+
+<form id="royals-agent-application" noValidate
           onSubmit={onSubmit}
           style={{
             borderRadius: 20,
@@ -219,7 +199,10 @@ export default function ApplyPage() {
             backdropFilter: "blur(10px)",
           }}
         >
-          {/* Section 1 */}
+          <AgentApplicationWizard status={status} />
+
+          <section data-application-step="0">
+{/* Section 1 */}
           <SectionTitle text="Section 1: Basic Information" />
           <Field label="Full Name *" name="fullName" required inputStyle={inputStyle} />
           <Field label="Preferred Display Name" name="displayName" inputStyle={inputStyle} />
@@ -237,7 +220,10 @@ export default function ApplyPage() {
             </select>
           </label>
 
-          {/* Section 2 */}
+
+</section>
+<section data-application-step="1">
+{/* Section 2 */}
           <SectionTitle text="Section 2: TikTok Experience & Background" />
 
           <label style={labelStyle}>
@@ -288,7 +274,10 @@ export default function ApplyPage() {
 
           <Field label="If Other, please specify" name="roleOther" inputStyle={inputStyle} />
 
-          {/* Section 3 */}
+
+</section>
+<section data-application-step="2">
+{/* Section 3 */}
           <SectionTitle text="Section 3: Recruiting Ability (MOST IMPORTANT)" />
 
           <label style={labelStyle}>
@@ -356,7 +345,10 @@ export default function ApplyPage() {
             <Check name="creatorTypes" value="All types" label="All types" />
           </fieldset>
 
-          {/* Section 4 */}
+
+</section>
+<section data-application-step="3">
+{/* Section 4 */}
           <SectionTitle text="Section 4: Activity & Commitment" />
 
           <label style={labelStyle}>
@@ -388,7 +380,10 @@ export default function ApplyPage() {
             </select>
           </label>
 
-          {/* Section 5 */}
+
+</section>
+<section data-application-step="4">
+{/* Section 5 */}
           <SectionTitle text="Section 5: Character & Fit" />
 
           <label style={labelStyle}>
@@ -406,7 +401,10 @@ export default function ApplyPage() {
             <textarea name="leadershipMeans" required rows={4} style={{ ...inputStyle, resize: "vertical" }} />
           </label>
 
-          {/* Section 6 */}
+
+</section>
+<section data-application-step="5">
+{/* Section 6 */}
           <SectionTitle text="Section 6: Agreement (Required)" />
 
           <div style={{ marginBottom: 18 }}>
@@ -416,7 +414,9 @@ export default function ApplyPage() {
             <Check name="agreeFollow" label="I agree to follow Royals Bloodline leadership" required />
           </div>
 
-          <button
+
+</section>
+<button
             type="submit"
             disabled={status === "submitting"}
             style={{
@@ -446,6 +446,7 @@ export default function ApplyPage() {
             </p>
           )}
         </form>
+
       </div>
     </main>
   );

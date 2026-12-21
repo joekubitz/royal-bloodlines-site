@@ -1,5 +1,13 @@
 "use client";
 
+import {
+  usePublishedContent,
+  contentText,
+  contentEntries,
+  contentImage,
+} from "@/components/public/usePublishedContent";
+
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
@@ -60,6 +68,28 @@ export function isPublicPage(path: string) {
 
 export default function PublicNavigation() {
   const pathname = usePathname();
+
+  const branding = usePublishedContent(
+    "branding",
+    isPublicPage(pathname)
+  );
+
+  const brandName = contentText(
+    branding, "brandName", "Royals Bloodline"
+  );
+
+  const tagline = contentText(
+    branding, "tagline", "Your Crown. Your Journey."
+  );
+
+  const logo = contentImage(
+    contentText(branding, "logoPath")
+  );
+
+  const socialLinks = contentEntries(
+    branding, "socialLinks"
+  );
+
   const [open, setOpen] = useState<string | null>(null);
   const [mobile, setMobile] = useState(false);
   const header = useRef<HTMLElement>(null);
@@ -104,10 +134,18 @@ export default function PublicNavigation() {
     <header className="rb2-nav" ref={header}>
       <div className="rb2-nav-inner">
         <Link href="/" className="rb2-nav-brand" onClick={close}>
-          <span className="rb2-nav-crown">♛</span>
+          {logo ? (
+              <img
+                src={logo}
+                alt={brandName}
+                className="rb2-cms-brand-logo"
+              />
+            ) : (
+              <span className="rb2-nav-crown">♛</span>
+            )}
           <span>
-            <strong>ROYALS BLOODLINE</strong>
-            <small>YOUR CROWN. YOUR JOURNEY.</small>
+            <strong>{brandName.toUpperCase()}</strong>
+            <small>{tagline.toUpperCase()}</small>
           </span>
         </Link>
 
@@ -168,6 +206,13 @@ export default function PublicNavigation() {
         </div>
       </div>
 
+      {branding?.announcementEnabled === true &&
+        contentText(branding, "announcementText") && (
+        <div className="rb2-cms-global-announcement">
+          {contentText(branding, "announcementText")}
+        </div>
+      )}
+
       {mobile && (
         <nav className="rb2-mobile-nav" aria-label="Mobile navigation">
           <Link href="/" onClick={close}>Home</Link>
@@ -189,13 +234,27 @@ export default function PublicNavigation() {
 
           <Link href="/login" onClick={close}>Member Login</Link>
 
-          <a
-            href="https://discord.gg/bFqUE388"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Join Discord ↗
-          </a>
+          {branding ? (
+            socialLinks.filter(entry => entry.link).map(entry => (
+              <a
+                key={entry.id}
+                href={entry.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={close}
+              >
+                {entry.title} ↗
+              </a>
+            ))
+          ) : (
+            <a
+              href="https://discord.gg/bFqUE388"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Join Discord ↗
+            </a>
+          )}
 
           <Link href="/join" className="rb2-nav-join" onClick={close}>
             Join the Bloodline ↗

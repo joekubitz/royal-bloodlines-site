@@ -1,5 +1,13 @@
 "use client";
 
+import {
+  usePublishedContent,
+  contentText,
+  contentEntries,
+  contentImage,
+} from "@/components/public/usePublishedContent";
+
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isPublicPage } from "./PublicNavigation";
@@ -7,19 +15,54 @@ import { isPublicPage } from "./PublicNavigation";
 export default function PublicFooter() {
   const pathname = usePathname();
 
+  const branding = usePublishedContent(
+    "branding",
+    isPublicPage(pathname)
+  );
+
+  const brandName = contentText(
+    branding, "brandName", "Royals Bloodline"
+  );
+
+  const logo = contentImage(
+    contentText(branding, "logoPath")
+  );
+
+  const socialLinks = contentEntries(
+    branding, "socialLinks"
+  );
+
+  const footerText = contentText(
+    branding,
+    "footerText",
+    "© {year} Royals Bloodline. All rights reserved."
+  ).replaceAll("{year}", String(new Date().getFullYear()));
+
+
   if (!isPublicPage(pathname)) return null;
 
   return (
     <footer className="rb2-shared-footer">
       <div className="rb2-footer-content">
         <div className="rb2-footer-brand">
-          <span className="rb2-nav-crown">♛</span>
-          <h2>ROYALS BLOODLINE</h2>
-          <p>Your Crown. Your Journey.</p>
-          <p>
-            Building a stronger community of LIVE creators
-            through support, opportunity and innovation.
-          </p>
+          {logo ? (
+            <img
+              src={logo}
+              alt={brandName}
+              className="rb2-cms-brand-logo"
+            />
+          ) : (
+            <span className="rb2-nav-crown">♛</span>
+          )}
+          <h2>{brandName.toUpperCase()}</h2>
+          <p>{contentText(
+            branding, "tagline", "Your Crown. Your Journey."
+          )}</p>
+          <p>{contentText(
+            branding,
+            "description",
+            "Building a stronger community of LIVE creators through support, opportunity and innovation."
+          )}</p>
         </div>
 
         <div>
@@ -42,21 +85,31 @@ export default function PublicFooter() {
           <h3>Get Connected</h3>
           <Link href="/join">Become a Creator</Link>
           <Link href="/login">Member Login</Link>
-          <a
-            href="https://discord.gg/bFqUE388"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Join Discord ↗
-          </a>
+          {branding ? (
+            socialLinks.filter(entry => entry.link).map(entry => (
+              <a
+                key={entry.id}
+                href={entry.link}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {entry.title} ↗
+              </a>
+            ))
+          ) : (
+            <a
+              href="https://discord.gg/bFqUE388"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Join Discord ↗
+            </a>
+          )}
         </div>
       </div>
 
       <div className="rb2-footer-bottom">
-        <span>
-          © {new Date().getFullYear()} Royals Bloodline.
-          All rights reserved.
-        </span>
+        <span>{footerText}</span>
 
         <div>
           <Link href="/privacy-policy">Privacy Policy</Link>
