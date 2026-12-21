@@ -3,7 +3,7 @@
 import Link from "next/link";
 import EntryComparison from "./EntryComparison";
 import { reviewPublication } from "@/app/lib/website/readiness";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   websiteSections,
   type WebsiteSectionKey,
@@ -114,6 +114,10 @@ export default function PublishingCenter() {
   const [reload, setReload] = useState(0);
   const [changesOnly, setChangesOnly] = useState(true);
   const [notes, setNotes] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState("");
+  const [actionMessage, setActionMessage] = useState("");
+  const actionLock = useRef(false);
   const [selectedVersion, setSelectedVersion] =
     useState<Version | null>(null);
 
@@ -125,6 +129,7 @@ export default function PublishingCenter() {
     setData(null);
     setSelectedVersion(null);
     setNotes("");
+    setActionError("");
 
     async function load() {
       try {
@@ -202,6 +207,99 @@ export default function PublishingCenter() {
   const displayedKeys =
     changesOnly ? changedKeys : keys;
 
+  const enabled = Boolean(
+    data?.publishingEnabled &&
+    data.section === section &&
+    !loading
+  );
+
+  const canPublish = Boolean(
+    enabled &&
+    data?.draft &&
+    !busy &&
+    !actionError &&
+    !data.readiness.some(issue => issue.severity === "error") &&
+    (!data.published || changedKeys.length > 0)
+  );
+
+  const canRestore = Boolean(
+    enabled &&
+    !busy &&
+    !actionError &&
+    selectedVersion &&
+    data?.published &&
+    selectedVersion.version !== data.published.version
+  );
+
+  async function submitPublication(
+    action: "publish" | "restore"
+  ) {
+    if (!data || actionLock.current) return;
+
+    if (action === "publish" && !canPublish) return;
+    if (action === "restore" && !canRestore) return;
+
+    const message = action === "publish"
+      ? `Publish ${activeSection?.title} draft revision ${data.draft?.revision}? This will update the public website.`
+      : `Restore ${activeSection?.title} version ${selectedVersion?.version}? This creates a new published version and preserves your saved draft.`;
+
+    if (!window.confirm(message)) return;
+
+    actionLock.current = true;
+    setBusy(true);
+    setActionError("");
+    setActionMessage("");
+
+    try {
+      const response = await fetch(
+        "/api/admin/website/publishing",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            action,
+            section,
+            expectedRevision: data.draft?.revision ?? 0,
+            expectedVersion: data.published?.version ?? 0,
+            restoreVersion: selectedVersion?.version,
+            notes,
+            confirmed: true,
+          }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || result.success !== true) {
+        throw new Error(
+          result.error || "Publication could not be confirmed."
+        );
+      }
+
+      setActionMessage(
+        action === "publish"
+          ? "Section published successfully."
+          : "Historical version restored successfully."
+      );
+
+      setData(null);
+      setReload(value => value + 1);
+
+    } catch (error) {
+      setActionError(
+        (error instanceof Error
+          ? error.message
+          : "Publication could not be confirmed.") +
+        " Refresh before trying again."
+      );
+    } finally {
+      actionLock.current = false;
+      setBusy(false);
+    }
+  }
+
   const editorPath =
     section === "homepage" ||
     section === "agents" ||
@@ -219,7 +317,7 @@ export default function PublishingCenter() {
           </Link>
 
           <span className="wpc-pill">
-            Publishing locked
+            {enabled ? "Publishing enabled" : "Publishing locked"}
           </span>
         </div>
 
@@ -237,11 +335,15 @@ export default function PublishingCenter() {
         </header>
 
         <div className="wpc-notice">
-          <strong>Publishing is currently locked.</strong>
+          <strong>
+            {enabled
+              ? "Publishing is enabled."
+              : "Publishing is currently locked."}
+          </strong>
           <p>
-            You can review content and version history.
-            Public website changes remain disabled until
-            the release safeguards are complete.
+            {enabled
+              ? "Review all changes carefully. Publishing updates the public website."
+              : "You can review content and version history. Public website changes remain disabled."}
           </p>
         </div>
 
@@ -258,7 +360,13 @@ export default function PublishingCenter() {
                     ? "wpc-section active"
                     : "wpc-section"
                 }
-                onClick={() => setSection(item.key)}
+                disabled={busy}
+                onClick={() => {
+                  setActionMessage("");
+                  setData(null);
+                  setSection(item.key);
+                  setReload(value => value + 1);
+                }}
               >
                 <span>{item.symbol}</span>
                 {item.title}
@@ -280,7 +388,7 @@ export default function PublishingCenter() {
                   type="button"
                   className="wpc-secondary"
                   onClick={() => setReload((n) => n + 1)}
-                  disabled={loading}
+                  disabled={loading || busy}
                 >
                   Refresh
                 </button>
@@ -348,6 +456,18 @@ export default function PublishingCenter() {
             {error && (
               <section className="wpc-panel wpc-error">
                 {error}
+              </section>
+            )}
+
+            {actionError && (
+              <section className="wpc-panel wpc-error" role="alert">
+                {actionError}
+              </section>
+            )}
+
+            {actionMessage && (
+              <section className="wpc-panel" role="status">
+                {actionMessage}
               </section>
             )}
 
@@ -451,8 +571,9 @@ export default function PublishingCenter() {
                   <h2>Publication readiness</h2>
 
                   <p className="wpc-muted">
-                    Preliminary content checks. Full publication
-                    validation and release safeguards are still pending.
+                    Review content issues before publication.
+                    Additional validation is enforced by the server
+                    and database.
                   </p>
 
                   {!data.draft ? (
@@ -486,9 +607,9 @@ export default function PublishingCenter() {
                       <div className="wpc-readiness-item warning">
                         <strong>Publishing safeguard</strong>
                         <p>
-                          Publication remains locked until public
-                          rendering, asset delivery and database
-                          validation are complete.
+                          {enabled
+                            ? "Publishing affects the public website immediately."
+                            : "Publication remains locked by the release safeguards."}
                         </p>
                       </div>
                     </div>
@@ -510,6 +631,7 @@ export default function PublishingCenter() {
                       onChange={(event) =>
                         setNotes(event.target.value)
                       }
+                      disabled={busy}
                       maxLength={1000}
                       placeholder="Describe the changes..."
                       rows={4}
@@ -520,9 +642,14 @@ export default function PublishingCenter() {
                     <button
                       type="button"
                       className="wpc-primary"
-                      disabled
+                      disabled={!canPublish}
+                      onClick={() => void submitPublication("publish")}
                     >
-                      Publish section — locked
+                      {busy
+                        ? "Processing…"
+                        : enabled
+                          ? "Publish section"
+                          : "Publish section — locked"}
                     </button>
 
                     <small className="wpc-muted">
@@ -531,8 +658,8 @@ export default function PublishingCenter() {
                   </div>
 
                   <p className="wpc-muted">
-                    Notes entered here are temporary until
-                    publication is enabled.
+                    Publication notes are saved in version history
+                    when a publish or restore operation succeeds.
                   </p>
                 </section>
 
@@ -623,9 +750,14 @@ export default function PublishingCenter() {
                       <button
                         type="button"
                         className="wpc-primary"
-                        disabled
+                        disabled={!canRestore}
+                        onClick={() => void submitPublication("restore")}
                       >
-                        Restore version — locked
+                        {busy
+                          ? "Processing…"
+                          : enabled
+                            ? "Restore version"
+                            : "Restore version — locked"}
                       </button>
                     </div>
                   )}
