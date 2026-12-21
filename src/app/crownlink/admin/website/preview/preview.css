@@ -1,0 +1,157 @@
+.wp-shell {
+  min-height: 100vh;
+  background: #0b0b0e;
+  color: #f5f2eb;
+  padding: 32px clamp(16px, 4vw, 60px);
+}
+
+.wp-header a {
+  color: #d8bd79;
+  font-size: 13px;
+}
+
+.wp-header h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 700;
+  margin: 18px 0 6px;
+}
+
+.wp-header p {
+  color: #aaa6a0;
+}
+
+.wp-private {
+  float: right;
+  border: 1px solid #655436;
+  color: #d8bd79;
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.wp-toolbar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 20px;
+  margin-top: 28px;
+  background: #151518;
+  border: 1px solid #303036;
+  border-radius: 12px 12px 0 0;
+}
+
+.wp-toolbar label,
+.wp-control {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+  color: #aaa6a0;
+}
+
+.wp-toolbar button,
+.wp-toolbar select {
+  background: #202024;
+  color: #eee;
+  border: 1px solid #39393f;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.wp-toolbar button {
+  cursor: pointer;
+}
+
+.wp-toolbar button[aria-pressed="true"] {
+  background: #d8bd79;
+  border-color: #d8bd79;
+  color: #17120b;
+  font-weight: 700;
+}
+
+.wp-buttons {
+  display: flex;
+  gap: 5px;
+}
+
+.wp-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 12px 20px;
+  border: 1px solid #303036;
+  border-top: 0;
+  background: #111114;
+  color: #aaa6a0;
+  font-size: 12px;
+}
+
+.wp-status strong {
+  color: #d8bd79;
+}
+
+.wp-status span:last-child {
+  margin-left: auto;
+}
+
+.wp-stage {
+  background: #202025;
+  min-height: 700px;
+  padding: 24px;
+  overflow: auto;
+  border-radius: 0 0 12px 12px;
+}
+
+.wp-viewport {
+  margin: 0 auto;
+  min-height: 650px;
+  background: #080808;
+  border: 1px solid #414148;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px #0005;
+}
+
+.wp-placeholder {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  min-height: 650px;
+  padding: 32px;
+}
+
+.wp-placeholder > span {
+  font-size: 52px;
+  color: #d8bd79;
+}
+
+.wp-placeholder h2 {
+  font-size: 28px;
+  margin: 16px 0;
+}
+
+.wp-placeholder p {
+  color: #aaa6a0;
+  font-size: 14px;
+}
+
+.wp-frame {
+  display: block;
+  width: 100%;
+  height: 78vh;
+  min-height: 650px;
+  border: 0;
+  background: #080808;
+}
+
+.wp-viewport {
+  flex-shrink: 0;
+}
+
+.wp-stage {
+  max-width: 100%;
+  box-sizing: border-box;
+}
