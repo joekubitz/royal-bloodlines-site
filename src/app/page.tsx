@@ -1,519 +1,307 @@
 import Link from "next/link";
+import Image from "next/image";
+import "./public-home.css";
 
 export const metadata = {
-  title: "Royals Bloodline",
+  title: "Royals Bloodline | Your Crown. Your Journey.",
   description:
-    "Royals Bloodline — creator support, growth, community, and Royals Battles.",
+    "A creator-first TikTok LIVE agency built around growth, community, strategy and opportunity.",
 };
+
+const benefits = [
+  {
+    number: "01",
+    title: "Dedicated Support",
+    description:
+      "Work alongside an agent who understands your goals and supports your journey.",
+  },
+  {
+    number: "02",
+    title: "Creator Growth",
+    description:
+      "Develop your presence, strengthen your community and build your confidence on LIVE.",
+  },
+  {
+    number: "03",
+    title: "Competitive Opportunities",
+    description:
+      "Participate in organized battles, special events and creator competitions.",
+  },
+  {
+    number: "04",
+    title: "Connected Community",
+    description:
+      "Surround yourself with creators who share your ambition and drive.",
+  },
+  {
+    number: "05",
+    title: "Powerful Technology",
+    description:
+      "Stay connected through our dedicated creator platform and mobile experience.",
+  },
+  {
+    number: "06",
+    title: "Your Independence",
+    description:
+      "Your content, your personality and your journey. Build your brand your way.",
+  },
+];
+
+const diamondClub = [
+  { name: "Camera Kings", handle: "@CameraKings", image: "/camera-kings.jpg" },
+  { name: "WomanMarine1", handle: "@WomanMarine1", image: "/womanmarine1.jpg" },
+  { name: "Jacob Noah Gaines", handle: "@JacobNoahGaines", image: "/jacon-noah-gaines.jpg" },
+  { name: "Iaana Smalls", handle: "@IaanaSmalls", image: "/iaana-smalls.jpg" },
+  { name: "$DominicG", handle: "@SDominicG", image: "/doninicg.jpg" },
+  { name: "Cheffi Minaj", handle: "@CheffiMinaj", image: "/cheffi-minaj.jpg" },
+  { name: "Jr Neal", handle: "@jrneal74", image: "/jr.jpg" },
+];
 
 export default function Home() {
   return (
-    <main>
-      {/* HERO */}
-      <section className="relative overflow-hidden">
-        {/* Background */}
-        <div className="absolute inset-0">
-          <div
-            className="absolute inset-0 opacity-30"
-            style={{
-              backgroundImage: "url('/rb-logo.jpg')",
-              backgroundRepeat: "no-repeat",
-              backgroundPosition: "70% center",
-              backgroundSize: "55%",
-            }}
-          />
+    <main className="rb2-home">
 
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_40%,rgba(212,175,55,0.15),transparent_60%)]" />
+      <section className="rb2-hero">
+        <div className="rb2-hero-grid rb2-container">
 
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/85 to-black/40" />
-        </div>
-
-        {/* Glow blobs */}
-        <div className="pointer-events-none absolute inset-0 opacity-50">
-          <div className="absolute -top-40 left-10 h-[520px] w-[520px] rounded-full bg-white/10 blur-3xl" />
-          <div className="absolute -top-28 right-8 h-[440px] w-[440px] rounded-full bg-white/10 blur-3xl" />
-          <div className="absolute -bottom-40 left-1/2 h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-white/5 blur-3xl" />
-        </div>
-
-        <div className="relative mx-auto max-w-6xl px-4 py-24">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs tracking-[0.25em] text-white/70">
-            LUXURY • STRUCTURE • RESULTS
-          </div>
-
-          <h1 className="mt-6 text-5xl font-bold leading-tight tracking-tight md:text-7xl">
-            <span className="rb-gold-text block drop-shadow-[0_0_25px_rgba(212,175,55,0.35)]">
-              Royals Bloodline
-            </span>
-
-            <span className="mt-2 block text-3xl font-medium text-white/80 md:text-5xl">
-              Crowning creators. Building empires.
-            </span>
-          </h1>
-
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/70 md:text-lg">
-            This is the official Royals Bloodline hub. Choose an agent, use
-            their personal join link, and get onboarded with strategy,
-            support, community, and accountability.
-          </p>
-
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/agents"
-              className="rb-gold-button rounded-2xl px-6 py-3 text-sm font-semibold"
-            >
-              Choose an Agent
-            </Link>
-
-            <Link
-              href="/join"
-              className="rounded-2xl border border-white/15 bg-black/20 px-6 py-3 text-sm text-white/80 transition hover:bg-black/30 hover:text-white"
-            >
-              Join Now
-            </Link>
-          </div>
-
-          <div className="mt-16 flex justify-center">
-            <div className="h-12 w-[1px] bg-gradient-to-b from-yellow-600/0 via-yellow-600/60 to-yellow-600/0 opacity-60" />
-          </div>
-
-          {/* Feature cards */}
-          <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
-            {[
-              {
-                h: "Recruiting that converts",
-                p: "A simple path: pick an agent → join link → onboarding.",
-              },
-              {
-                h: "Luxury brand, serious results",
-                p: "High standards, real coaching, and real growth.",
-              },
-              {
-                h: "Battle-ready structure",
-                p: "Built to support schedules, tracking, and momentum.",
-              },
-            ].map((card) => (
-              <div
-                key={card.h}
-                className="rounded-3xl border border-white/10 bg-white/5 p-6 shadow-[0_0_50px_rgba(255,255,255,0.06)]"
-              >
-                <div className="text-lg font-semibold">{card.h}</div>
-
-                <div className="mt-2 text-sm leading-relaxed text-white/70">
-                  {card.p}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-b from-transparent to-black/80" />
-      </section>
-
-      {/* TRUST INDICATORS */}
-      <section className="mx-auto max-w-6xl px-4 py-10">
-        <div className="rounded-3xl border border-white/10 bg-white/5 p-6 md:p-8">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                title: "USA & Canada creators",
-                sub: "Built for your region.",
-              },
-              {
-                title: "18+ only",
-                sub: "Built around platform eligibility requirements.",
-              },
-              {
-                title: "No fees ever",
-                sub: "Creator-first, always.",
-              },
-              {
-                title: "Real structure",
-                sub: "Standards + accountability.",
-              },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="rounded-2xl border border-white/10 bg-black/10 p-5"
-              >
-                <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/10 bg-white/10 text-white/80">
-                    ✓
-                  </span>
-
-                  {item.title}
-                </div>
-
-                <div className="mt-2 text-sm leading-relaxed text-white/65">
-                  {item.sub}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 1M DIAMOND CLUB */}
-      <section className="mx-auto max-w-6xl px-4 py-20">
-        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-black/30 p-8 md:p-12">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(212,175,55,0.18),transparent_60%)]" />
-
-          <div className="relative">
-            <div className="text-xs tracking-[0.25em] text-white/60">
-              MILESTONE
+          <div className="rb2-hero-copy">
+            <div className="rb2-eyebrow">
+              <span className="rb2-dot" />
+              THE NEXT GENERATION OF CREATORS
             </div>
 
-            <h2 className="mt-3 text-3xl font-semibold md:text-4xl">
-              <span className="rb-gold-text">1M Diamond Club</span>
-            </h2>
+            <h1>
+              Your Crown.
+              <span>Your Journey.</span>
+            </h1>
 
-            <p className="mt-4 max-w-2xl text-white/70">
-              Creators who hit 1,000,000 diamonds in a single month. This is
-              the standard — and we celebrate it.
+            <p className="rb2-hero-description">
+              More than a TikTok LIVE agency. A community built
+              for creators ready to grow, connect and create
+              something extraordinary.
             </p>
 
-            <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2">
-              {[
-                {
-                  name: "Camera Kings",
-                  handle: "@CameraKings",
-                  image: "/camera-kings.jpg",
-                },
-                {
-                  name: "WomanMarine1",
-                  handle: "@WomanMarine1",
-                  image: "/womanmarine1.jpg",
-                },
-                {
-                  name: "Jacob Noah Gaines",
-                  handle: "@JacobNoahGaines",
-                  image: "/jacon-noah-gaines.jpg",
-                },
-                {
-                  name: "Iaana Smalls",
-                  handle: "@IaanaSmalls",
-                  image: "/iaana-smalls.jpg",
-                },
-                {
-                  name: "$DominicG",
-                  handle: "@SDominicG",
-                  image: "/doninicg.jpg",
-                },
-                {
-                  name: "Cheffi Minaj",
-                  handle: "@CheffiMinaj",
-                  image: "/cheffi-minaj.jpg",
-                },
-                {
-                  name: "Jr Neal",
-                  handle: "@jrneal74",
-                  image: "/jr.jpg",
-                },
-              ].map((creator) => (
-                <div
-                  key={creator.name}
-                  className="overflow-hidden rounded-3xl border border-white/10 bg-white/5 shadow-[0_0_60px_rgba(0,0,0,0.5)] transition duration-300 hover:scale-[1.02]"
-                >
-                  <div className="w-full p-5">
-                    <div className="relative w-full overflow-hidden rounded-2xl border border-white/10 bg-black/30">
-                      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(212,175,55,0.16),transparent_60%)]" />
+            <div className="rb2-actions">
+              <Link href="/join" className="rb2-button rb2-primary">
+                Become a Creator <span>↗</span>
+              </Link>
 
-                      <div className="relative aspect-[9/16] w-full">
-                        <img
-                          src={creator.image}
-                          alt={creator.name}
-                          className="absolute inset-0 h-full w-full object-contain"
-                          loading="lazy"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="px-6 pb-6">
-                    <div className="text-xl font-semibold text-white">
-                      {creator.name}
-                    </div>
-
-                    <div className="mt-1 text-sm text-white/60">
-                      {creator.handle}
-                    </div>
-
-                    <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-yellow-500/40 bg-yellow-500/10 px-4 py-1 text-xs text-yellow-400">
-                      1M Diamond Club
-                    </div>
-                  </div>
-                </div>
-              ))}
+              <Link href="/agents" className="rb2-button rb2-secondary">
+                Meet Our Agents
+              </Link>
             </div>
 
-            <div className="mt-12 flex flex-col gap-4 sm:flex-row">
-              <Link
-                href="/join"
-                className="rb-gold-button rounded-2xl px-6 py-3 text-center text-sm font-semibold"
-              >
-                Join Now
-              </Link>
-
-              <Link
-                href="/agents"
-                className="rounded-2xl border border-white/15 bg-black/20 px-6 py-3 text-center text-sm text-white/80 transition hover:bg-black/30 hover:text-white"
-              >
-                Choose an Agent →
-              </Link>
+            <div className="rb2-hero-note">
+              <span>USA & Canada</span>
+              <span>18+</span>
+              <span>No membership fees</span>
             </div>
           </div>
+
+          <div className="rb2-hero-art">
+            <div className="rb2-orbit rb2-orbit-one" />
+            <div className="rb2-orbit rb2-orbit-two" />
+
+            <div className="rb2-logo-wrap">
+              <Image
+                src="/rb-logo.jpg"
+                alt="Royals Bloodline"
+                width={1024}
+                height={1536}
+                priority
+                className="rb2-hero-logo"
+              />
+            </div>
+
+            <div className="rb2-art-label">
+              <span>ESTABLISH YOUR LEGACY</span>
+              <strong>ROYALS BLOODLINE</strong>
+            </div>
+          </div>
+
         </div>
       </section>
 
-      {/* WHY ROYALS BLOODLINE */}
-      <section className="mx-auto max-w-6xl px-4 py-16">
-        <div className="rounded-3xl border border-white/10 bg-white/5 p-8 md:p-10">
-          <div className="text-xs tracking-[0.25em] text-white/60">
-            WHY US
+      <section className="rb2-brand-strip">
+        <div className="rb2-container rb2-strip-content">
+          <span>CREATOR FIRST</span>
+          <i />
+          <span>BUILT FOR GROWTH</span>
+          <i />
+          <span>STRONGER TOGETHER</span>
+          <i />
+          <span>YOUR CROWN. YOUR JOURNEY.</span>
+        </div>
+      </section>
+
+      <section className="rb2-section rb2-container">
+        <div className="rb2-section-heading">
+          <div>
+            <div className="rb2-kicker">THE ROYALS DIFFERENCE</div>
+            <h2>More than an agency.</h2>
           </div>
 
-          <h2 className="mt-3 text-2xl font-semibold md:text-3xl">
-            Why creators choose{" "}
-            <span className="rb-gold-text">Royals Bloodline</span>
-          </h2>
-
-          <p className="mt-3 max-w-2xl text-white/70">
-            We’re not here to collect recruits. We’re here to build creators
-            with structure, consistency, community, and real leadership.
+          <p>
+            The support, community and tools you need to
+            take your next step as a LIVE creator.
           </p>
+        </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="rb2-benefits">
+          {benefits.map((benefit) => (
+            <article className="rb2-benefit" key={benefit.number}>
+              <span className="rb2-card-number">{benefit.number}</span>
+              <h3>{benefit.title}</h3>
+              <p>{benefit.description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="rb2-platform">
+        <div className="rb2-container rb2-platform-grid">
+
+          <div>
+            <div className="rb2-kicker">THE ROYALS EXPERIENCE</div>
+
+            <h2>
+              Everything you need.
+              <span>One connected experience.</span>
+            </h2>
+
+            <p>
+              Our dedicated digital platform keeps creators
+              connected to their agency, opportunities and
+              personal progress.
+            </p>
+
+            <Link href="/login" className="rb2-button rb2-primary">
+              Explore the Creator Portal ↗
+            </Link>
+          </div>
+
+          <div className="rb2-platform-preview">
+            <div className="rb2-preview-header">
+              <Image
+                src="/royals-icon.png"
+                alt=""
+                width={44}
+                height={60}
+              />
+              <div>
+                <strong>Royals Bloodline</strong>
+                <small>YOUR CREATOR EXPERIENCE</small>
+              </div>
+              <span className="rb2-online" />
+            </div>
+
             {[
-              {
-                h: "Direct agent support",
-                p: "You’re guided by a real person — not a random group chat.",
-              },
-              {
-                h: "Structured growth system",
-                p: "Clear expectations, habits, and accountability to level up.",
-              },
-              {
-                h: "Active Discord community",
-                p: "Support, resources, and community so you’re not building alone.",
-              },
-              {
-                h: "Real leadership",
-                p: "Leadership built around standards, direction, and creator growth.",
-              },
-              {
-                h: "No fees ever",
-                p: "No paid courses. No gimmicks. Real guidance and support.",
-              },
-              {
-                h: "Royals Battles",
-                p: "Organized events, scheduling, matchmaking, and battle management.",
-              },
-            ].map((card) => (
-              <div
-                key={card.h}
-                className="rounded-3xl border border-white/10 bg-black/10 p-6 shadow-[0_0_50px_rgba(0,0,0,0.25)]"
-              >
-                <div className="text-lg font-semibold">{card.h}</div>
-
-                <div className="mt-2 text-sm leading-relaxed text-white/70">
-                  {card.p}
+              ["01", "Bloodline Arena", "Battles & competitions"],
+              ["02", "Royal Assist", "Intelligent creator support"],
+              ["03", "Royals Connect", "Stay connected with your team"],
+              ["04", "Creator Dashboard", "Your personal progress"],
+            ].map(([number, title, description]) => (
+              <div className="rb2-preview-row" key={number}>
+                <span>{number}</span>
+                <div>
+                  <strong>{title}</strong>
+                  <small>{description}</small>
                 </div>
+                <b>↗</b>
               </div>
             ))}
           </div>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/agents"
-              className="rb-gold-button rounded-2xl px-6 py-3 text-center text-sm font-semibold"
-            >
-              Choose an Agent
-            </Link>
-
-            <Link
-              href="/join"
-              className="rounded-2xl border border-white/15 bg-black/20 px-6 py-3 text-center text-sm text-white/80 transition hover:bg-black/30 hover:text-white"
-            >
-              Join Now
-            </Link>
-          </div>
         </div>
       </section>
 
-      {/* LEADERSHIP */}
-      <section className="mx-auto max-w-6xl px-4 pb-16">
-        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-black/20 p-8 md:p-10">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_30%,rgba(212,175,55,0.18),transparent_55%)]" />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-black/30" />
-
-          <div className="relative grid grid-cols-1 items-center gap-8 md:grid-cols-[1fr_260px]">
-            <div>
-              <div className="text-xs tracking-[0.25em] text-white/60">
-                LEADERSHIP
-              </div>
-
-              <h2 className="mt-3 text-2xl font-semibold md:text-3xl">
-                Built by creators, led by{" "}
-                <span className="rb-gold-text">CameraKings</span>
-              </h2>
-
-              <p className="mt-3 max-w-2xl leading-relaxed text-white/70">
-                Royals Bloodline was built to create real structure, real
-                growth, and real leadership in the TikTok LIVE space.
-              </p>
-
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  href="/leadership"
-                  className="rounded-2xl border border-white/15 bg-white/10 px-6 py-3 text-center text-sm text-white/90 transition hover:bg-white/15"
-                >
-                  Meet the Founder →
-                </Link>
-
-                <Link
-                  href="/agents"
-                  className="rb-gold-button rounded-2xl px-6 py-3 text-center text-sm font-semibold"
-                >
-                  Choose an Agent
-                </Link>
-              </div>
-            </div>
-
-            <div className="relative rounded-3xl border border-white/10 bg-white/5 p-6">
-              <div className="text-sm font-semibold">
-                Royals Bloodline Standard
-              </div>
-
-              <div className="mt-3 space-y-2 text-sm text-white/70">
-                <div className="flex gap-2">
-                  <span className="text-white/60">✓</span>
-                  <span>Consistency + accountability</span>
-                </div>
-
-                <div className="flex gap-2">
-                  <span className="text-white/60">✓</span>
-                  <span>Community-backed growth</span>
-                </div>
-
-                <div className="flex gap-2">
-                  <span className="text-white/60">✓</span>
-                  <span>High standards + structure</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* HOW IT WORKS */}
-      <section className="mx-auto max-w-6xl px-4 py-16">
-        <div className="rounded-3xl border border-white/10 bg-white/5 p-8 md:p-10">
-          <div className="text-2xl font-semibold md:text-3xl">
-            How joining works
+      <section className="rb2-section rb2-container">
+        <div className="rb2-section-heading">
+          <div>
+            <div className="rb2-kicker">RECOGNIZING EXCELLENCE</div>
+            <h2>The Diamond Club.</h2>
           </div>
 
-          <p className="mt-3 max-w-2xl text-white/70">
-            We keep it simple and direct. Choose your agent, join through their
-            link, and get connected with Royals Bloodline.
+          <p>
+            Celebrating Royals Bloodline creators who have
+            achieved the one-million-diamond monthly milestone.
           </p>
+        </div>
 
-          <ol className="mt-6 grid grid-cols-1 gap-4 text-sm text-white/75 md:grid-cols-3">
-            <li className="rounded-2xl border border-white/10 bg-black/10 p-5">
-              <div className="font-semibold text-white">1) Pick an agent</div>
-              <div className="mt-2">
-                Choose the agent that matches your goals and vibe.
+        <div className="rb2-diamond-grid">
+          {diamondClub.map((creator) => (
+            <article className="rb2-diamond-card" key={creator.name}>
+              <div className="rb2-diamond-image">
+                <Image
+                  src={creator.image}
+                  alt={creator.name}
+                  fill
+                  sizes="(max-width: 600px) 50vw, 250px"
+                />
               </div>
-            </li>
+              <div className="rb2-diamond-info">
+                <small>◆ 1M DIAMOND CLUB</small>
+                <h3>{creator.name}</h3>
+                <p>{creator.handle}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
-            <li className="rounded-2xl border border-white/10 bg-black/10 p-5">
-              <div className="font-semibold text-white">
-                2) Use their join link
-              </div>
-              <div className="mt-2">
-                Each agent has their own direct onboarding link.
-              </div>
-            </li>
+      <section className="rb2-section rb2-container">
+        <div className="rb2-kicker">YOUR NEXT CHAPTER</div>
+        <h2>Start your journey.</h2>
 
-            <li className="rounded-2xl border border-white/10 bg-black/10 p-5">
-              <div className="font-semibold text-white">3) Get set up</div>
-              <div className="mt-2">
-                Get connected with expectations, resources, and support.
-              </div>
-            </li>
-          </ol>
+        <div className="rb2-steps">
+          {[
+            ["01", "Check your eligibility", "Review our creator requirements.", "/requirements"],
+            ["02", "Find your agent", "Choose the right support for your goals.", "/agents"],
+            ["03", "Join the Bloodline", "Begin your next chapter with Royals.", "/join"],
+          ].map(([number, title, description, href]) => (
+            <Link href={href} className="rb2-step" key={number}>
+              <span>{number} /</span>
+              <h3>{title}</h3>
+              <p>{description}</p>
+              <b>↗</b>
+            </Link>
+          ))}
+        </div>
+      </section>
 
-          <div className="mt-8">
-            <Link
-              href="/join"
-              className="inline-flex items-center justify-center rounded-2xl border border-white/15 bg-white/10 px-6 py-3 text-sm transition hover:bg-white/15"
-            >
-              Start Here →
+      <section className="rb2-final">
+        <div className="rb2-container">
+          <div className="rb2-kicker">THE FUTURE IS YOURS</div>
+          <h2>Ready to claim<br />your crown?</h2>
+          <p>Your next chapter starts here.</p>
+
+          <div className="rb2-actions">
+            <Link href="/join" className="rb2-button rb2-primary">
+              Join Royals Bloodline ↗
+            </Link>
+            <Link href="/apply" className="rb2-button rb2-secondary">
+              Become an Agent
             </Link>
           </div>
         </div>
       </section>
 
-      {/* FINAL CTA */}
-      <section className="mx-auto max-w-6xl px-4 pb-20">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-white/10 bg-black/20 p-8 md:flex-row md:items-center md:p-10">
+      <footer className="rb2-footer">
+        <div className="rb2-container rb2-footer-grid">
           <div>
-            <div className="text-2xl font-semibold">
-              Ready to build with us?
-            </div>
-
-            <div className="mt-2 max-w-xl text-white/70">
-              Apply, pick an agent, and join a team built on structure, growth,
-              community, and leadership.
-            </div>
+            <strong>ROYALS BLOODLINE</strong>
+            <p>Your Crown. Your Journey.</p>
           </div>
 
-          <div className="flex w-full flex-col gap-3 sm:flex-row md:w-auto">
-            <Link
-              href="/join"
-              className="rb-gold-button rounded-2xl px-6 py-3 text-center text-sm font-semibold"
-            >
-              Join Now
-            </Link>
-
-            <Link
-              href="/agents"
-              className="rounded-2xl border border-white/15 bg-black/20 px-6 py-3 text-center text-sm text-white/80 transition hover:bg-black/30 hover:text-white"
-            >
-              Choose an Agent
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* PUBLIC LEGAL FOOTER */}
-      <footer className="border-t border-white/10 bg-black/40">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 px-4 py-8 text-center sm:flex-row sm:text-left">
           <div>
-            <div className="font-semibold text-white">
-              Royals Bloodline
-            </div>
-
-            <div className="mt-1 text-xs text-white/40">
-              © 2026 Royals Bloodline. All rights reserved.
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm">
-            <Link
-              href="/privacy-policy"
-              className="text-white/60 transition hover:text-[#d3a33c]"
-            >
-              Privacy Policy
-            </Link>
-
-            <Link
-              href="/terms-of-service"
-              className="text-white/60 transition hover:text-[#d3a33c]"
-            >
-              Terms of Service
-            </Link>
+            <Link href="/leadership">Leadership</Link>
+            <Link href="/recruiters">Recruiters</Link>
+            <Link href="/privacy-policy">Privacy</Link>
+            <Link href="/terms-of-service">Terms</Link>
           </div>
         </div>
       </footer>
+
     </main>
   );
 }
