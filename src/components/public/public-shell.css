@@ -1,0 +1,308 @@
+.rb2-nav {
+  position: relative;
+  z-index: 100;
+  background: #090909;
+  border-bottom: 1px solid #dfbd7320;
+  color: #f8f5ef;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.public-site-navigation:has(> .rb2-nav) {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.rb2-nav-inner {
+  width: min(1400px, 94%);
+  min-height: 82px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.rb2-nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.rb2-nav-crown {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #dfbd7340;
+  border-radius: 10px;
+  background: #dfbd7309;
+  color: #dfbd73;
+  font-size: 30px;
+}
+
+.rb2-nav-brand strong {
+  display: block;
+  color: #f8f5ef;
+  font-size: 14px;
+  letter-spacing: 1.5px;
+}
+
+.rb2-nav-brand small {
+  display: block;
+  margin-top: 5px;
+  color: #dfbd73;
+  font-size: 8px;
+  letter-spacing: 1.7px;
+}
+
+.rb2-nav-desktop,
+.rb2-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.rb2-nav-desktop > a,
+.rb2-nav-group > button,
+.rb2-nav-login {
+  color: #d5d1ca;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.rb2-nav-group {
+  position: relative;
+}
+
+.rb2-nav-group > button {
+  background: none;
+  border: none;
+  padding: 15px 0;
+  cursor: pointer;
+}
+
+.rb2-chevron {
+  color: #dfbd73;
+  margin-left: 7px;
+}
+
+.rb2-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: -22px;
+  min-width: 245px;
+  padding: 15px;
+  border: 1px solid #dfbd7330;
+  border-radius: 12px;
+  background: #111110;
+  box-shadow: 0 20px 50px #0009;
+}
+
+.rb2-dropdown > small {
+  display: block;
+  padding: 10px;
+  font-size: 9px;
+  color: #dfbd73;
+  letter-spacing: 1.5px;
+}
+
+.rb2-dropdown a {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 12px 10px;
+  color: #ddd;
+  font-size: 13px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.rb2-dropdown a:hover {
+  background: #dfbd7310;
+  color: #dfbd73;
+}
+
+.rb2-dropdown a span {
+  color: #dfbd73;
+}
+
+.rb2-nav-join {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 43px;
+  padding: 12px 18px;
+  background: linear-gradient(110deg, #e8ca88, #c59a50);
+  color: #100c05;
+  font-weight: 700;
+  font-size: 12px;
+  border-radius: 7px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.rb2-menu-toggle {
+  display: none;
+  color: #dfbd73;
+  border: 1px solid #dfbd7330;
+  background: transparent;
+  border-radius: 7px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+.rb2-mobile-nav {
+  display: none;
+}
+
+.rb2-shared-footer {
+  background: #080808;
+  border-top: 1px solid #dfbd7320;
+  color: #a6a19b;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.rb2-footer-content {
+  width: min(1240px, 90%);
+  margin: auto;
+  padding: 65px 0;
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  gap: 45px;
+}
+
+.rb2-footer-brand h2 {
+  font-size: 17px;
+  color: #dfbd73;
+  letter-spacing: 2px;
+  margin: 20px 0 12px;
+}
+
+.rb2-footer-brand p {
+  font-size: 13px;
+  line-height: 1.8;
+  max-width: 300px;
+  margin-bottom: 12px;
+}
+
+.rb2-footer-content h3 {
+  color: #f8f5ef;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.rb2-footer-content a {
+  display: block;
+  color: #a6a19b;
+  text-decoration: none;
+  font-size: 13px;
+  margin-bottom: 15px;
+}
+
+.rb2-footer-content a:hover,
+.rb2-footer-bottom a:hover {
+  color: #dfbd73;
+}
+
+.rb2-footer-bottom {
+  width: min(1240px, 90%);
+  margin: auto;
+  padding: 25px 0;
+  border-top: 1px solid #ffffff12;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 11px;
+}
+
+.rb2-footer-bottom a {
+  color: inherit;
+  margin-right: 20px;
+  text-decoration: none;
+}
+
+.rb2-nav a:focus-visible,
+.rb2-nav button:focus-visible,
+.rb2-shared-footer a:focus-visible {
+  outline: 2px solid #dfbd73;
+  outline-offset: 4px;
+}
+
+@media (max-width: 1050px) {
+  .rb2-nav-desktop {
+    display: none;
+  }
+
+  .rb2-menu-toggle {
+    display: block;
+  }
+
+  .rb2-mobile-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 20px 5%;
+    max-height: 75vh;
+    overflow-y: auto;
+    background: #101010;
+    border-top: 1px solid #dfbd7320;
+  }
+
+  .rb2-mobile-nav h3 {
+    color: #dfbd73;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin: 10px 0;
+    text-transform: uppercase;
+  }
+
+  .rb2-mobile-nav a {
+    display: block;
+    padding: 10px;
+    text-decoration: none;
+    font-size: 14px;
+  }
+
+  .rb2-footer-content {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .rb2-nav-inner {
+    min-height: 72px;
+    gap: 10px;
+  }
+
+  .rb2-nav-actions {
+    gap: 8px;
+  }
+
+  .rb2-nav-actions > .rb2-nav-login,
+  .rb2-nav-actions > .rb2-nav-join {
+    display: none;
+  }
+
+  .rb2-nav-brand strong {
+    font-size: 12px;
+  }
+
+  .rb2-nav-brand small {
+    font-size: 7px;
+  }
+
+  .rb2-footer-content {
+    gap: 30px;
+  }
+
+  .rb2-footer-brand {
+    grid-column: 1 / -1;
+  }
+}

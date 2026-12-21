@@ -1,5 +1,6 @@
 import "./globals.css";
-import Navbar from "@/components/Navbar";
+import PublicNavigation from "@/components/public/PublicNavigation";
+import PublicFooter from "@/components/public/PublicFooter";
 
 export const metadata = {
   title: "Royals Bloodline",
@@ -22,8 +23,9 @@ export default function RootLayout({
           } as React.CSSProperties
         }
       >
-        <div className="public-site-navigation"><Navbar /></div>
+        <div className="public-site-navigation"><PublicNavigation /></div>
         {children}
+        <PublicFooter />
       </body>
     </html>
   );

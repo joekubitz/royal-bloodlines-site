@@ -585,3 +585,164 @@
     transition: none !important;
   }
 }
+
+.rb2-home [id] {
+  scroll-margin-top: 110px;
+}
+
+.rb2-hero-logo {
+  border-radius: 0;
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(
+    ellipse at center,
+    #000 55%,
+    transparent 98%
+  );
+}
+
+.rb2-logo-wrap {
+  width: min(100%, 430px);
+}
+
+.rb2-art-label {
+  backdrop-filter: blur(15px);
+}
+
+.rb2-benefit-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #dfbd7330;
+  border-radius: 10px;
+  background: #dfbd7308;
+  color: var(--gold);
+  font-size: 26px;
+}
+
+.rb2-preview-header img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 9px;
+  border: 1px solid #dfbd7330;
+}
+
+.rb2-hall-link {
+  text-align: center;
+  padding-bottom: 70px;
+  margin-top: -55px;
+}
+
+.rb2-founder {
+  padding-block: 90px;
+  background: radial-gradient(
+    ellipse at 15% 50%,
+    #49251a35,
+    transparent 65%
+  ), #100e0d;
+  border-block: 1px solid var(--line);
+}
+
+.rb2-founder-grid {
+  display: grid;
+  grid-template-columns: .85fr 1.15fr;
+  align-items: center;
+  gap: 80px;
+}
+
+.rb2-founder-photo {
+  position: relative;
+  min-height: 420px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #0b0b0b;
+}
+
+.rb2-founder-photo img {
+  object-fit: contain;
+}
+
+.rb2-founder p {
+  color: var(--muted);
+  max-width: 480px;
+  line-height: 1.8;
+  margin: 20px 0 30px;
+}
+
+.rb2-hall-hero {
+  text-align: center;
+  padding: 100px 0;
+  border-bottom: 1px solid var(--line);
+  background: radial-gradient(
+    ellipse at 50% 100%,
+    #5c211b55,
+    transparent 65%
+  ), #0b0a09;
+}
+
+.rb2-hall-hero h1 span {
+  display: inline;
+}
+
+.rb2-hall-hero p {
+  max-width: 550px;
+  margin: auto;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+@keyframes rb2-reveal {
+  from {
+    opacity: .25;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rb2-benefit,
+    .rb2-diamond-card,
+    .rb2-step,
+    .rb2-founder-photo,
+    .rb2-platform-preview {
+      animation: rb2-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .rb2-founder-grid {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .rb2-founder-photo {
+    min-height: 350px;
+  }
+
+  .rb2-hall-link {
+    margin-top: -25px;
+  }
+}
+
+@media (max-width: 600px) {
+  .rb2-logo-wrap {
+    max-width: 280px;
+  }
+
+  .rb2-founder {
+    padding-block: 55px;
+  }
+
+  .rb2-hall-hero {
+    padding-block: 65px;
+  }
+}

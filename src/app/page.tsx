@@ -134,7 +134,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="rb2-section rb2-container">
+      <section id="about" className="rb2-section rb2-container">
         <div className="rb2-section-heading">
           <div>
             <div className="rb2-kicker">THE ROYALS DIFFERENCE</div>
@@ -147,10 +147,12 @@ export default function Home() {
           </p>
         </div>
 
-        <div className="rb2-benefits">
+        <div id="benefits" className="rb2-benefits">
           {benefits.map((benefit) => (
             <article className="rb2-benefit" key={benefit.number}>
-              <span className="rb2-card-number">{benefit.number}</span>
+              <span className="rb2-benefit-icon" aria-hidden="true">
+                {["◎", "↗", "♜", "◇", "✧", "♛"][Number(benefit.number) - 1]}
+              </span>
               <h3>{benefit.title}</h3>
               <p>{benefit.description}</p>
             </article>
@@ -158,7 +160,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="rb2-platform">
+      <section id="technology" className="rb2-platform">
         <div className="rb2-container rb2-platform-grid">
 
           <div>
@@ -176,14 +178,14 @@ export default function Home() {
             </p>
 
             <Link href="/login" className="rb2-button rb2-primary">
-              Explore the Creator Portal ↗
+              Member Portal Login ↗
             </Link>
           </div>
 
           <div className="rb2-platform-preview">
             <div className="rb2-preview-header">
               <Image
-                src="/royals-icon.png"
+                src="/rb-logo.jpg"
                 alt=""
                 width={44}
                 height={60}
@@ -200,6 +202,7 @@ export default function Home() {
               ["02", "Royal Assist", "Intelligent creator support"],
               ["03", "Royals Connect", "Stay connected with your team"],
               ["04", "Creator Dashboard", "Your personal progress"],
+              ["05", "Royals Academy", "Education and creator development"],
             ].map(([number, title, description]) => (
               <div className="rb2-preview-row" key={number}>
                 <span>{number}</span>
@@ -229,7 +232,7 @@ export default function Home() {
         </div>
 
         <div className="rb2-diamond-grid">
-          {diamondClub.map((creator) => (
+          {diamondClub.slice(0, 4).map((creator) => (
             <article className="rb2-diamond-card" key={creator.name}>
               <div className="rb2-diamond-image">
                 <Image
@@ -242,10 +245,43 @@ export default function Home() {
               <div className="rb2-diamond-info">
                 <small>◆ 1M DIAMOND CLUB</small>
                 <h3>{creator.name}</h3>
-                <p>{creator.handle}</p>
+                
               </div>
             </article>
           ))}
+        </div>
+      </section>
+
+
+      <div className="rb2-container rb2-hall-link">
+        <Link href="/hall-of-fame" className="rb2-button rb2-secondary">
+          Explore the Hall of Fame ↗
+        </Link>
+      </div>
+
+      <section className="rb2-founder">
+        <div className="rb2-container rb2-founder-grid">
+          <div className="rb2-founder-photo">
+            <Image
+              src="/leadership/camerakings.png"
+              alt="Royals Bloodline founder"
+              fill
+              sizes="(max-width: 900px) 90vw, 420px"
+            />
+          </div>
+          <div>
+            <div className="rb2-kicker">THE VISION BEHIND THE BLOODLINE</div>
+            <h2>Built with purpose.</h2>
+            <h3>CameraKings</h3>
+            <p>
+              Founder of Royals Bloodline. Building a community
+              centered around creator development, leadership
+              and opportunity.
+            </p>
+            <Link href="/leadership" className="rb2-button rb2-secondary">
+              Meet Our Founder ↗
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -286,21 +322,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="rb2-footer">
-        <div className="rb2-container rb2-footer-grid">
-          <div>
-            <strong>ROYALS BLOODLINE</strong>
-            <p>Your Crown. Your Journey.</p>
-          </div>
-
-          <div>
-            <Link href="/leadership">Leadership</Link>
-            <Link href="/recruiters">Recruiters</Link>
-            <Link href="/privacy-policy">Privacy</Link>
-            <Link href="/terms-of-service">Terms</Link>
-          </div>
-        </div>
-      </footer>
+      
 
     </main>
   );
