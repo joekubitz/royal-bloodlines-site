@@ -1,4 +1,17 @@
 
+import AgentsView from "@/app/agents/AgentsView";
+import RecruitersPageView from "@/app/recruiters/RecruitersPageView";
+import LeadershipPageView from "@/app/leadership/LeadershipPageView";
+import {
+  getPublishedPeople,
+  publicProfileImage,
+} from "@/app/lib/website/public-people";
+import {
+  validatePeople,
+  type PeopleContent,
+} from "@/app/lib/website/people";
+import { loadPeopleDefaults } from "@/app/lib/website/people-server";
+
 import HallOfFameView from "@/app/hall-of-fame/HallOfFameView";
 import TechnologyPageView from "@/app/technology/TechnologyPageView";
 import RequirementsPageView from "@/app/requirements/RequirementsPageView";
@@ -171,6 +184,156 @@ export default async function PreviewFrame({
         <main style={{ padding: 48 }}>
           <h1>Preview unavailable</h1>
           <p>The selected content could not be loaded safely.</p>
+        </main>
+      );
+    }
+  }
+
+
+  if (
+    section === "agents" ||
+    section === "recruiters" ||
+    section === "leadership"
+  ) {
+    try {
+      let profiles = await getPublishedPeople(section);
+      let source = "Current public content";
+      let usingDraft = false;
+
+      if (mode === "draft") {
+        const draft = await context.db
+          .from("website_drafts")
+          .select("content,revision")
+          .eq("section_key", section)
+          .maybeSingle();
+
+        if (draft.error) {
+          throw new Error("Unable to load people draft.");
+        }
+
+        if (draft.data) {
+          const validation = validatePeople(
+            section,
+            draft.data.content
+          );
+
+          if (validation) {
+            throw new Error("Invalid people draft.");
+          }
+
+          const content = draft.data.content as PeopleContent;
+
+          profiles = [...content.profiles]
+            .filter(profile => profile.visible)
+            .sort((a, b) => a.sortOrder - b.sortOrder);
+
+          usingDraft = true;
+          source = `Saved draft · Revision ${draft.data.revision}`;
+        } else {
+          source = "No saved draft · Showing public content";
+        }
+      }
+
+      if (section === "agents" && profiles === null) {
+        const defaults = await loadPeopleDefaults(
+          context.db,
+          "agents"
+        );
+
+        profiles = [...defaults.profiles]
+          .filter(profile => profile.visible)
+          .sort((a, b) => a.sortOrder - b.sortOrder);
+      }
+
+      const images = new Map<string, string>();
+
+      if (usingDraft && profiles) {
+        const paths = new Set(
+          profiles
+            .map(profile => profile.imagePath)
+            .filter(Boolean)
+        );
+
+        await Promise.all(
+          [...paths].map(async path => {
+            const result = await context.db.storage
+              .from("website-assets")
+              .createSignedUrl(path, 300);
+
+            if (result.error || !result.data?.signedUrl) {
+              throw new Error("Private profile image unavailable.");
+            }
+
+            images.set(path, result.data.signedUrl);
+          })
+        );
+      }
+
+      const imageResolver: typeof publicProfileImage = profile => {
+        if (usingDraft && profile.imagePath) {
+          return images.get(profile.imagePath) ?? "";
+        }
+
+        return publicProfileImage(profile);
+      };
+
+      const agents = (profiles ?? []).map(profile => ({
+        id: profile.id,
+        slug: profile.slug,
+        name: profile.name,
+        title: profile.title,
+        bio_short: profile.shortBio,
+        image: imageResolver(profile) || null,
+        sort_order: profile.sortOrder,
+      }));
+
+      return (
+        <>
+          <div style={{
+            padding: "10px 16px",
+            background: "#282116",
+            color: "#e4c681",
+            fontSize: 12,
+            textAlign: "center",
+          }}>
+            PRIVATE PREVIEW · {source}
+          </div>
+
+          <div inert>
+            {section === "agents" && (
+              <AgentsView initialAgents={agents} />
+            )}
+
+            {section === "recruiters" && (
+              <RecruitersPageView
+                published={profiles}
+                imageResolver={imageResolver}
+              />
+            )}
+
+            {section === "leadership" && (
+              profiles !== null && profiles.length === 0
+                ? (
+                  <main style={{ padding: 48 }}>
+                    <h1>Leadership page hidden</h1>
+                    <p>No visible founder profile.</p>
+                  </main>
+                )
+                : (
+                  <LeadershipPageView
+                    published={profiles}
+                    imageResolver={imageResolver}
+                  />
+                )
+            )}
+          </div>
+        </>
+      );
+    } catch {
+      return (
+        <main style={{ padding: 48 }}>
+          <h1>Preview unavailable</h1>
+          <p>The selected profiles or images could not be loaded safely.</p>
         </main>
       );
     }
