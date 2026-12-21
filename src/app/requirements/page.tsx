@@ -1,126 +1,81 @@
 import Link from "next/link";
+import "../join/recruitment.css";
+
+export const metadata = {
+  title: "Creator Requirements | Royals Bloodline",
+  description: "Learn the requirements and activity expectations for Royals Bloodline creators.",
+};
 
 export default function RequirementsPage() {
   return (
-    <main>
-      {/* HERO */}
-      <section className="relative overflow-hidden">
-        {/* glow blobs */}
-        <div className="pointer-events-none absolute inset-0 opacity-50">
-          <div className="absolute -top-40 left-10 h-[520px] w-[520px] rounded-full bg-white/10 blur-3xl" />
-          <div className="absolute -top-28 right-8 h-[440px] w-[440px] rounded-full bg-white/10 blur-3xl" />
-          <div className="absolute -bottom-40 left-1/2 h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-white/5 blur-3xl" />
-        </div>
-
-        <div className="mx-auto max-w-6xl px-4 py-16 relative">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs text-white/70 tracking-[0.25em]">
-            STANDARDS • EXPECTATIONS • GROWTH
-          </div>
-
-          <h1 className="mt-6 text-4xl md:text-6xl font-semibold leading-tight">
-            Requirements.
-            <span className="block text-white/70">
-              The baseline we build from.
-            </span>
-          </h1>
-
-          <p className="mt-6 max-w-3xl text-white/70 text-base md:text-lg leading-relaxed">
-            Royals Bloodline is built for creators who want structure, consistency, and real progress.
-            These requirements keep the team strong and the results predictable.
-          </p>
-<div className="mt-6 rounded-3xl border border-white/10 bg-black/20 p-5 md:p-6">
-  <div className="text-xs tracking-[0.25em] text-white/60">ACTIVE STANDARD</div>
-
-  <div className="mt-2 text-2xl md:text-3xl font-semibold">
-    12 Days • 25 Hours
-  </div>
-
-  <div className="mt-2 text-white/70 text-sm">
-    To be considered active in Royals Bloodline, you must hit 12 live days and 25 total live hours.
-  </div>
-</div>
-          <div className="mt-10 flex flex-col sm:flex-row gap-3">
-            <Link
-              href="/agents"
-              className="rb-gold-button px-6 py-3 rounded-2xl text-sm font-semibold text-center"
-            >
-              Choose an Agent
-            </Link>
-
-            <Link
-              href="/"
-              className="rounded-2xl border border-white/15 bg-black/20 px-6 py-3 text-sm text-white/80 hover:text-white hover:bg-black/30 transition text-center"
-            >
-              Back Home
-            </Link>
-          </div>
+    <main className="rbr-page">
+      <section className="rbr-hero rbr-container">
+        <div className="rbr-eyebrow">STANDARDS. CONSISTENCY. GROWTH.</div>
+        <h1>Great journeys begin<br/><em>with strong foundations.</em></h1>
+        <p>Understand what it takes to become part of Royals Bloodline and build a consistent LIVE presence.</p>
+        <div className="rbr-actions">
+          <Link href="/join#eligibility" className="rbr-button">Check Your Eligibility ↗</Link>
+          <Link href="/agents" className="rbr-secondary">Meet Our Agents</Link>
         </div>
       </section>
 
-      {/* REQUIREMENTS GRID */}
-      <section className="mx-auto max-w-6xl px-4 pb-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <section className="rbr-container rbr-section">
+        <div className="rbr-eyebrow">THE ESSENTIALS</div>
+        <h2>What you need to join.</h2>
+        <div className="rbr-grid">
           {[
-  {
-    title: "No Minimum Followers",
-    desc: "We don’t gatekeep by numbers. If you’re coachable and consistent, you can grow here.",
-    items: ["New creators welcome", "Quality + consistency > follower count", "We build the plan with you"],
-  },
-  {
-    title: "Location Requirement",
-    desc: "You must live in the United States or Canada to join Royals Bloodline.",
-    items: ["United States only", "Canada only", "No exceptions (platform + onboarding logistics)"],
-  },
-  {
-    title: "Age Requirement",
-    desc: "You must be 18+ due to TikTok guidelines and agency requirements.",
-    items: ["18 years or older", "Required for onboarding", "Keeps the team compliant"],
-  },
-  {
-    title: "Active Standard",
-    desc: "To be considered active, you must hit 12 days and 25 hours of live time.",
-    items: ["Minimum: 12 days live", "Minimum: 25 total live hours", "Consistency is the key to growth"],
-  },
-].map((card) => (
-  <div
-    key={card.title}
-    className="rounded-3xl border border-white/10 bg-white/5 p-6 md:p-8 shadow-[0_0_50px_rgba(255,255,255,0.06)]"
-  >
-    <div className="text-xl font-semibold">{card.title}</div>
-    <div className="mt-2 text-sm text-white/70 leading-relaxed">
-      {card.desc}
-    </div>
-
-    <ul className="mt-5 space-y-2 text-sm text-white/80">
-      {card.items.map((it) => (
-        <li key={it} className="flex gap-3">
-          <span className="mt-1 h-2 w-2 rounded-full bg-yellow-500/80" />
-          <span>{it}</span>
-        </li>
-      ))}
-    </ul>
-  </div>
-))}
-
+            ["18+", "Age requirement", "You must be at least 18 years old."],
+            ["US & CA", "Location requirement", "You must reside in the United States or Canada."],
+            ["$0", "Membership fees", "There is no membership fee to join Royals Bloodline."],
+            ["Open", "Follower count", "Royals Bloodline does not impose a minimum follower count. TikTok eligibility rules still apply."],
+          ].map(([value, title, description]) => (
+            <article className="rbr-card" key={title}>
+              <strong className="rbr-card-value">{value}</strong>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </article>
+          ))}
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="mx-auto max-w-6xl px-4 pb-20">
-        <div className="rounded-3xl border border-white/10 bg-black/20 p-8 md:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div>
-            <div className="text-2xl font-semibold">Ready to run with the Bloodline?</div>
-            <div className="mt-2 text-white/70">
-              Pick an agent and start the onboarding process.
-            </div>
+      <section className="rbr-container rbr-section">
+        <div className="rbr-cta">
+          <div className="rbr-eyebrow">MONTHLY ACTIVE STANDARD</div>
+          <h2>Consistency creates opportunity.</h2>
+          <p>Our monthly activity expectations help creators develop a consistent LIVE routine.</p>
+          <div className="rbr-activity">
+            <div><strong>12</strong><span>LIVE days</span></div>
+            <div><strong>25</strong><span>LIVE hours</span></div>
           </div>
+          <p>Speak with your agent if you need guidance meeting these expectations.</p>
+        </div>
+      </section>
 
-          <Link
-            href="/agents"
-            className="rb-gold-button px-6 py-3 rounded-2xl text-sm font-semibold text-center"
-          >
-            Choose an Agent
-          </Link>
+      <section className="rbr-container rbr-section">
+        <div className="rbr-eyebrow">COMMON QUESTIONS</div>
+        <h2>Before you get started.</h2>
+
+        <div className="rbr-faq">
+          {[
+            ["Do I need a large following?", "No. Royals Bloodline does not impose a minimum follower count. You must still meet applicable TikTok LIVE and agency eligibility requirements."],
+            ["Can I join from outside the US or Canada?", "Our network currently supports creators located in the United States and Canada."],
+            ["How do I choose an agent?", "Visit our agent directory, explore the available teams and select an agent whose approach fits your goals."],
+            ["Does passing the eligibility checker guarantee acceptance?", "No. The checker provides general guidance. Final eligibility is subject to TikTok and agency review."],
+            ["What happens after I choose an agent?", "Use their invitation link and follow the TikTok onboarding instructions."],
+          ].map(([question, answer]) => (
+            <details key={question}>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section className="rbr-container rbr-section">
+        <div className="rbr-cta">
+          <div className="rbr-eyebrow">YOUR CROWN. YOUR JOURNEY.</div>
+          <h2>Ready to take the next step?</h2>
+          <Link href="/join" className="rbr-button">Join the Bloodline ↗</Link>
         </div>
       </section>
     </main>
