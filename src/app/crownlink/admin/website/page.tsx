@@ -8,6 +8,7 @@ import "./website.css";
 
 export const dynamic = "force-dynamic";
 
+
 export const metadata = {
   title: "Website Management | Royals Bloodline",
   robots: { index: false, follow: false },
@@ -176,9 +177,12 @@ export default async function WebsiteManagementPage() {
                     Edit content →
                   </Link>
                 ) : (
-                  <button type="button" disabled>
-                    Editor pending
-                  </button>
+                  <Link
+  href={"/bloodline-arena/admin/website/content/" + section.key}
+  style={{ color: "#d8bd79", fontWeight: 600 }}
+>
+  Edit content →
+</Link>
                 )}
               </div>
             </article>
@@ -241,6 +245,7 @@ export default async function WebsiteManagementPage() {
           Royals Bloodline Website Management · Administrator access
         </footer>
       </div>
-    </main>
+
+</main>
   );
 }

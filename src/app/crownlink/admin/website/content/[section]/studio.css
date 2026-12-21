@@ -1,0 +1,402 @@
+.wcs-shell {
+  min-height: 100vh;
+  padding: 38px 24px 80px;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    #291311 0%,
+    #101010 38%,
+    #080808 75%
+  );
+  color: #f4f0e8;
+}
+
+.wcs-container {
+  max-width: 1580px;
+  margin: auto;
+}
+
+.wcs-top,
+.wcs-hero,
+.wcs-list-header,
+.wcs-preview-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.wcs-top a {
+  color: #cbb581;
+  font-size: 13px;
+}
+
+.wcs-status {
+  border: 1px solid #ffffff18;
+  padding: 7px 12px;
+  border-radius: 30px;
+  font-size: 12px;
+  color: #c7bba7;
+}
+
+.wcs-hero {
+  padding: 34px 0 25px;
+}
+
+.wcs-hero small,
+.wcs-sidebar small,
+.wcs-preview small {
+  color: #c9a65d;
+  letter-spacing: 1.5px;
+  font-size: 10px;
+}
+
+.wcs-hero h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(34px, 5vw, 55px);
+  margin: 12px 0;
+  line-height: 1.1;
+}
+
+.wcs-hero p,
+.wcs-preview-note {
+  color: #aaa39a;
+  font-size: 14px;
+}
+
+.wcs-shell button {
+  padding: 10px 14px;
+  border: 1px solid #ffffff20;
+  background: #ffffff06;
+  border-radius: 9px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.wcs-shell button:hover:not(:disabled) {
+  border-color: #c9a65d;
+}
+
+.wcs-shell button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.wcs-shell .wcs-primary {
+  background: linear-gradient(135deg, #e2c782, #b08b42);
+  color: #100c06;
+  font-weight: 800;
+  padding: 14px 22px;
+}
+
+.wcs-notice,
+.wcs-error,
+.wcs-success {
+  padding: 15px 18px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  border: 1px solid #ffffff18;
+  background: #ffffff05;
+}
+
+.wcs-error {
+  color: #ffb1b1;
+  border-color: #9b3737;
+}
+
+.wcs-success {
+  color: #a7d7b0;
+  border-color: #365f40;
+}
+
+.wcs-layout {
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr) minmax(280px, .85fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.wcs-sidebar,
+.wcs-panel,
+.wcs-preview-panel {
+  border: 1px solid #ffffff15;
+  border-radius: 16px;
+  background: #141414;
+  padding: 20px;
+}
+
+.wcs-sidebar {
+  position: sticky;
+  top: 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.wcs-sidebar a {
+  font-size: 13px;
+  color: #d0c9bf;
+}
+
+.wcs-sidebar a:hover {
+  color: #e3c782;
+}
+
+.wcs-sidebar hr {
+  border: 0;
+  border-top: 1px solid #ffffff15;
+}
+
+.wcs-fields {
+  min-width: 0;
+  border: 0;
+  display: grid;
+  gap: 15px;
+  padding: 0;
+  margin: 0;
+}
+
+.wcs-panel {
+  scroll-margin-top: 110px;
+}
+
+.wcs-panel h2 {
+  font-size: 17px;
+  margin: 0 0 16px;
+}
+
+.wcs-shell input:not([type="checkbox"]):not([type="file"]),
+.wcs-shell textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: #090909;
+  border: 1px solid #ffffff24;
+  border-radius: 9px;
+  color: #f5f0e7;
+  padding: 12px;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.wcs-shell input:focus,
+.wcs-shell textarea:focus {
+  border-color: #c9a65d;
+}
+
+.wcs-shell textarea {
+  resize: vertical;
+}
+
+.wcs-entry {
+  border: 1px solid #ffffff17;
+  border-radius: 10px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.wcs-entry summary {
+  cursor: pointer;
+  padding: 14px;
+  background: #ffffff05;
+  font-size: 14px;
+}
+
+.wcs-entry-body {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+}
+
+.wcs-entry-body label,
+.wcs-upload label {
+  display: grid;
+  gap: 7px;
+  font-size: 12px;
+  color: #bdb6aa;
+}
+
+.wcs-shell .wcs-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+}
+
+.wcs-toggle input {
+  accent-color: #c9a65d;
+}
+
+.wcs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.wcs-shell .wcs-danger {
+  color: #eaa1a1;
+}
+
+.wcs-upload {
+  border: 1px dashed #ffffff28;
+  border-radius: 10px;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.wcs-upload small,
+.wcs-list-header small {
+  color: #aaa39a;
+  font-size: 12px;
+}
+
+.wcs-upload input {
+  max-width: 100%;
+  font-size: 12px;
+}
+
+.wcs-image {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.wcs-preview-panel {
+  position: sticky;
+  top: 100px;
+  min-width: 0;
+}
+
+.wcs-preview-toolbar {
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.wcs-preview-toolbar button[aria-pressed="true"] {
+  border-color: #c9a65d;
+  color: #e2c782;
+}
+
+.wcs-preview {
+  background: radial-gradient(
+    ellipse at top,
+    #281711,
+    #080808 65%
+  );
+  border: 1px solid #ffffff18;
+  border-radius: 12px;
+  padding: 22px;
+  min-height: 380px;
+  max-height: 70vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  margin: auto;
+}
+
+.wcs-preview.mobile {
+  max-width: 290px;
+}
+
+.wcs-preview-brand {
+  color: #e2c782;
+  font-size: 11px;
+  letter-spacing: 2px;
+  border-bottom: 1px solid #ffffff16;
+  padding-bottom: 18px;
+  margin-bottom: 28px;
+}
+
+.wcs-preview h2 {
+  font-family: Georgia, serif;
+  font-size: 30px;
+  line-height: 1.2;
+  margin: 12px 0;
+}
+
+.wcs-preview h3 {
+  font-size: 15px;
+  margin: 14px 0;
+}
+
+.wcs-preview p {
+  color: #c5bdb1;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  margin: 10px 0;
+}
+
+.wcs-preview article {
+  border: 1px solid #ffffff15;
+  background: #ffffff05;
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 10px;
+}
+
+.wcs-preview article img {
+  margin-bottom: 12px;
+}
+
+.wcs-preview-group {
+  margin-top: 24px;
+}
+
+.wcs-preview-cta,
+.wcs-announcement {
+  background: #d1b36d;
+  color: #171006;
+  padding: 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  margin: 16px 0;
+}
+
+.wcs-preview footer {
+  border-top: 1px solid #ffffff20;
+  margin-top: 24px;
+  padding-top: 16px;
+  font-size: 12px;
+  color: #aaa39a;
+  white-space: pre-wrap;
+}
+
+.wcs-preview-note {
+  font-size: 11px;
+  line-height: 1.6;
+  margin-top: 14px;
+}
+
+@media (max-width: 1100px) {
+  .wcs-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, .8fr);
+  }
+
+  .wcs-sidebar {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .wcs-shell {
+    padding: 24px 14px 60px;
+  }
+
+  .wcs-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .wcs-hero {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .wcs-preview-panel {
+    position: static;
+  }
+}
