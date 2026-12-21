@@ -28,11 +28,13 @@ const groups = [
   {
     title: "Technology",
     links: [
-      { label: "Royals Platform", href: "/#technology" },
-      { label: "Bloodline Arena", href: "/#technology" },
-      { label: "Royal Assist", href: "/#technology" },
-      { label: "Royals Connect", href: "/#technology" },
-      { label: "Royals Academy", href: "/#technology" },
+      { label: "Royals Platform", href: "/technology" },
+      { label: "Royals Mobile App", href: "/technology/mobile" },
+      { label: "Bloodline Arena", href: "/technology/arena" },
+      { label: "Royal Assist", href: "/technology/royal-assist" },
+      { label: "Royals Connect", href: "/technology/connect" },
+      { label: "Royals Academy", href: "/technology/academy" },
+      { label: "Creator Analytics", href: "/technology/analytics" },
     ],
   },
 ];
@@ -50,7 +52,10 @@ export function isPublicPage(path: string) {
     "/privacy-policy",
     "/terms-of-service",
     "/handbook",
-  ].includes(path) || path.startsWith("/agents/");
+   ].includes(path)
+    || path.startsWith("/agents/")
+    || path === "/technology"
+    || path.startsWith("/technology/");
 }
 
 export default function PublicNavigation() {

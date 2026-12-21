@@ -27,7 +27,7 @@ export default function PublicFooter() {
           <Link href="/#about">About Royals</Link>
           <Link href="/requirements">Requirements</Link>
           <Link href="/hall-of-fame">Hall of Fame</Link>
-          <Link href="/#technology">Our Technology</Link>
+          <Link href="/technology">Our Technology</Link>
         </div>
 
         <div>
