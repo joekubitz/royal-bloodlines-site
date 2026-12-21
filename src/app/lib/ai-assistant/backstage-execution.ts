@@ -135,6 +135,37 @@ export async function verifyBackstageExecutionReadiness() {
   };
 }
 
+export async function checkBackstagePreflight(budget: number) {
+  const config = await verifyBackstageExecutionReadiness();
+
+  if (
+    !Number.isFinite(budget) ||
+    !Number.isFinite(config.maximumBudget) ||
+    !Number.isFinite(config.minimumBalance) ||
+    config.minimumBalance < 0 ||
+    budget < 0.25 ||
+    budget > config.maximumBudget
+  ) {
+    throw new Error("Invalid Backstage execution budget");
+  }
+
+  const account = await providerRequest("v3/billing/account");
+  const balance = Number(account.totalCreditsBalanceUsd);
+
+  if (
+    !Number.isFinite(balance) ||
+    balance < config.minimumBalance + budget
+  ) {
+    throw new Error("Insufficient Browser Use credits");
+  }
+
+  if (account.activeSessionCount !== 0) {
+    throw new Error("Another browser session is active");
+  }
+
+  return config;
+}
+
 const BACKSTAGE_EXPORT_INSTRUCTIONS = `
 Perform the authorized daily Royals Bloodline Creator Data export.
 

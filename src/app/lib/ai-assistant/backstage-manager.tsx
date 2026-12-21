@@ -32,6 +32,7 @@ type Review = {
 
 type Execution = {
   id: string;
+  title: string;
   status: string;
   backstage_stage: string | null;
   backstage_outcome: string | null;
@@ -218,6 +219,56 @@ export default function BackstageManager() {
     }
   }
 
+  async function runBackstageNow() {
+    if (busy !== null) return;
+
+    if (!window.confirm(
+      "Run Backstage Analytics Sync now? This may consume up to $2 in AI execution credits, plus applicable browser charges. The regular daily schedule will remain unchanged."
+    )) return;
+
+    setBusy("run_now");
+    setError("");
+    setMessage("");
+
+    try {
+      const response = await fetch(
+        "/api/ai-assistant/backstage",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            action: "run_now",
+            confirm: true
+          })
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || result.success !== true) {
+        throw new Error(
+          result.error || "Unable to queue Backstage sync"
+        );
+      }
+
+      await load();
+
+      setMessage(
+        "Backstage sync queued successfully. The execution monitor will pick it up automatically. Check execution history for progress."
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Manual execution could not be confirmed. Refresh history before retrying."
+      );
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function emergencyPause() {
     if (!window.confirm(
       "Pause daily Backstage automation and disable automatic imports? An active browser may still need to be stopped separately."
@@ -305,6 +356,28 @@ export default function BackstageManager() {
           className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm"
         >
           Refresh Reviews
+        </button>
+
+        <button
+          type="button"
+          disabled={
+            busy !== null ||
+            loading ||
+            !settings?.backstage_auto_publish ||
+            !settings?.backstage_import_enabled ||
+            !settings?.backstage_access_authorized ||
+            !settings?.daily_automation_enabled ||
+            executions.some(execution =>
+              ["approved", "launching", "running", "review_required"]
+                .includes(execution.status)
+            )
+          }
+          onClick={() => void runBackstageNow()}
+          className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm font-semibold text-amber-300 disabled:opacity-40"
+        >
+          {busy === "run_now"
+            ? "Queuing Sync..."
+            : "Run Backstage Sync Now"}
         </button>
 
         <button
@@ -438,10 +511,12 @@ export default function BackstageManager() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="font-semibold text-white">
-                  Daily Backstage Analytics Sync
+                  {execution.title || "Daily Backstage Analytics Sync"}
                 </p>
                 <p className="mt-1 text-xs text-gray-500">
-                  Scheduled: {formatDate(execution.scheduled_for)}
+                  {execution.title === "Manual Backstage Analytics Sync"
+                    ? "Requested"
+                    : "Scheduled"}: {formatDate(execution.scheduled_for)}
                 </p>
               </div>
 

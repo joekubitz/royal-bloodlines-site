@@ -94,7 +94,7 @@ export async function GET() {
   const { data: executions, error: executionError } = await db
     .from("ai_assistant_tasks")
     .select(`
-      id,status,backstage_stage,backstage_outcome,
+      id,title,status,backstage_stage,backstage_outcome,
       scheduled_for,started_at,completed_at,
       total_cost_usd,actual_cost_usd,
       notification_status,browser_closed_at,
@@ -145,6 +145,46 @@ export async function POST(request: Request) {
     }
 
     const action = body.action;
+
+    if (action === "run_now") {
+      if (body.confirm !== true) {
+        return fail("Explicit confirmation required");
+      }
+
+      const { data, error } = await db.rpc(
+        "ai_backstage_run_now",
+        { p_admin_id: user.id }
+      );
+
+      if (error) {
+        console.error("Manual Backstage queue failed", {
+          code: error.code
+        });
+
+        return fail("Unable to queue Backstage execution", 500);
+      }
+
+      if (data?.status !== "queued") {
+        const messages: Record<string, string> = {
+          unauthorized: "Active administrator access required.",
+          not_ready: "Backstage automation is disabled or not ready.",
+          schedule_missing: "Backstage schedule is unavailable.",
+          invalid_schedule: "Backstage schedule configuration is invalid.",
+          blocked: "Another assignment is pending, active, or requires review."
+        };
+
+        return fail(
+          messages[data?.status] ||
+          "Backstage execution could not be queued.",
+          409
+        );
+      }
+
+      return NextResponse.json({
+        success: true,
+        result: data
+      });
+    }
 
     if (action === "emergency_pause") {
       if (body.confirm !== true) {

@@ -42,9 +42,63 @@ export async function notifyBackstageOutcome() {
     "",
     heading,
     "",
-    "Assignment: Daily Backstage Analytics Sync",
-    "Schedule: 9:05 AM Central"
+    task.title === "Manual Backstage Analytics Sync"
+      ? "Assignment: Manual Backstage Analytics Sync"
+      : "Assignment: Daily Backstage Analytics Sync",
+    task.title === "Manual Backstage Analytics Sync"
+      ? "Trigger: Administrator requested"
+      : "Schedule: 9:05 AM Central"
   ];
+
+  if (task.backstage_outcome === "processing_uncertain" ||
+      task.backstage_outcome === "launch_uncertain" ||
+      task.backstage_outcome === "authorization_required" ||
+      task.backstage_outcome === "review_required") {
+    lines.push(
+      "",
+      "Automatic execution may be blocked until this assignment is resolved.",
+      `Assignment ID: ${task.id}`,
+      `Current stage: ${task.backstage_stage ?? "Unknown"}`
+    );
+
+    if (
+      typeof task.processing_error === "string" &&
+      task.processing_error.startsWith("Stage: ")
+    ) {
+      lines.push(task.processing_error.slice(0, 400));
+    }
+  }
+
+  if (task.backstage_outcome === "missed_window") {
+    if (
+      typeof task.processing_error === "string" &&
+      task.processing_error.startsWith("Preflight: ")
+    ) {
+      lines.push(
+        "",
+        `Last recorded blocker: ${task.processing_error.slice(11, 300)}`
+      );
+    }
+
+    const { data: blocker } = await db
+      .from("ai_assistant_tasks")
+      .select("id,status,backstage_stage")
+      .eq("task_type", "backstage_sync")
+      .in("status", ["launching", "review_required", "running"])
+      .neq("id", task.id)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+
+    if (blocker) {
+      lines.push(
+        "",
+        `Current blocking assignment: ${blocker.id}`,
+        `Blocking status: ${blocker.status}`,
+        `Blocking stage: ${blocker.backstage_stage ?? "Unknown"}`
+      );
+    }
+  }
 
   if (task.backstage_review_id) {
     const { data: review, error: reviewError } = await db
@@ -109,7 +163,12 @@ export async function notifyBackstageOutcome() {
     "",
     task.browser_closed_at
       ? "Browser shutdown: Confirmed"
-      : "Browser shutdown: Unconfirmed",
+      : !task.started_at &&
+        !task.provider_run_id &&
+        !task.provider_session_id &&
+        !task.provider_workspace_id
+        ? "Browser status: Not launched"
+        : "Browser shutdown: Unconfirmed",
     "",
     "View AI Assistant:",
     "https://www.royalsbloodline.com/portal/ai-assistant"

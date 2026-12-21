@@ -288,7 +288,54 @@ export async function processBackstageExport(taskId: string) {
       "The report requires administrator review. Automatic publishing was not confirmed."
     );
 
-  } catch {
+  } catch (error) {
+    const errorType =
+      error instanceof Error ? error.name : "UnknownError";
+
+    const { data: failedTask } = await db
+      .from("ai_assistant_tasks")
+      .select("backstage_stage")
+      .eq("id", taskId)
+      .maybeSingle();
+
+    const failedStage =
+      failedTask?.backstage_stage ?? "unknown";
+
+    const rawMessage =
+      error instanceof Error ? error.message : "";
+
+    const safePatterns = [
+      /^Invalid reporting period$/,
+      /^Unexpected reporting period\. Expected \d{4}-\d{2}-\d{2} ~ \d{4}-\d{2}-\d{2}$/,
+      /^Invalid spreadsheet size$/,
+      /^No readable worksheet$/,
+      /^Spreadsheet exceeds validation limits$/,
+      /^Spreadsheet contains formulas or error cells$/,
+      /^No creator records found$/,
+      /^Invalid or potentially rounded creator ID$/,
+      /^Duplicate creator ID detected$/,
+      /^No eligible creator records$/,
+      /^Private report storage failed$/,
+      /^Import verification unavailable$/,
+      /^Import review verification failed$/,
+      /^Report is older than the latest import$/,
+      /^Latest import is incomplete$/,
+      /^Inconsistent reporting periods$/
+    ];
+
+    const safeMessage = safePatterns.some(
+      pattern => pattern.test(rawMessage)
+    )
+      ? rawMessage
+      : "Unexpected processing error";
+
+    console.error("Backstage processing interrupted", {
+      taskId,
+      failedStage,
+      errorType,
+      safeMessage
+    });
+
     await updateTask({
       status: "review_required",
       backstage_stage: "reconciliation_required",
@@ -296,7 +343,7 @@ export async function processBackstageExport(taskId: string) {
       publishing_outcome: "processing_uncertain",
       notification_status: null,
       processing_error:
-        "Processing interrupted. Verify the import and review records before retrying.",
+        `Stage: ${failedStage}. Error: ${safeMessage}. Reconciliation required.`,
       result_summary:
         "The final import outcome could not be confirmed. Do not retry automatically."
     });
