@@ -3,7 +3,7 @@ import "server-only";
 import { createAdminClient } from "@/app/supabase/admin";
 
 import {
-  verifyBackstageExecutionReadiness,
+  checkBackstagePreflight,
   launchBackstageExport
 } from "./backstage-execution";
 
@@ -25,7 +25,15 @@ export async function processScheduledBackstageLaunch() {
     return { status: "disabled" };
   }
 
-  const config = await verifyBackstageExecutionReadiness();
+  const { data: settings, error: settingsError } = await db
+    .from("ai_assistant_settings")
+    .select("backstage_schedule_id")
+    .eq("id", 1)
+    .single();
+
+  if (settingsError || !settings?.backstage_schedule_id) {
+    throw new Error("Backstage schedule unavailable");
+  }
 
   const cutoff = new Date(
     Date.now() - 30 * 60 * 1000
@@ -33,9 +41,9 @@ export async function processScheduledBackstageLaunch() {
 
   const { data: task, error: taskError } = await db
     .from("ai_assistant_tasks")
-    .select("id")
+    .select("id,budget_usd")
     .eq("task_type", "backstage_sync")
-    .eq("schedule_id", config.scheduleId)
+    .eq("schedule_id", settings.backstage_schedule_id)
     .eq("status", "approved")
     .gte("scheduled_for", cutoff)
     .lte("scheduled_for", new Date().toISOString())
@@ -49,6 +57,47 @@ export async function processScheduledBackstageLaunch() {
 
   if (!task) {
     return { status: "no_due_assignment" };
+  }
+
+  try {
+    await checkBackstagePreflight(Number(task.budget_usd));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+
+    const knownReasons = [
+      "Insufficient Browser Use credits",
+      "Another browser session is active",
+      "Invalid Backstage execution budget",
+      "Backstage settings unavailable",
+      "Backstage execution is not authorized or ready",
+      "Automatic publishing authorization unavailable",
+      "Dedicated Backstage network policy required",
+      "Provider configuration verification failed",
+      "Approved download hosts unavailable"
+    ];
+
+    const reason = knownReasons.includes(message)
+      ? message
+      : "Provider readiness verification unavailable";
+
+    const { error: trackingError } = await db
+      .from("ai_assistant_tasks")
+      .update({
+        processing_error: `Preflight: ${reason}`,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", task.id)
+      .eq("status", "approved")
+      .is("provider_run_id", null)
+      .is("provider_workspace_id", null);
+
+    if (trackingError) throw trackingError;
+
+    return {
+      status: "waiting_for_preflight",
+      taskId: task.id,
+      reason
+    };
   }
 
   const { data: claimed, error: claimError } = await db.rpc(

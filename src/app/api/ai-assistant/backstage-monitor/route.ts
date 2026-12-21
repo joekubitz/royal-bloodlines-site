@@ -1,4 +1,8 @@
-import { cleanupBackstageReports } from "@/app/lib/ai-assistant/backstage-cleanup";
+import { cleanupBackstageReports, cleanupBackstageWorkspaces } from "@/app/lib/ai-assistant/backstage-cleanup";
+import {
+  monitorBackstageFreshness,
+  refreshBackstageLastSuccess
+} from "@/app/lib/ai-assistant/backstage-freshness";
 import { notifyBackstageOutcome } from "@/app/lib/ai-assistant/backstage-notifications";
 import { NextRequest, NextResponse } from "next/server";
 import { createHash, timingSafeEqual } from "node:crypto";
@@ -36,6 +40,27 @@ export async function POST(request: NextRequest) {
   const db = createAdminClient();
 
   try {
+    const { data: recovery, error: recoveryError } =
+      await db.rpc("ai_backstage_recover_interrupted");
+
+    if (recoveryError) {
+      console.error("Backstage recovery failed", {
+        code: recoveryError.code
+      });
+      throw new Error("Backstage recovery check failed");
+    }
+
+    if (Number(recovery?.interrupted_assignments_recovered ?? 0) > 0) {
+      console.info("Backstage interrupted assignments recovered", recovery);
+    }
+
+    try {
+      await refreshBackstageLastSuccess();
+      await monitorBackstageFreshness();
+    } catch {
+      console.error("Backstage freshness maintenance failed");
+    }
+
     const notification = await notifyBackstageOutcome();
 
     if (notification.status !== "no_pending_notification") {
@@ -93,12 +118,14 @@ export async function POST(request: NextRequest) {
       result.status === "no_due_assignment"
     ) {
       const cleanup = await cleanupBackstageReports();
+      const workspaceCleanup = await cleanupBackstageWorkspaces();
 
       return NextResponse.json({
         success: true,
         operation: "maintenance",
         result,
-        cleanup
+        cleanup,
+        workspaceCleanup
       });
     }
 
@@ -108,7 +135,13 @@ export async function POST(request: NextRequest) {
       result
     });
 
-  } catch {
+  } catch (error) {
+    console.error("Backstage monitor failed", {
+      errorType: error instanceof Error
+        ? error.name
+        : "UnknownError"
+    });
+
     return NextResponse.json(
       {
         success: false,
