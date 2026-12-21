@@ -171,9 +171,15 @@ export default async function WebsiteManagementPage() {
                   View page ↗
                 </a>
 
-                <button type="button" disabled>
-                  Editor pending
-                </button>
+                {section.key === "homepage" ? (
+                  <Link href="/bloodline-arena/admin/website/homepage">
+                    Edit content →
+                  </Link>
+                ) : (
+                  <button type="button" disabled>
+                    Editor pending
+                  </button>
+                )}
               </div>
             </article>
           ))}
