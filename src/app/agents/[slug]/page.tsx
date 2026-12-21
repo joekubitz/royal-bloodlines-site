@@ -1,22 +1,11 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "../../supabase/server";
 import TrackedJoinButton from "./TrackedJoinButton";
+import "../agents.css";
 
 type PageProps = {
-  params: Promise<{
-    slug: string;
-  }>;
-};
-
-type Agent = {
-  id: number;
-  slug: string;
-  name: string;
-  bio: string;
-  join_link: string | null;
-  image: string | null;
+  params: Promise<{ slug: string }>;
 };
 
 export default async function AgentProfile({ params }: PageProps) {
@@ -25,7 +14,7 @@ export default async function AgentProfile({ params }: PageProps) {
 
   const { data: agent, error } = await supabase
     .from("agents")
-    .select("id, slug, name, bio, join_link, image")
+    .select("id, slug, name, bio_short, bio, join_link, image")
     .eq("slug", slug)
     .single();
 
@@ -33,75 +22,96 @@ export default async function AgentProfile({ params }: PageProps) {
     notFound();
   }
 
-  const typedAgent = agent as Agent;
-  const joinLabel = typedAgent.name.split(" - ")[0];
+  const [agentName, ...teamParts] = agent.name.split(" - ");
+  const teamName = teamParts.join(" - ");
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-16">
-      <Link
-        href="/agents"
-        className="text-sm text-white/65 transition hover:text-white"
-      >
-        ← Back to Agents
-      </Link>
+    <main className="rba-page">
+      <div className="rba-container rba-profile">
+        <Link href="/agents" className="rba-back">
+          ← Explore all agents
+        </Link>
 
-      <div className="mt-6 rounded-3xl border border-white/10 bg-white/5 p-8 shadow-[0_0_80px_rgba(0,0,0,0.45)] backdrop-blur md:p-10">
-        <div className="text-xs tracking-[0.25em] text-white/60">
-          ROYALS BLOODLINE
-        </div>
-
-        <div className="mt-6 grid grid-cols-1 items-start gap-8 md:grid-cols-[280px_1fr]">
-          <div className="w-full">
-            {typedAgent.image ? (
-              <div className="relative aspect-square w-full overflow-hidden rounded-3xl border border-white/10 bg-black/30 shadow-[0_0_60px_rgba(255,180,50,0.08)]">
-                <Image
-                  src={typedAgent.image}
-                  alt={`${typedAgent.name} profile image`}
-                  fill
-                  className="object-cover"
-                  priority
-                />
-
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-              </div>
+        <section className="rba-profile-hero">
+          <div className="rba-profile-art">
+            {agent.image ? (
+              <img src={agent.image} alt={`${agent.name} team logo`} />
             ) : (
-              <div className="flex aspect-square w-full items-center justify-center rounded-3xl border border-white/10 bg-black/20 text-sm text-white/40">
-                No image yet
-              </div>
+              <span className="rba-placeholder">♛</span>
             )}
           </div>
 
-          <div>
-            <h1 className="text-3xl font-semibold md:text-5xl">
-              {typedAgent.name}
-            </h1>
+          <div className="rba-profile-copy">
+            <span className="rba-kicker">MEET YOUR AGENT</span>
+            <h1>{agentName}</h1>
+            {teamName && <h2>{teamName}</h2>}
+            <p>{agent.bio_short}</p>
 
-            <div className="mt-4 max-w-3xl whitespace-pre-line leading-relaxed text-white/75">
-              {typedAgent.bio}
-            </div>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              {typedAgent.join_link ? (
+            <div className="rba-actions">
+              {agent.join_link ? (
                 <TrackedJoinButton
-                  href={typedAgent.join_link}
-                  agentSlug={typedAgent.slug}
-                  label={`Join with ${joinLabel}`}
+                  href={agent.join_link}
+                  agentSlug={agent.slug}
+                  label={`Join ${teamName || agentName}`}
                 />
               ) : (
-                <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-3 text-center text-sm text-white/50">
-                  Join link not available yet
-                </div>
+                <span>Recruitment link currently unavailable.</span>
               )}
-
-              <Link
-                href="/agents"
-                className="rounded-2xl border border-white/15 bg-black/20 px-6 py-3 text-center text-sm text-white/80 transition hover:bg-black/30 hover:text-white"
-              >
-                Back to list
+              <Link href="/requirements" className="rba-secondary">
+                View Requirements
               </Link>
             </div>
+
+            <div className="rba-profile-note">
+              <span>✓ USA & Canada</span>
+              <span>✓ 18+</span>
+              <span>✓ No membership fees</span>
+            </div>
           </div>
-        </div>
+        </section>
+
+        <section className="rba-profile-details">
+          <article className="rba-panel">
+            <span className="rba-kicker">GET TO KNOW US</span>
+            <h2>About {agentName}</h2>
+            <div className="rba-bio">{agent.bio}</div>
+          </article>
+
+          <aside className="rba-panel">
+            <span className="rba-kicker">START YOUR JOURNEY</span>
+            <h2>How to join</h2>
+            {[
+              ["Review the requirements", "Make sure you meet the creator eligibility requirements."],
+              ["Choose your team", "Find an agent whose approach aligns with your goals."],
+              ["Submit your application", "Use the agent's recruitment link to begin onboarding."]
+            ].map(([title, description], index) => (
+              <div className="rba-step" key={title}>
+                <span>{index + 1}</span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </div>
+              </div>
+            ))}
+          </aside>
+        </section>
+
+        <section className="rba-cta">
+          <span className="rba-kicker">YOUR CROWN. YOUR JOURNEY.</span>
+          <h2>Your next chapter starts here.</h2>
+          <p>Build your future with Royals Bloodline.</p>
+          {agent.join_link ? (
+            <TrackedJoinButton
+              href={agent.join_link}
+              agentSlug={agent.slug}
+              label={`Join ${teamName || agentName}`}
+            />
+          ) : (
+            <Link href="/agents" className="rba-button">
+              Explore Other Agents
+            </Link>
+          )}
+        </section>
       </div>
     </main>
   );

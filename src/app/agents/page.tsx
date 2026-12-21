@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "../supabase/client";
+import "./agents.css";
 
 type Agent = {
   id: number;
   slug: string;
   name: string;
   bio_short: string;
+  image: string | null;
   sort_order: number;
 };
 
@@ -21,19 +23,17 @@ export default function AgentsPage() {
   useEffect(() => {
     async function loadAgents() {
       const supabase = createClient();
-
       const { data, error } = await supabase
         .from("agents")
-        .select("id, slug, name, bio_short, sort_order")
+        .select("id, slug, name, bio_short, image, sort_order")
         .order("sort_order", { ascending: true });
 
       if (error) {
-        setErrorMessage(`Unable to load agents: ${error.message}`);
-        setLoading(false);
-        return;
+        setErrorMessage("Unable to load agents. Please try again.");
+      } else {
+        setAgents(data ?? []);
       }
 
-      setAgents(data ?? []);
       setLoading(false);
     }
 
@@ -42,120 +42,89 @@ export default function AgentsPage() {
 
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase();
-
-    if (!query) {
-      return agents;
-    }
-
-    return agents.filter((agent) => {
-      const searchableText =
-        `${agent.name} ${agent.bio_short} ${agent.slug}`.toLowerCase();
-
-      return searchableText.includes(query);
-    });
+    return agents.filter((agent) =>
+      `${agent.name} ${agent.bio_short} ${agent.slug}`
+        .toLowerCase()
+        .includes(query)
+    );
   }, [agents, q]);
 
   return (
-    <main className="mx-auto max-w-7xl px-6 py-16">
-      {/* Header */}
-      <div className="text-xs tracking-[0.25em] text-white/60">
-        ROYALS BLOODLINE
-      </div>
-
-      <div className="mt-3 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div>
-          <h1 className="text-4xl font-semibold md:text-6xl">
-            Choose Your Agent
-          </h1>
-
-          <p className="mt-3 max-w-2xl text-white/70">
-            Pick the agent you want to work with. Each agent has their own
-            onboarding and support style.
-          </p>
-        </div>
-
-        {/* Search */}
-        <div className="w-full md:w-[360px]">
-          <label className="text-xs tracking-[0.25em] text-white/60">
-            SEARCH
-          </label>
-
+    <main className="rba-page">
+      <section className="rba-container rba-directory-hero">
+        <span className="rba-kicker">THE PEOPLE BEHIND YOUR JOURNEY</span>
+        <h1>Find your team.<br /><em>Build your legacy.</em></h1>
+        <p>
+          Every creator has a different journey. Find an agent
+          who understands your vision and supports your growth.
+        </p>
+        <div className="rba-search">
+          <label htmlFor="agent-search">Find your agent</label>
           <input
+            id="agent-search"
             value={q}
             onChange={(event) => setQ(event.target.value)}
-            placeholder="Search agent name..."
-            className="mt-2 w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white/90 outline-none placeholder:text-white/40 focus:ring-2 focus:ring-yellow-600/30"
+            placeholder="Search by agent or team name..."
           />
         </div>
-      </div>
-
-      {/* Agent cards */}
-      <section className="mt-10">
-        {loading ? (
-          <div className="rounded-3xl border border-white/10 bg-white/5 p-8 text-white/70">
-            Loading agents...
-          </div>
-        ) : errorMessage ? (
-          <div className="rounded-3xl border border-red-500/30 bg-red-950/20 p-8 text-red-300">
-            {errorMessage}
-          </div>
-        ) : (
-          <>
-            <div className="mb-4 text-sm text-white/60">
-              Showing{" "}
-              <span className="text-white">{filtered.length}</span> agent
-              {filtered.length !== 1 ? "s" : ""}
-            </div>
-
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {filtered.map((agent) => (
-                <Link
-                  key={agent.id}
-                  href={`/agents/${agent.slug}`}
-                  className="group rounded-3xl border border-white/10 bg-white/5 p-6 transition hover:bg-white/10"
-                >
-                  <div className="text-lg font-semibold">
-                    {agent.name}
-                  </div>
-
-                  <div className="mt-2 text-sm leading-relaxed text-white/70">
-                    {agent.bio_short}
-                  </div>
-
-                  <div className="mt-4 text-sm text-white/60 transition group-hover:text-white">
-                    View profile →
-                  </div>
-                </Link>
-              ))}
-            </div>
-
-            {filtered.length === 0 && (
-              <div className="mt-10 rounded-3xl border border-white/10 bg-white/5 p-8 text-white/70">
-                No agents match that search.
-              </div>
-            )}
-          </>
-        )}
       </section>
 
-      {/* Bottom CTA */}
-      <section className="mt-14">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-white/10 bg-black/20 p-8 md:flex-row md:items-center md:p-10">
-          <div>
-            <div className="text-2xl font-semibold">
-              Ready to join?
-            </div>
+      <section className="rba-container rba-directory">
+        <div className="rba-section-heading">
+          <h2>Meet our agents</h2>
+          {!loading && !errorMessage && (
+            <span>{filtered.length} agents</span>
+          )}
+        </div>
 
-            <div className="mt-2 text-white/70">
-              Choose your agent and start the onboarding process.
-            </div>
+        {loading ? (
+          <p role="status">Loading our agents...</p>
+        ) : errorMessage ? (
+          <p role="alert">{errorMessage}</p>
+        ) : (
+          <div className="rba-grid">
+            {filtered.map((agent) => (
+              <Link
+                key={agent.id}
+                href={`/agents/${agent.slug}`}
+                className="rba-card"
+              >
+                <div className="rba-card-image">
+                  {agent.image ? (
+                    <img
+                      src={agent.image}
+                      alt={`${agent.name} team logo`}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span className="rba-placeholder">♛</span>
+                  )}
+                </div>
+                <div className="rba-card-body">
+                  <span className="rba-kicker">ROYALS BLOODLINE</span>
+                  <h3>{agent.name}</h3>
+                  <p>{agent.bio_short}</p>
+                  <span className="rba-card-link">Explore team ↗</span>
+                </div>
+              </Link>
+            ))}
           </div>
+        )}
 
-          <Link
-            href="/join"
-            className="rb-gold-button rounded-2xl px-6 py-3 text-center text-sm font-semibold"
-          >
-            Join Now
+        {!loading && !errorMessage && filtered.length === 0 && (
+          <div className="rba-empty">
+            <h3>No matching agents</h3>
+            <p>Try another name or search term.</p>
+            <button onClick={() => setQ("")}>Clear search</button>
+          </div>
+        )}
+
+        <div className="rba-cta">
+          <span className="rba-kicker">YOUR NEXT CHAPTER</span>
+          <h2>Ready to claim your crown?</h2>
+          <p>Discover what it takes to become a Royals Bloodline creator.</p>
+          <Link href="/requirements" className="rba-button">
+            View Requirements ↗
           </Link>
         </div>
       </section>
