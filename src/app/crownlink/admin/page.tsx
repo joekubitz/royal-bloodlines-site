@@ -277,6 +277,14 @@ export default async function CrownLinkAdminPage() {
             }}
           >
             <ControlCard
+              href="/bloodline-arena/admin/website"
+              symbol="◎"
+              title="Website Management"
+              description="Manage public website content, drafts, previews and publishing."
+              accent
+            />
+
+            <ControlCard
               href="/bloodline-arena/admin/events"
               symbol="▣"
               title="Events"
