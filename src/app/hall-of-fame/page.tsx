@@ -1,3 +1,9 @@
+import {
+  getPublishedSection,
+  sectionText,
+  sectionEntries,
+  sectionImage,
+} from "@/app/lib/website/public-sections";
 import Link from "next/link";
 import Image from "next/image";
 import "../public-home.css";
@@ -17,17 +23,54 @@ const members = [
   ["JR Neal", "/jr.jpg"],
 ];
 
-export default function HallOfFame() {
+export default async function HallOfFame() {
+  const content = await getPublishedSection("hall-of-fame");
+
+  const achievements = content
+    ? sectionEntries(content, "achievements").map(entry => ({
+        id: entry.id,
+        name: entry.title,
+        description: entry.description,
+        image: sectionImage(entry.imagePath),
+        managed: true,
+      }))
+    : members.map(([name, image]) => ({
+        id: name,
+        name,
+        description: "1M Diamond Club",
+        image,
+        managed: false,
+      }));
+
+  if (content?.enabled === false) {
+    return (
+      <main className="rb2-home">
+        <section className="rb2-hall-hero">
+          <div className="rb2-container">
+            <h1>Hall of Fame</h1>
+            <p>Creator recognition is currently unavailable.</p>
+            <Link href="/">Return Home</Link>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main className="rb2-home">
       <section className="rb2-hall-hero">
         <div className="rb2-container">
-          <div className="rb2-kicker">THE ROYALS LEGACY</div>
-          <h1>Hall of <span>Fame.</span></h1>
-          <p>
-            Recognizing the creators who have reached
-            extraordinary milestones on their LIVE journey.
-          </p>
+          <div className="rb2-kicker">{sectionText(content, "eyebrow", "THE ROYALS LEGACY")}</div>
+          <h1>
+            {content
+              ? sectionText(content, "headline", "Hall of Fame")
+              : <>Hall of <span>Fame.</span></>}
+          </h1>
+          <p>{sectionText(
+            content,
+            "description",
+            "Recognizing the creators who have reached extraordinary milestones on their LIVE journey."
+          )}</p>
         </div>
       </section>
 
@@ -35,28 +78,43 @@ export default function HallOfFame() {
         <div className="rb2-section-heading">
           <div>
             <div className="rb2-kicker">MILESTONE ACHIEVEMENT</div>
-            <h2>1M Diamond Club.</h2>
+            <h2>{content ? "Creator achievements." : "1M Diamond Club."}</h2>
           </div>
-          <p>
-            Celebrating creators who achieved one million
-            diamonds in a single month.
-          </p>
+          <p>{content
+            ? "Celebrating the achievements of Royals Bloodline creators."
+            : "Celebrating creators who achieved one million diamonds in a single month."}</p>
         </div>
 
+        {achievements.length === 0 && (
+          <p>New creator achievements will appear here.</p>
+        )}
         <div className="rb2-diamond-grid">
-          {members.map(([name, image]) => (
-            <article className="rb2-diamond-card" key={name}>
+          {achievements.map(({ id, name, image, description, managed }) => (
+            <article className="rb2-diamond-card" key={id}>
               <div className="rb2-diamond-image">
-                <Image
-                  src={image}
-                  alt={name + " milestone recognition"}
-                  fill
-                  sizes="(max-width: 600px) 50vw, 300px"
-                />
+                {image ? (
+                  managed ? (
+                    <img
+                      src={image}
+                      alt={name + " milestone recognition"}
+                      className="rb2-managed-achievement-image"
+                    />
+                  ) : (
+                    <Image
+                      src={image}
+                      alt={name + " milestone recognition"}
+                      fill
+                      sizes="(max-width: 600px) 50vw, 300px"
+                    />
+                  )
+                ) : (
+                  <div className="rb2-achievement-placeholder">♛</div>
+                )}
               </div>
               <div className="rb2-diamond-info">
-                <small>◆ 1M DIAMOND CLUB</small>
+                <small>◆ {managed ? "ROYALS RECOGNITION" : "1M DIAMOND CLUB"}</small>
                 <h3>{name}</h3>
+                {managed && description && <p>{description}</p>}
               </div>
             </article>
           ))}

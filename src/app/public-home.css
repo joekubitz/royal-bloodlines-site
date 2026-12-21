@@ -760,3 +760,28 @@
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
+
+.rb2-managed-achievement-image {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+}
+
+.rb2-achievement-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 64px;
+  color: #d4af37;
+  background: #15110a;
+}
+
+.rb2-diamond-info p {
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  color: #b9b4aa;
+}

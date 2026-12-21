@@ -1,3 +1,12 @@
+import {
+  getPublishedSection,
+  sectionText,
+  sectionEntries,
+  sectionImage,
+} from "@/app/lib/website/public-sections";
+
+export const dynamic = "force-dynamic";
+
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
@@ -9,16 +18,59 @@ export const metadata: Metadata = {
   description: "Explore the connected technology ecosystem built for Royals Bloodline creators."
 };
 
-export default function TechnologyPage() {
+export default async function TechnologyPage() {
+  const content = await getPublishedSection("technology");
+
+  const displayProducts = content
+    ? sectionEntries(content, "products").map(entry => {
+        const original = products.find(
+          product => product.slug === entry.id
+        );
+
+        return {
+          slug: entry.id,
+          name: entry.title,
+          description: entry.description,
+          symbol: original?.symbol ?? "♛",
+          category: original?.category ?? "ROYALS TECHNOLOGY",
+          color: original?.color ?? "#d4af37",
+          href: entry.link || (
+            original ? `/technology/${original.slug}` : ""
+          ),
+          image: sectionImage(entry.imagePath),
+        };
+      })
+    : products.map(product => ({
+        ...product,
+        href: `/technology/${product.slug}`,
+        image: "",
+      }));
+
+  if (content?.enabled === false) {
+    return (
+      <main className="rbt-page">
+        <section className="rbt-container rbt-overview-hero">
+          <h1>Our Technology</h1>
+          <p>Technology information is currently unavailable.</p>
+          <Link href="/" className="rbt-button">Return Home</Link>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main className="rbt-page">
       <section className="rbt-container rbt-overview-hero">
-        <span className="rbt-kicker">THE ROYALS TECHNOLOGY ECOSYSTEM</span>
-        <h1>More than an agency.<br /><em>Built for your future.</em></h1>
-        <p>
-          One connected ecosystem bringing creator support, competition,
-          education, communication and performance insights together.
-        </p>
+        <span className="rbt-kicker">{sectionText(content, "eyebrow", "THE ROYALS TECHNOLOGY ECOSYSTEM")}</span>
+        <h1>{content
+          ? sectionText(content, "headline")
+          : <>More than an agency.<br /><em>Built for your future.</em></>
+        }</h1>
+        <p>{sectionText(
+          content,
+          "description",
+          "One connected ecosystem bringing creator support, competition, education, communication and performance insights together."
+        )}</p>
 
         <div className="rbt-actions">
           <Link href="#explore" className="rbt-button">Explore Our Technology ↓</Link>
@@ -32,10 +84,10 @@ export default function TechnologyPage() {
             <small>ONE CONNECTED EXPERIENCE</small>
           </div>
 
-          {products.map((product) => (
+          {displayProducts.map((product) => (
             <Link
               key={product.slug}
-              href={`/technology/${product.slug}`}
+              href={product.href || "#explore"}
               className="rbt-ecosystem-node"
               style={{ "--rbt-accent": product.color } as CSSProperties}
             >
@@ -51,23 +103,33 @@ export default function TechnologyPage() {
         <h2>Discover the Royals ecosystem.</h2>
         <p>Technology designed around every stage of your creator journey.</p>
 
+        {displayProducts.length === 0 && (
+          <p>New technology information will appear here.</p>
+        )}
         <div className="rbt-product-grid">
-          {products.map((product) => (
+          {displayProducts.map((product) => (
             <Link
               key={product.slug}
-              href={`/technology/${product.slug}`}
+              href={product.href || "#explore"}
               className="rbt-product-card"
               style={{ "--rbt-accent": product.color } as CSSProperties}
             >
               <div className="rbt-product-art">
                 <div className="rbt-art-ring" />
-                <span>{product.symbol}</span>
+                {product.image ? (
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                    className="rbt-managed-product-image"
+                    loading="lazy"
+                  />
+                ) : <span>{product.symbol}</span>}
               </div>
               <div className="rbt-product-body">
                 <span className="rbt-kicker">{product.category}</span>
                 <h3>{product.name}</h3>
                 <p>{product.description}</p>
-                <strong>Explore product ↗</strong>
+                {product.href && <strong>Explore product ↗</strong>}
               </div>
             </Link>
           ))}

@@ -1,3 +1,7 @@
+import {
+  getPublishedSection,
+  sectionEntries,
+} from "@/app/lib/website/public-sections";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -22,19 +26,49 @@ export async function GET(request: NextRequest) {
 
   if (
     !path ||
-    !/^(agents|recruiters|leadership)\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/.test(path)
+    !/^(agents|recruiters|leadership|hall-of-fame|technology|branding)\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/.test(path)
   ) {
     return unavailable();
   }
 
-  const section = path.split("/")[0] as PublicPeopleSection;
+  const section = path.split("/")[0];
 
   try {
-    const profiles = await getPublishedPeople(section);
+    let authorized = false;
 
-    const authorized = profiles?.some(
-      profile => profile.imagePath === path
-    );
+    if (
+      section === "agents" ||
+      section === "recruiters" ||
+      section === "leadership"
+    ) {
+      const profiles = await getPublishedPeople(
+        section as PublicPeopleSection
+      );
+
+      authorized = profiles?.some(
+        profile => profile.imagePath === path
+      ) ?? false;
+    } else if (section === "branding") {
+      const content = await getPublishedSection("branding");
+
+      authorized = content?.logoPath === path;
+    } else if (
+      section === "technology" ||
+      section === "hall-of-fame"
+    ) {
+      const content = await getPublishedSection(section);
+
+      const entries = sectionEntries(
+        content,
+        section === "technology"
+          ? "products"
+          : "achievements"
+      );
+
+      authorized =
+        content?.enabled === true &&
+        entries.some(entry => entry.imagePath === path);
+    }
 
     if (!authorized) return unavailable();
 
