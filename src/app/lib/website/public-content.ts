@@ -12,9 +12,11 @@ import type { WebsiteSectionKey } from "./sections";
 export const getPublishedWebsiteContent = cache(
   async (section: WebsiteSectionKey): Promise<unknown | null> => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const key = process.env.SUPABASE_SECRET_KEY;
 
-    if (!url || !key) return null;
+    if (!url || !key) {
+      throw new Error("Website content configuration unavailable.");
+    }
 
     try {
       const db = createClient(url, key, {
@@ -39,11 +41,15 @@ export const getPublishedWebsiteContent = cache(
         .eq("section_key", section)
         .maybeSingle();
 
-      if (error || !data) return null;
+      if (error) {
+        throw new Error("Published website content unavailable.");
+      }
+
+      if (!data) return null;
 
       return data.content;
     } catch {
-      return null;
+      throw new Error("Published website content unavailable.");
     }
   }
 );
@@ -51,11 +57,11 @@ export const getPublishedWebsiteContent = cache(
 export async function getPublicHomepage(): Promise<HomepageContent> {
   const published = await getPublishedWebsiteContent("homepage");
 
-  if (!published) return { ...homepageDefaults };
+  if (published === null) return { ...homepageDefaults };
 
   try {
     return validateHomepage(published);
   } catch {
-    return { ...homepageDefaults };
+    throw new Error("Invalid published homepage content.");
   }
 }

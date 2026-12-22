@@ -15,17 +15,23 @@ export const getPublishedSection = cache(
   ): Promise<SectionContent | null> => {
     const content = await getPublishedWebsiteContent(section);
 
-    if (!content) return null;
+    if (content === null) return null;
 
-    try {
-      if (validateSectionContent(section, content)) {
-        return null;
-      }
-
-      return content as SectionContent;
-    } catch {
-      return null;
+    if (validateSectionContent(section, content)) {
+      throw new Error("Invalid published website section.");
     }
+
+    const validated = content as SectionContent;
+
+    const sanitized: SectionContent = {};
+
+    for (const [key, value] of Object.entries(validated)) {
+      sanitized[key] = Array.isArray(value)
+        ? value.filter(entry => entry.visible === true)
+        : value;
+    }
+
+    return sanitized;
   }
 );
 

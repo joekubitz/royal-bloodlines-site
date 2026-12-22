@@ -125,8 +125,10 @@ export const getPublishedPeople = cache(
     const content =
       await getPublishedWebsiteContent(section);
 
+    if (content === null) return null;
+
     if (!content || typeof content !== "object") {
-      return null;
+      throw new Error("Invalid published people content.");
     }
 
     const profiles = (
@@ -138,14 +140,14 @@ export const getPublishedPeople = cache(
       profiles.length > 200 ||
       !profiles.every((p) => validProfile(p, section))
     ) {
-      return null;
+      throw new Error("Invalid published people content.");
     }
 
     if (
       section === "leadership" &&
       profiles.length !== 1
     ) {
-      return null;
+      throw new Error("Invalid published people content.");
     }
 
     const ids = new Set<string>();
@@ -156,7 +158,7 @@ export const getPublishedPeople = cache(
         ids.has(profile.id) ||
         slugs.has(profile.slug)
       ) {
-        return null;
+        throw new Error("Invalid published people content.");
       }
 
       ids.add(profile.id);

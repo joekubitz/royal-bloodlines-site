@@ -18,15 +18,22 @@ export async function GET(
     );
   }
 
-  const content = await getPublishedSection(section);
+  const headers = {
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+  };
 
-  return NextResponse.json(
-    { content },
-    {
-      headers: {
-        "Cache-Control": "no-store",
-        "X-Content-Type-Options": "nosniff",
-      },
-    }
-  );
+  try {
+    const content = await getPublishedSection(section);
+
+    return NextResponse.json(
+      { content },
+      { headers }
+    );
+  } catch {
+    return NextResponse.json(
+      { error: "Website content temporarily unavailable." },
+      { status: 503, headers }
+    );
+  }
 }
