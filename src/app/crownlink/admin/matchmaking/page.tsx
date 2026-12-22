@@ -1,3 +1,4 @@
+import "../battle-operations.css";
 import PublishLarkSchedule from "./PublishLarkSchedule";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -476,6 +477,7 @@ export default async function CrownLinkMatchmakingAdminPage() {
 
   return (
     <main
+      className="rb-battle-operations rb-operations-matchmaking"
       style={{
         minHeight: "100vh",
         background:

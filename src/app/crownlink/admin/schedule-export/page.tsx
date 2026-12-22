@@ -1,3 +1,4 @@
+import "../battle-operations.css";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/supabase/server";
@@ -238,6 +239,7 @@ export default async function CrownLinkScheduleExportPage({
 
   return (
     <main
+      className="rb-battle-operations rb-operations-schedule-export"
       style={{
         minHeight: "100vh",
         color: "#f7f1e8",

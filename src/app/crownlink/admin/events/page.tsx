@@ -1,3 +1,4 @@
+import "../battle-operations.css";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/supabase/server";
@@ -230,6 +231,7 @@ export default async function CrownLinkEventsAdminPage() {
 
   return (
     <main
+      className="rb-battle-operations rb-operations-events"
       style={{
         minHeight: "100vh",
         color: "#f7f1e8",

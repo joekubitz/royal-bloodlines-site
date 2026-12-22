@@ -42,6 +42,30 @@ export function getPlatformNavigation(
   const operations: PlatformNavItem[] = [];
   const administration: PlatformNavItem[] = [];
   const account: PlatformNavItem[] = [];
+  const battleOperations: PlatformNavItem[] = access.isAdmin
+    ? [
+        {
+          label: "Events",
+          href: "/bloodline-arena/admin/events",
+          icon: "calendar",
+        },
+        {
+          label: "Matchmaking",
+          href: "/bloodline-arena/admin/matchmaking",
+          icon: "swords",
+        },
+        {
+          label: "Battles",
+          href: "/bloodline-arena/admin/battles",
+          icon: "swords",
+        },
+        {
+          label: "Schedule Export",
+          href: "/bloodline-arena/admin/schedule-export",
+          icon: "calendar",
+        },
+      ]
+    : [];
 
   if (access.hasBattleAccess) {
     workspace.push({
@@ -128,6 +152,7 @@ export function getPlatformNavigation(
 
   return [
     { label: "Workspace", items: workspace },
+    { label: "Battle Operations", items: battleOperations },
     { label: "Tools", items: operations },
     { label: "Administration", items: administration },
     { label: "Account", items: account },

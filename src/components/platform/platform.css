@@ -712,3 +712,48 @@ body:has(.rb-platform) .rb2-shared-footer {
     min-height: 90px;
   }
 }
+
+/* Expandable workspace navigation */
+
+.rb-platform-nav-group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--platform-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rb-platform-nav-group-toggle:hover {
+  color: var(--platform-text);
+  background: var(--platform-surface-hover);
+}
+
+.rb-platform-group-chevron {
+  display: inline-flex;
+  transition: transform .15s ease;
+}
+
+.rb-platform-group-chevron.is-expanded {
+  transform: rotate(90deg);
+}
+
+.rb-platform.is-collapsed
+.rb-platform-sidebar
+.rb-platform-nav-group-toggle {
+  display: none;
+}
+
+.rb-platform-nav-group {
+  margin-bottom: 16px;
+}

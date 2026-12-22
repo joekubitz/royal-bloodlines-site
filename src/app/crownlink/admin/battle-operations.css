@@ -1,0 +1,81 @@
+
+/* Royals Bloodline 2.0 — Battle Operations */
+
+.rb-battle-operations {
+  min-width: 0;
+  min-height: calc(100dvh - 70px) !important;
+  padding: clamp(18px, 3vw, 32px) !important;
+  background: #09090b !important;
+  color: #f4f4f5 !important;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.rb-battle-operations > div {
+  max-width: 1440px !important;
+  min-width: 0;
+}
+
+.rb-battle-operations section,
+.rb-battle-operations article {
+  border-radius: 12px !important;
+  border-color: #29292f !important;
+  background: #151518 !important;
+  box-shadow: none !important;
+  min-width: 0;
+}
+
+.rb-battle-operations h1 {
+  font-size: clamp(26px, 3vw, 34px) !important;
+  font-weight: 700 !important;
+  letter-spacing: -.035em !important;
+}
+
+.rb-battle-operations h2 {
+  font-weight: 700 !important;
+  letter-spacing: -.02em !important;
+}
+
+.rb-battle-operations h3 {
+  font-weight: 650 !important;
+}
+
+.rb-battle-operations input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.rb-battle-operations select,
+.rb-battle-operations textarea {
+  max-width: 100%;
+  min-height: 40px;
+  border-radius: 8px !important;
+  border-color: #34343b !important;
+  background: #101013 !important;
+  color: #f4f4f5 !important;
+  font-size: 13px !important;
+}
+
+.rb-battle-operations button {
+  border-radius: 8px !important;
+}
+
+.rb-battle-operations table {
+  border-collapse: collapse;
+}
+
+.rb-battle-operations th {
+  color: #a1a1aa;
+  font-weight: 600;
+}
+
+.rb-battle-operations :focus-visible {
+  outline: 2px solid #d4a853;
+  outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+  .rb-battle-operations {
+    padding: 16px !important;
+  }
+
+  .rb-battle-operations section,
+  .rb-battle-operations article {
+    max-width: 100%;
+  }
+}

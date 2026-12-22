@@ -56,6 +56,8 @@ export default function PlatformShell({
     readSidebarPreference,
     serverSidebarPreference
   );
+  const [groupOverrides, setGroupOverrides] =
+    useState<Record<string, boolean>>({});
   const [accountOpen, setAccountOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState("");
@@ -100,31 +102,80 @@ export default function PlatformShell({
   function navigation(mobile = false) {
     return (
       <nav aria-label="Platform navigation" className="rb-platform-nav">
-        {groups.map((group) => (
-          <div className="rb-platform-nav-group" key={group.label}>
-            <div className="rb-platform-nav-label">{group.label}</div>
+        {groups.map((group) => {
+          const expandable = group.label !== "Workspace";
+          const activeGroup = group.items.some(
+            (item) => item.href === current?.href
+          );
+          const expanded =
+            !expandable ||
+            (groupOverrides[group.label] ??
+              (activeGroup || group.label === "Battle Operations"));
 
-            {group.items.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                prefetch={false}
-                title={item.label}
-                aria-current={current?.href === item.href ? "page" : undefined}
-                className={
-                  "rb-platform-nav-link" +
-                  (current?.href === item.href ? " is-active" : "")
-                }
-                onClick={() => {
-                  if (mobile) drawer.current?.close();
-                }}
-              >
-                <PlatformIcon name={item.icon}/>
-                <span>{item.label}</span>
-              </Link>
-            ))}
-          </div>
-        ))}
+          const showItems =
+            expanded || (!mobile && collapsed);
+
+          return (
+            <div
+              className="rb-platform-nav-group"
+              key={group.label}
+            >
+              {expandable ? (
+                <button
+                  type="button"
+                  className="rb-platform-nav-group-toggle"
+                  aria-expanded={showItems}
+                  onClick={() =>
+                    setGroupOverrides((previous) => ({
+                      ...previous,
+                      [group.label]: !expanded,
+                    }))
+                  }
+                >
+                  <span>{group.label}</span>
+                  <span
+                    className={
+                      "rb-platform-group-chevron" +
+                      (expanded ? " is-expanded" : "")
+                    }
+                  >
+                    <PlatformIcon name="chevron" size={13}/>
+                  </span>
+                </button>
+              ) : (
+                <div className="rb-platform-nav-label">
+                  {group.label}
+                </div>
+              )}
+
+              {showItems && group.items.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  prefetch={false}
+                  title={item.label}
+                  aria-current={
+                    current?.href === item.href
+                      ? "page"
+                      : undefined
+                  }
+                  className={
+                    "rb-platform-nav-link" +
+                    (current?.href === item.href
+                      ? " is-active"
+                      : "")
+                  }
+                  onClick={() => {
+                    if (mobile) drawer.current?.close();
+                  }}
+                >
+                  <PlatformIcon name={item.icon}/>
+                  <span>{item.label}</span>
+                </Link>
+              ))}
+            </div>
+          );
+        })}
       </nav>
     );
   }
