@@ -1,3 +1,4 @@
+import AgentProfileView from "@/app/agents/[slug]/AgentProfileView";
 import ApplicationView from "@/app/apply/ApplicationView";
 import PreviewSiteShell from "./PreviewSiteShell";
 
@@ -47,6 +48,7 @@ export default async function PreviewFrame({
   searchParams: Promise<{
     section?: string;
     mode?: string;
+    profile?: string;
   }>;
 }) {
   const context = await getWebsiteAdminContext();
@@ -447,7 +449,37 @@ export default async function PreviewFrame({
 
           <PreviewSiteShell {...shellProps}>
             {section === "agents" && (
-              <AgentsView initialAgents={agents} />
+              params.profile
+                ? (() => {
+                    const profile = profiles?.find(
+                      item => item.slug === params.profile
+                    );
+
+                    if (!profile) {
+                      return (
+                        <main style={{ padding: 48 }}>
+                          <h1>Profile unavailable</h1>
+                          <p>This profile is not visible in the selected preview.</p>
+                        </main>
+                      );
+                    }
+
+                    return (
+                      <AgentProfileView
+                        preview
+                        agent={{
+                          slug: profile.slug,
+                          name: profile.name,
+                          title: profile.title,
+                          bio_short: profile.shortBio,
+                          bio: profile.bio,
+                          join_link: profile.joinLink,
+                          image: imageResolver(profile) || null,
+                        }}
+                      />
+                    );
+                  })()
+                : <AgentsView initialAgents={agents} />
             )}
 
             {section === "recruiters" && (
