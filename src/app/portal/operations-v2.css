@@ -1,0 +1,191 @@
+.rb-operations-workspace {
+  --ops-gold: #d4a853;
+  --ops-border: #29292f;
+  --ops-surface: #151518;
+  --ops-muted: #a1a1aa;
+  width: 100%;
+  min-width: 0;
+  min-height: 100dvh;
+  padding: clamp(18px, 3vw, 32px);
+  background: #09090b;
+  color: #f4f4f5;
+  font-family: Arial, Helvetica, sans-serif;
+  container-type: inline-size;
+}
+
+.rb-operations-container {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.rb-operations-header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 28px;
+  border: 1px solid #4b292e;
+  border-radius: 15px;
+  background: linear-gradient(
+    115deg,
+    #321219,
+    #171318 58%,
+    #111114
+  );
+}
+
+.rb-operations-header::after {
+  content: "♛";
+  position: absolute;
+  right: 28px;
+  bottom: -55px;
+  font-size: 210px;
+  line-height: 1;
+  color: rgba(212,168,83,.065);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.rb-operations-title {
+  margin-top: 10px;
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 750;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+
+.rb-operations-header p {
+  max-width: 760px;
+}
+
+.rb-operations-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.rb-operations-metric,
+.rb-operations-panel {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--ops-border);
+  border-radius: 14px;
+  background: var(--ops-surface);
+}
+
+.rb-operations-metric {
+  overflow-wrap: anywhere;
+}
+
+.rb-operations-metric > p:last-child {
+  color: var(--ops-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-operations-history-card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--ops-border);
+  border-radius: 10px;
+  background: #101013;
+  overflow-wrap: anywhere;
+}
+
+.rb-operations-management {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.rb-operations-control {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--ops-border);
+  border-radius: 12px;
+  background: #101013;
+  overflow-wrap: anywhere;
+}
+
+.rb-operations-workspace h2 {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -.02em;
+}
+
+.rb-operations-workspace input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+.rb-operations-workspace select,
+.rb-operations-workspace textarea {
+  min-width: 0;
+  max-width: 100%;
+  border-color: #34343b;
+  border-radius: 8px;
+  background-color: #101013;
+  color: #f4f4f5;
+  color-scheme: dark;
+}
+
+.rb-operations-workspace input[type="checkbox"],
+.rb-operations-workspace input[type="radio"] {
+  accent-color: var(--ops-gold);
+}
+
+.rb-operations-workspace .text-amber-400 {
+  color: var(--ops-gold);
+}
+
+.rb-operations-workspace button {
+  max-width: 100%;
+  transition: background-color 150ms,
+              border-color 150ms;
+}
+
+.rb-operations-workspace button:disabled {
+  cursor: not-allowed;
+}
+
+.rb-operations-workspace :focus-visible {
+  outline: 2px solid var(--ops-gold);
+  outline-offset: 3px;
+}
+
+@container (max-width: 950px) {
+  .rb-operations-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .rb-operations-workspace {
+    padding: 16px;
+  }
+
+  .rb-operations-container {
+    gap: 16px;
+  }
+
+  .rb-operations-header,
+  .rb-operations-panel,
+  .rb-operations-metric {
+    padding: 18px;
+  }
+
+  .rb-operations-control {
+    padding: 12px;
+  }
+
+  .rb-operations-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-operations-workspace * {
+    transition: none !important;
+  }
+}

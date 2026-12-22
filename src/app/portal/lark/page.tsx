@@ -1,3 +1,5 @@
+import PlatformWorkspace from "@/components/platform/PlatformWorkspace";
+import "../operations-v2.css";
 import NewCreatorConfiguration from "./NewCreatorConfiguration";
 import MonitoringConfiguration from "./MonitoringConfiguration";
 import BattleConfiguration from "./BattleConfiguration";
@@ -51,14 +53,13 @@ const features = [
 
 const panel = {
   padding: 22,
-  borderRadius: 20,
-  border: "1px solid rgba(201,151,50,0.16)",
-  background:
-    "linear-gradient(145deg, rgba(18,15,15,0.94), rgba(5,5,5,0.98))",
+  borderRadius: 14,
+  border: "1px solid #29292f",
+  background: "#151518",
 };
 
 const muted = {
-  color: "rgba(247,241,232,0.55)",
+  color: "#a1a1aa",
   fontSize: 12,
   lineHeight: 1.6,
 };
@@ -137,23 +138,13 @@ export default async function LarkIntegrationPage() {
   ];
 
   return (
-    <main style={{
-      minHeight: "100vh",
-      padding: "30px 20px 70px",
-      color: "#f7f1e8",
-      background:
-        "radial-gradient(circle at 14% 7%, rgba(88,7,12,0.42), transparent 35%), #050505",
-    }}>
-      <div style={{
-        maxWidth: 1100,
-        margin: "0 auto",
-        display: "grid",
-        gap: 22,
-      }}>
+    <PlatformWorkspace>
+    <main className="rb-operations-workspace rb-lark-workspace">
+      <div className="rb-operations-container">
 
-        <header>
+        <header className="rb-operations-header">
           <Link href="/portal"
-            style={{ color: "#d9b15c", fontSize: 12 }}>
+            style={{ color: "#d4a853", fontSize: 12 }}>
             ← Member Portal
           </Link>
 
@@ -162,15 +153,15 @@ export default async function LarkIntegrationPage() {
             fontSize: 10,
             letterSpacing: 2.5,
             fontWeight: 900,
-            marginTop: 24,
+            marginTop: 16,
           }}>
             ROYALS BLOODLINE ADMINISTRATION
           </p>
 
           <h1 style={{
-            fontSize: "clamp(30px,5vw,46px)",
+            fontSize: "clamp(26px,3vw,36px)",
             margin: "6px 0",
-            fontWeight: 950,
+            fontWeight: 750,
           }}>
             Lark Integration Center
           </h1>
@@ -223,7 +214,7 @@ export default async function LarkIntegrationPage() {
         <section style={{
           display: "grid",
           gridTemplateColumns:
-            "repeat(auto-fit,minmax(145px,1fr))",
+            "repeat(auto-fit,minmax(155px,1fr))",
           gap: 12,
         }}>
           {stats.map(stat => (
@@ -231,8 +222,8 @@ export default async function LarkIntegrationPage() {
               <div style={muted}>{stat.title}</div>
               <div style={{
                 fontSize: 32,
-                color: "#d9b15c",
-                fontWeight: 950,
+                color: "#d4a853",
+                fontWeight: 750,
                 marginTop: 8,
               }}>
                 {stat.value ?? "—"}
@@ -257,7 +248,7 @@ export default async function LarkIntegrationPage() {
                 alignItems: "center",
                 gap: 14,
                 padding: "18px 0",
-                borderTop: "1px solid rgba(201,151,50,0.10)",
+                borderTop: "1px solid #29292f",
               }}>
                 <span style={{ fontSize: 23 }}>
                   {feature.icon}
@@ -302,19 +293,34 @@ export default async function LarkIntegrationPage() {
             Integration Management
           </h2>
 
-          <AccountLinking />
 
-          <GroupManagement />
+          <div className="rb-operations-management">
+            <div className="rb-operations-control">
+              <AccountLinking />
+            </div>
+            <div className="rb-operations-control">
+              <GroupManagement />
+            </div>
+            <div className="rb-operations-control">
+              <TestMessaging />
+            </div>
+            <div className="rb-operations-control">
+              <ReportSchedule />
+            </div>
+            <div className="rb-operations-control">
+              <ReportConfiguration />
+            </div>
+            <div className="rb-operations-control">
+              <BattleConfiguration />
+            </div>
+            <div className="rb-operations-control">
+              <MonitoringConfiguration />
+            </div>
+            <div className="rb-operations-control">
+              <NewCreatorConfiguration />
+            </div>
+          </div>
 
-          <TestMessaging />
-
-          <ReportSchedule />
-
-          <ReportConfiguration />
-
-      <BattleConfiguration />
-      <MonitoringConfiguration />
-      <NewCreatorConfiguration />
         </section>
 
         <section style={panel}>
@@ -331,7 +337,7 @@ export default async function LarkIntegrationPage() {
           ) : (
             history.data.map(item => (
               <div key={item.id} style={{
-                borderTop: "1px solid rgba(201,151,50,0.10)",
+                borderTop: "1px solid #29292f",
                 padding: "16px 0",
               }}>
                 <strong>{item.title}</strong>
@@ -357,5 +363,6 @@ export default async function LarkIntegrationPage() {
 
       </div>
     </main>
+    </PlatformWorkspace>
   );
 }

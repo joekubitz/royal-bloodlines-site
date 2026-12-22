@@ -110,8 +110,7 @@
   min-width: 0;
 }
 
-.rb-flyer-workspace input:not([type="range"])
-  :not([type="color"]) {
+.rb-flyer-workspace input:not([type="range"]):not([type="color"]) {
   max-width: 100%;
 }
 

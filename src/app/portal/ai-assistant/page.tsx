@@ -1,3 +1,5 @@
+import PlatformWorkspace from "@/components/platform/PlatformWorkspace";
+import "../operations-v2.css";
 import BackstageManager from "@/app/lib/ai-assistant/backstage-manager";
 import ScheduleManager from "@/app/lib/ai-assistant/schedule-manager";
 import TaskManager from "@/app/lib/ai-assistant/task-manager";
@@ -60,39 +62,28 @@ export default async function AIAssistantPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-neutral-950 text-white p-5 md:p-10">
-      <div className="max-w-7xl mx-auto space-y-8">
+    <PlatformWorkspace>
+    <main className="rb-operations-workspace rb-assistant-workspace">
+      <div className="rb-operations-container">
         <Link href="/portal" className="text-sm text-neutral-400">
           ← Return to portal
         </Link>
 
-        <header className="rounded-3xl border border-amber-900/60 bg-gradient-to-br from-red-950 to-neutral-950 p-8">
+        <header className="rb-operations-header">
           <p className="text-xs tracking-widest text-amber-400">
             ROYALS BLOODLINE · ADMINISTRATION
           </p>
-          <h1 className="text-3xl md:text-5xl font-bold mt-3">
-            AI Assistant Center
+          <h1 className="rb-operations-title">
+            Royal Assist — AI Assistant Center
           </h1>
           <p className="text-neutral-400 mt-3">
             Automation reports, operational history and Lark delivery.
           </p>
         </header>
 
-          <LiveBrowserOverview />
-
-          <TaskManager />
-          <ScheduleManager />
-        <BackstageManager />
-
-        {error && (
-          <p className="text-red-400">
-            Unable to load execution history.
-          </p>
-        )}
-
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <section className="rb-operations-metrics">
           {cards.map(([label, value]) => (
-            <div key={label} className="rounded-2xl border border-neutral-800 bg-neutral-900 p-5">
+            <div key={label} className="rb-operations-metric">
               <p className="text-sm text-neutral-400">{label}</p>
               <p className="text-2xl font-bold text-amber-400 mt-2 capitalize">
                 {String(value).replaceAll("_", " ")}
@@ -106,7 +97,22 @@ export default async function AIAssistantPage() {
           Costs and outcomes are provider-reported.
         </p>
 
-        <section className="rounded-2xl border border-neutral-800 bg-neutral-900 p-6">
+
+          <LiveBrowserOverview />
+
+          <TaskManager />
+          <ScheduleManager />
+        <BackstageManager />
+
+        {error && (
+          <p className="text-red-400">
+            Unable to load execution history.
+          </p>
+        )}
+
+
+
+        <section className="rb-operations-panel">
           <h2 className="text-xl font-semibold mb-4">
             Assistant capabilities
           </h2>
@@ -118,7 +124,7 @@ export default async function AIAssistantPage() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-neutral-800 bg-neutral-900 p-6">
+        <section className="rb-operations-panel">
           <h2 className="text-xl font-semibold mb-5">
             Execution history
           </h2>
@@ -131,7 +137,7 @@ export default async function AIAssistantPage() {
 
           <div className="space-y-4">
             {runs.map(run => (
-              <article key={run.id} className="rounded-xl border border-neutral-800 p-4">
+              <article key={run.id} className="rb-operations-history-card">
                 <div className="flex flex-wrap justify-between gap-3">
                   <h3 className="font-semibold capitalize">
                     {String(run.task_type).replaceAll("_", " ")}
@@ -175,5 +181,6 @@ export default async function AIAssistantPage() {
         </section>
       </div>
     </main>
+    </PlatformWorkspace>
   );
 }
