@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import "./login-v2.css";
 import { useState } from "react";
 import { createClient } from "../supabase/client";
 import { useRouter } from "next/navigation";
@@ -140,7 +141,27 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-black px-6 py-16 text-white">
+    <main className="rb-login-v2">
+      <aside className="rb-login-brand">
+        <div className="rb-login-brand-name">
+          <span>♛</span>
+          ROYALS BLOODLINE
+        </div>
+
+        <div className="rb-login-brand-content">
+          <p>THE ROYALS NETWORK</p>
+          <h2>Your crown.<br />Your journey.</h2>
+          <div className="rb-login-brand-line" />
+          <p className="rb-login-brand-description">
+            One connected platform. Endless opportunities to grow.
+          </p>
+        </div>
+
+        <div className="rb-login-brand-footer">
+          ROYALS BLOODLINE PLATFORM
+        </div>
+      </aside>
+
       <div className="mx-auto max-w-md">
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-8 shadow-2xl">
 

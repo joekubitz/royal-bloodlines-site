@@ -1,0 +1,115 @@
+.rb-login-v2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 760px;
+  background: #09090b;
+  color: #f4f4f5;
+}
+
+.rb-login-brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: clamp(32px, 5vw, 80px);
+  border-right: 1px solid #302329;
+  background:
+    radial-gradient(
+      ellipse at 15% 15%,
+      rgba(101, 27, 38, .6),
+      transparent 65%
+    ),
+    linear-gradient(145deg, #230e15, #0d0b0e);
+}
+
+.rb-login-brand-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #d4a853;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+
+.rb-login-brand-name span {
+  font-size: 32px;
+}
+
+.rb-login-brand-content {
+  position: relative;
+  z-index: 1;
+}
+
+.rb-login-brand-content > p:first-child {
+  color: #d4a853;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .25em;
+}
+
+.rb-login-brand-content h2 {
+  margin: 22px 0;
+  font-size: clamp(44px, 5vw, 76px);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -.045em;
+}
+
+.rb-login-brand-line {
+  width: 54px;
+  height: 3px;
+  margin: 24px 0;
+  background: #d4a853;
+}
+
+.rb-login-brand-description {
+  max-width: 350px;
+  color: #b8adb2;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.rb-login-brand-footer {
+  color: #8e8087;
+  font-size: 10px;
+  letter-spacing: .2em;
+}
+
+.rb-login-v2 > div:not(.pointer-events-none) {
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 540px;
+  padding: 40px 28px;
+}
+
+.rb-login-v2 > .pointer-events-none {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .rb-login-v2 {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .rb-login-brand {
+    min-height: 230px;
+    padding: 28px;
+    border-right: 0;
+    border-bottom: 1px solid #302329;
+  }
+
+  .rb-login-brand-content h2 {
+    font-size: 36px;
+    margin: 16px 0;
+  }
+
+  .rb-login-brand-description,
+  .rb-login-brand-footer,
+  .rb-login-brand-line {
+    display: none;
+  }
+}
