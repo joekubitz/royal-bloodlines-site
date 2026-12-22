@@ -33,6 +33,13 @@ export default async function EditAgentPage({
     redirect("/login");
   }
 
+  const { data: isAdmin, error: roleError } =
+    await supabase.rpc("website_is_admin");
+
+  if (roleError || isAdmin !== true) {
+    redirect("/bloodline-arena");
+  }
+
   const { id } = await params;
   const agentId = Number(id);
 

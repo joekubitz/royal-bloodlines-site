@@ -14,6 +14,13 @@ export default async function NewAgentPage() {
     redirect("/login");
   }
 
+  const { data: isAdmin, error: roleError } =
+    await supabase.rpc("website_is_admin");
+
+  if (roleError || isAdmin !== true) {
+    redirect("/bloodline-arena");
+  }
+
   const { data: lastAgent } = await supabase
     .from("agents")
     .select("sort_order")
