@@ -1,6 +1,7 @@
 
 "use client";
 
+import "../../academy/academy-v2.css";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -247,16 +248,16 @@ export default function AcademyAdminPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#09090d] px-4 py-10 text-white">
-      <div className="mx-auto max-w-6xl space-y-8">
+    <main className="rb-academy-v2">
+      <div className="rb-academy-container">
 
         {/* Header */}
-        <header className="rounded-2xl border border-amber-500/20 bg-gradient-to-r from-[#300b16] to-[#111015] p-8">
-          <p className="text-sm font-semibold uppercase tracking-widest text-amber-400">
+        <header className="rb-academy-header">
+          <p className="rb-academy-eyebrow">
             Royals Bloodline
           </p>
 
-          <h1 className="mt-2 text-3xl font-bold">
+          <h1 className="rb-academy-title">
             👑 Royals Academy
           </h1>
 
@@ -290,10 +291,10 @@ export default function AcademyAdminPage() {
             Loading Royals Academy...
           </p>
         ) : (
-          <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
+          <div className="rb-academy-admin-grid">
 
             {/* Create Class */}
-            <section className="rounded-2xl border border-white/10 bg-[#15151b] p-6">
+            <section className="rb-academy-panel">
               <h2 className="mb-6 text-xl font-semibold">
                 Create New Class
               </h2>
@@ -506,7 +507,7 @@ export default function AcademyAdminPage() {
             </section>
 
             {/* Scheduled Classes */}
-            <section className="rounded-2xl border border-white/10 bg-[#15151b] p-6">
+            <section className="rb-academy-panel">
               <div className="mb-5 flex items-center justify-between gap-3">
                 <h2 className="text-xl font-semibold">
                   Scheduled Classes
@@ -532,7 +533,7 @@ export default function AcademyAdminPage() {
                     return (
                       <article
                         key={item.id}
-                        className="rounded-xl border border-white/10 bg-black/30 p-4"
+                        className="rb-academy-scheduled-card"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <h3 className="font-semibold">

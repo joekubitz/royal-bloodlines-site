@@ -1,6 +1,7 @@
 
 "use client";
 
+import "./academy-v2.css";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -188,15 +189,15 @@ export default function RoyalsAcademyPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#09090d] px-4 py-10 text-white">
-      <div className="mx-auto max-w-6xl space-y-8">
+    <main className="rb-academy-v2">
+      <div className="rb-academy-container">
         {/* Academy Header */}
-        <header className="rounded-2xl border border-amber-500/20 bg-gradient-to-r from-[#300b16] to-[#111015] p-8">
-          <p className="text-sm font-semibold uppercase tracking-widest text-amber-400">
+        <header className="rb-academy-header">
+          <p className="rb-academy-eyebrow">
             Royals Bloodline
           </p>
 
-          <h1 className="mt-2 text-3xl font-bold">
+          <h1 className="rb-academy-title">
             👑 Royals Academy
           </h1>
 
@@ -269,7 +270,7 @@ export default function RoyalsAcademyPage() {
               </p>
             </div>
           ) : (
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <div className="rb-academy-class-grid">
               {classes.map((academyClass) => {
                 const isRegistered = registeredIds.includes(
                   academyClass.id
@@ -308,7 +309,7 @@ export default function RoyalsAcademyPage() {
                 return (
                   <article
                     key={academyClass.id}
-                    className="flex flex-col rounded-2xl border border-white/10 bg-[#15151b] p-6"
+                    className="rb-academy-class-card"
                   >
                     {/* Class Badges */}
                     <div className="flex flex-wrap gap-2">
@@ -485,7 +486,7 @@ Date.now() <
             href="/crownlink"
             className="text-sm text-gray-400 transition hover:text-amber-400"
           >
-            ← Back to Crown Link
+            ← Back to Bloodline Arena
           </Link>
         </div>
       </div>
