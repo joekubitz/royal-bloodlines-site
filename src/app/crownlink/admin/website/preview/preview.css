@@ -181,6 +181,7 @@
 }
 
 .wp-device-space {
+  overflow: hidden;
   position: relative;
   margin: 0 auto;
   flex-shrink: 0;

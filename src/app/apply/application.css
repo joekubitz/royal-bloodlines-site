@@ -413,3 +413,9 @@
   color: #d4af37;
   font-size: 13px;
 }
+
+
+/* Preserve hidden application stages in script-free previews. */
+#royals-agent-application [data-application-step][hidden] {
+  display: none !important;
+}

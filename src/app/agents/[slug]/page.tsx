@@ -1,7 +1,7 @@
 import AgentProfileView from "./AgentProfileView";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createClient } from "../../supabase/server";
+import { createAdminClient } from "@/app/supabase/admin";
 import TrackedJoinButton from "./TrackedJoinButton";
 import "../agents.css";
 import {
@@ -44,15 +44,19 @@ export default async function AgentProfile({ params }: PageProps) {
       title: profile.title,
     };
   } else {
-    const supabase = await createClient();
+    const supabase = createAdminClient();
 
     const { data, error } = await supabase
       .from("agents")
       .select("id, slug, name, bio_short, bio, join_link, image")
       .eq("slug", slug)
-      .single();
+      .maybeSingle();
 
-    if (error || !data) notFound();
+    if (error) {
+      throw new Error("Agent profile unavailable.");
+    }
+
+    if (!data) notFound();
 
     agent = data;
   }

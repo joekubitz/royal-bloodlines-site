@@ -216,6 +216,12 @@ export default function ApplicationView({
         >
           <AgentApplicationWizard status={status} />
 
+          {previewContent !== undefined && (
+            <p className="rbaw-note">
+              Read-only preview of the first application stage.
+              Application submission is disabled.
+            </p>
+          )}
           <section data-application-step="0">
 {/* Section 1 */}
           <SectionTitle text="Section 1: Basic Information" />
@@ -237,7 +243,7 @@ export default function ApplicationView({
 
 
 </section>
-<section data-application-step="1">
+<section data-application-step="1" hidden={previewContent !== undefined}>
 {/* Section 2 */}
           <SectionTitle text="Section 2: TikTok Experience & Background" />
 
@@ -291,7 +297,7 @@ export default function ApplicationView({
 
 
 </section>
-<section data-application-step="2">
+<section data-application-step="2" hidden={previewContent !== undefined}>
 {/* Section 3 */}
           <SectionTitle text="Section 3: Recruiting Ability (MOST IMPORTANT)" />
 
@@ -362,7 +368,7 @@ export default function ApplicationView({
 
 
 </section>
-<section data-application-step="3">
+<section data-application-step="3" hidden={previewContent !== undefined}>
 {/* Section 4 */}
           <SectionTitle text="Section 4: Activity & Commitment" />
 
@@ -397,7 +403,7 @@ export default function ApplicationView({
 
 
 </section>
-<section data-application-step="4">
+<section data-application-step="4" hidden={previewContent !== undefined}>
 {/* Section 5 */}
           <SectionTitle text="Section 5: Character & Fit" />
 
@@ -418,7 +424,7 @@ export default function ApplicationView({
 
 
 </section>
-<section data-application-step="5">
+<section data-application-step="5" hidden={previewContent !== undefined}>
 {/* Section 6 */}
           <SectionTitle text="Section 6: Agreement (Required)" />
 

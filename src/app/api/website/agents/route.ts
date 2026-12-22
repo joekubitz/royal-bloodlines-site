@@ -35,7 +35,7 @@ export async function GET() {
     }
 
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const key = process.env.SUPABASE_SECRET_KEY;
 
     if (!url || !key) {
       return reply({ error: "Directory unavailable." }, 503);
@@ -45,6 +45,7 @@ export async function GET() {
       auth: {
         persistSession: false,
         autoRefreshToken: false,
+        detectSessionInUrl: false,
       },
     });
 

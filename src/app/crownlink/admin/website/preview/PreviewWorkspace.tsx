@@ -182,6 +182,7 @@ export default function PreviewWorkspace() {
             onChange={event => {
               setProfile("");
               setFrameError("");
+              setLoadedFrame("");
               setSection(
                 event.target.value as WebsiteSectionKey
               );
@@ -203,6 +204,7 @@ export default function PreviewWorkspace() {
               disabled={profilesLoading}
               onChange={event => {
                 setFrameError("");
+                if (profile !== event.target.value) setLoadedFrame("");
                 setProfile(event.target.value);
               }}
             >
@@ -233,6 +235,9 @@ export default function PreviewWorkspace() {
                 onClick={() => {
                   setProfile("");
                   setFrameError("");
+                  if (mode !== value || profile) {
+                    setLoadedFrame("");
+                  }
                   setMode(value);
                 }}
               >
