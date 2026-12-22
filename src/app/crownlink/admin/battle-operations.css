@@ -79,3 +79,120 @@
     max-width: 100%;
   }
 }
+
+
+/* Platform 2.0 — workflow disclosures */
+
+.rb-operation-disclosure {
+  margin-bottom: 24px;
+  overflow: hidden;
+  border: 1px solid #303036;
+  border-radius: 12px;
+  background: #151518;
+}
+
+.rb-operation-disclosure > summary,
+.rb-operation-event-details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.rb-operation-disclosure > summary::-webkit-details-marker,
+.rb-operation-event-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.rb-operation-disclosure > summary:hover,
+.rb-operation-event-details > summary:hover {
+  background: #1c1c21;
+}
+
+.rb-operation-summary-copy {
+  display: grid;
+  gap: 6px;
+}
+
+.rb-operation-summary-copy strong {
+  color: #f4f4f5;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.rb-operation-summary-copy small {
+  color: #a1a1aa;
+  font-size: 12px;
+}
+
+.rb-operation-summary-action {
+  flex-shrink: 0;
+  padding: 10px 15px;
+  border: 1px solid #d4a853;
+  border-radius: 8px;
+  background: #d4a853;
+  color: #09090b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.rb-operation-disclosure-body {
+  padding: 20px;
+  border-top: 1px solid #303036;
+}
+
+.rb-operation-event-details {
+  border-top: 1px solid #303036;
+}
+
+.rb-operation-event-details > summary {
+  color: #d4a853;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rb-operation-expand {
+  font-size: 20px;
+  transition: transform .15s ease;
+}
+
+.rb-operation-event-details[open]
+  > summary .rb-operation-expand {
+  transform: rotate(45deg);
+}
+
+.rb-operations-matchmaking p {
+  line-height: 1.65;
+}
+
+.rb-operations-matchmaking h1 {
+  font-size: clamp(28px, 3vw, 36px) !important;
+  letter-spacing: -.035em !important;
+}
+
+.rb-operations-schedule-export form button[type="submit"] {
+  background: #d4a853 !important;
+  color: #09090b !important;
+  border: 1px solid #d4a853 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 600px) {
+  .rb-operation-disclosure > summary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .rb-operation-summary-action {
+    width: 100%;
+    text-align: center;
+  }
+
+  .rb-operation-disclosure-body {
+    padding: 12px;
+  }
+}

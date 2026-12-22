@@ -370,7 +370,20 @@ export default async function CrownLinkAdminBattlesPage({
           selectedEventId={selectedEventId}
         />
 
-        <ScoreImportPanel />
+        <details className="rb-operation-disclosure">
+          <summary>
+            <span className="rb-operation-summary-copy">
+              <strong>Import Battle Scores</strong>
+              <small>Upload and review spreadsheet results</small>
+            </span>
+            <span className="rb-operation-summary-action">
+              Upload Scores
+            </span>
+          </summary>
+          <div className="rb-operation-disclosure-body">
+            <ScoreImportPanel />
+          </div>
+        </details>
 
         {/* SECTION HEADER */}
         <div

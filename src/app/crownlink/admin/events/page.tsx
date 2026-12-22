@@ -378,36 +378,20 @@ export default async function CrownLinkEventsAdminPage() {
         </section>
 
         {/* CREATE EVENT */}
-        <section
-          style={{
-            padding: 22,
-            borderRadius: 20,
-            border:
-              "1px solid rgba(201,151,50,0.14)",
-            background:
-              "linear-gradient(145deg, rgba(20,16,16,0.94), rgba(5,5,5,0.97))",
-            boxShadow:
-              "0 18px 40px rgba(0,0,0,0.28)",
-            marginBottom: 30,
-          }}
-        >
-          <SectionHeading
-            eyebrow="Event Setup"
-            title="Create Event"
-            description="Start a new Bloodline Arena battle event."
-          />
-
-          <div
-            style={{
-              marginTop: 16,
-              paddingTop: 16,
-              borderTop:
-                "1px solid rgba(201,151,50,0.08)",
-            }}
-          >
+        <details className="rb-operation-disclosure">
+          <summary>
+            <span className="rb-operation-summary-copy">
+              <strong>Create Event</strong>
+              <small>Set up a new Bloodline Arena event</small>
+            </span>
+            <span className="rb-operation-summary-action">
+              + New Event
+            </span>
+          </summary>
+          <div className="rb-operation-disclosure-body">
             <AddEventForm />
           </div>
-        </section>
+        </details>
 
         {/* CURRENT EVENTS HEADER */}
         <div
@@ -720,7 +704,12 @@ export default async function CrownLinkEventsAdminPage() {
                     </div>
                   </div>
 
-                  {/* EVENT CONFIGURATION */}
+                  <details className="rb-operation-event-details">
+                    <summary>
+                      <span>Manage event details</span>
+                      <span className="rb-operation-expand">+</span>
+                    </summary>
+                    {/* EVENT CONFIGURATION */}
                   <div
                     style={{
                       padding: 22,
@@ -1291,6 +1280,7 @@ export default async function CrownLinkEventsAdminPage() {
                       </div>
                     )}
                   </div>
+                </details>
                 </article>
               );
             })}
