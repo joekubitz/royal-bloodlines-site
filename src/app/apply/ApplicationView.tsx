@@ -439,7 +439,8 @@ export default function ApplicationView({
 </section>
 <button
             type="submit"
-            disabled={status === "submitting"}
+            hidden={previewContent !== undefined}
+            disabled={previewContent !== undefined || status === "submitting"}
             style={{
               padding: "12px 16px",
               borderRadius: 14,
