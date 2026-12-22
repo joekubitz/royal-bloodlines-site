@@ -1,5 +1,6 @@
 import { validatePublication } from "@/app/lib/website/publication-validation";
 import { applicationPublishingEnabled } from "@/app/lib/website/publication-lock";
+import { createWebsitePublishingClient } from "@/app/lib/website/publishing-server";
 import { isPeopleSection } from "@/app/lib/website/people";
 import { loadPeopleDefaults } from "@/app/lib/website/people-server";
 
@@ -183,6 +184,27 @@ export async function POST(request: Request) {
       return respond({ error: "Invalid request." }, 400);
     }
 
+    const allowedFields = new Set([
+      "action",
+      "section",
+      "expectedRevision",
+      "expectedVersion",
+      "restoreVersion",
+      "notes",
+      "confirmed",
+    ]);
+
+    if (
+      Object.keys(body).some(
+        key => !allowedFields.has(key)
+      )
+    ) {
+      return respond(
+        { error: "Unsupported publication field." },
+        400
+      );
+    }
+
     const {
       action,
       section,
@@ -270,7 +292,9 @@ export async function POST(request: Request) {
         return respond({ error: validation }, 422);
       }
 
-      result = await db.rpc("website_publish_draft", {
+      result = await createWebsitePublishingClient().rpc(
+        "website_publish_draft", {
+        p_actor: context.user.id,
         p_section_key: section,
         p_expected_revision: expectedRevision,
         p_expected_version: expectedVersion,
@@ -319,7 +343,9 @@ export async function POST(request: Request) {
         return respond({ error: validation }, 422);
       }
 
-      result = await db.rpc("website_restore_version", {
+      result = await createWebsitePublishingClient().rpc(
+        "website_restore_version", {
+        p_actor: context.user.id,
         p_section_key: section,
         p_restore_version: restoreVersion,
         p_expected_version: expectedVersion,
