@@ -30,3 +30,5 @@ export default async function HallOfFame() {
   const content = await getPublishedSection("hall-of-fame");
   return <HallOfFameView content={content} />;
 }
+
+export const dynamic = "force-dynamic";
