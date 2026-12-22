@@ -1,5 +1,6 @@
 "use client";
 
+import "../../flyers/flyers-v2.css";
 import { useEffect, useState } from "react";
 
 const presets = [
@@ -144,9 +145,9 @@ export default function AIArtwork({
   }
 
   return (
-    <section className="space-y-5 rounded-2xl border border-amber-500/30 bg-zinc-950 p-5">
+    <section className="space-y-5 rb-flyer-panel p-5">
       <div>
-        <p className="text-xs font-bold uppercase tracking-widest text-amber-400">
+        <p className="rb-flyer-eyebrow">
           AI Creative Studio
         </p>
 
@@ -209,7 +210,7 @@ export default function AIArtwork({
         </p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="rb-flyer-artwork-grid">
         <div className="space-y-4">
           <label className="block space-y-2">
             <span className="text-sm font-semibold">

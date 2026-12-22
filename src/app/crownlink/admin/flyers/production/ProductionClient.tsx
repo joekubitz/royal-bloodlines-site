@@ -1,5 +1,6 @@
 "use client";
 
+import "../../../flyers/flyers-v2.css";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import JSZip from "jszip";
@@ -232,7 +233,7 @@ export default function ProductionClient() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 p-4 text-white">
+    <main className="rb-flyer-workspace space-y-6">
       <Link
         href="/bloodline-arena/admin/flyers"
         className="text-sm text-amber-400"
@@ -290,7 +291,7 @@ export default function ProductionClient() {
       </section>
 
       {eventId && (
-        <section className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-zinc-950 p-4">
+        <section className="flex items-center justify-between gap-4 rb-flyer-panel p-4">
           <div>
             <p className="font-bold">Automatic Flyer Generation</p>
             <p className="mt-1 text-xs text-zinc-400">
@@ -315,7 +316,7 @@ export default function ProductionClient() {
           ["Ready", ready.length, "text-green-400"],
           ["Needs Attention", matches.length - ready.length, "text-amber-400"]
         ].map(([label, count, color]) => (
-          <div key={label} className="rounded-2xl border border-white/10 bg-zinc-950 p-4">
+          <div key={label} className="rb-flyer-panel p-4">
             <p className="text-xs text-zinc-400">{label}</p>
             <p className={`mt-2 text-3xl font-black ${color}`}>{count}</p>
           </div>
@@ -342,7 +343,7 @@ export default function ProductionClient() {
       {error && <p className="whitespace-pre-wrap text-sm text-red-400">{error}</p>}
 
       {preview && (
-        <section className="space-y-4 rounded-2xl border border-amber-500/30 bg-zinc-950 p-5">
+        <section className="space-y-4 rb-flyer-panel p-5">
           <h2 className="text-xl font-bold">Generated Flyer</h2>
           <img
             src={preview.url}
@@ -362,7 +363,7 @@ export default function ProductionClient() {
         {matches.map(match => (
           <article
             key={match.id}
-            className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-zinc-950 p-4"
+            className="flex flex-wrap items-center justify-between gap-4 rb-flyer-panel p-4"
           >
             <div>
               <p className="font-bold">

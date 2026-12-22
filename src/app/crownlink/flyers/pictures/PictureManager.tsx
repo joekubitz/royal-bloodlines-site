@@ -1,5 +1,6 @@
 "use client";
 
+import "../flyers-v2.css";
 import { useEffect, useState } from "react";
 import PictureUpload from "./PictureUpload";
 
@@ -111,14 +112,14 @@ export default function PictureManager({ role }: { role: string }) {
           ["Pictures Ready", complete, "text-green-400"],
           ["Missing Pictures", creators.length - complete, "text-amber-400"]
         ].map(([label, value, color]) => (
-          <div key={label} className="rounded-2xl border border-white/10 bg-zinc-950 p-4">
+          <div key={label} className="rb-flyer-panel p-4">
             <p className="text-xs text-zinc-400">{label}</p>
             <p className={`mt-2 text-3xl font-black ${color}`}>{value}</p>
           </div>
         ))}
       </section>
 
-      <section className="rounded-2xl border border-white/10 bg-zinc-950 p-4">
+      <section className="rb-flyer-panel p-4">
         <div className="flex justify-between text-sm">
           <span>Picture Submission Progress</span>
           <span>{creators.length ? Math.round(complete / creators.length * 100) : 0}%</span>

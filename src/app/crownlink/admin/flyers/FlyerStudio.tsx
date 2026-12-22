@@ -1,5 +1,6 @@
 "use client";
 
+import "../../flyers/flyers-v2.css";
 import AIArtwork from "./AIArtwork";
 import { detectTextAreas } from "@/app/lib/flyers/detect-text";
 import { detectPortraitAreas } from "@/app/lib/flyers/detect-layout";
@@ -339,9 +340,9 @@ export default function FlyerStudio() {
   }
 
   return (
-    <main className="mx-auto max-w-[1600px] space-y-6 px-4 py-6 text-white">
-      <section className="mb-6 rounded-xl border border-amber-500/20 bg-amber-500/5 p-5">
-        <div className="text-xs font-bold uppercase tracking-widest text-amber-400">
+    <main className="rb-flyer-workspace space-y-6">
+      <section className="rb-flyer-intro">
+        <div className="rb-flyer-eyebrow">
           Cross-Agency Battles
         </div>
         <h2 className="mt-2 text-xl font-bold text-white">
@@ -356,7 +357,7 @@ export default function FlyerStudio() {
         </p>
       </section>
 
-      <header className="flex flex-wrap items-center justify-between gap-4">
+      <header className="rb-flyer-header">
         <div>
           <a
             href="/bloodline-arena/admin"
@@ -401,10 +402,10 @@ export default function FlyerStudio() {
         </div>
       )}
 
-      <section className="rounded-2xl border border-amber-500/20 bg-zinc-950 p-4">
+      <section className="rb-flyer-panel p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-amber-400">
+            <p className="rb-flyer-eyebrow">
               Smart Template Detection
             </p>
             <p className="mt-1 text-sm text-zinc-400">
@@ -441,11 +442,11 @@ export default function FlyerStudio() {
         }}
       />
 
-      <div className="grid items-start gap-4 xl:grid-cols-[240px_minmax(0,1fr)_280px]">
+      <div className="rb-flyer-editor-grid">
 
-        <aside className="space-y-5 rounded-2xl border border-white/10 bg-zinc-950 p-4">
+        <aside className="space-y-5 rb-flyer-panel p-4">
           <section className="space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-amber-400">
+            <h2 className="rb-flyer-eyebrow">
               Artwork
             </h2>
 
@@ -476,7 +477,7 @@ export default function FlyerStudio() {
           </section>
 
           <section className="space-y-2 border-t border-white/10 pt-4">
-            <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-amber-400">
+            <h2 className="mb-3 rb-flyer-eyebrow">
               Design Layers
             </h2>
 
@@ -499,7 +500,7 @@ export default function FlyerStudio() {
           </section>
         </aside>
 
-        <section className="min-w-0 rounded-2xl border border-white/10 bg-zinc-950 p-4">
+        <section className="min-w-0 rb-flyer-panel p-4">
           <div className="mb-4 flex items-center justify-between">
             <span className="text-sm font-semibold">Design Canvas</span>
             <span className="text-xs text-zinc-500">1080 × 1080</span>
@@ -622,9 +623,9 @@ export default function FlyerStudio() {
           </p>
         </section>
 
-        <aside className="space-y-5 rounded-2xl border border-white/10 bg-zinc-950 p-4">
+        <aside className="space-y-5 rb-flyer-panel p-4">
           <section className="space-y-4">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-amber-400">
+            <h2 className="rb-flyer-eyebrow">
               Layer Properties
             </h2>
 
@@ -643,9 +644,9 @@ export default function FlyerStudio() {
             </div>
 
             {isPhoto(selected) && (
-              <section className="space-y-4 rounded-xl border border-white/10 bg-black/30 p-3">
+              <section className="space-y-4 rb-flyer-inset p-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-amber-400">
+                  <h3 className="rb-flyer-eyebrow">
                     Photo Positioning
                   </h3>
 
@@ -811,7 +812,7 @@ export default function FlyerStudio() {
           </section>
 
           <section className="space-y-2 border-t border-white/10 pt-4">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-amber-400">
+            <h2 className="rb-flyer-eyebrow">
               Automatic Fields
             </h2>
 
@@ -838,7 +839,7 @@ export default function FlyerStudio() {
       />
 
       {preview && (
-        <section className="space-y-4 rounded-2xl border border-amber-500/20 bg-zinc-950 p-5">
+        <section className="space-y-4 rb-flyer-panel p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-xl font-bold">Rendered Flyer</h2>

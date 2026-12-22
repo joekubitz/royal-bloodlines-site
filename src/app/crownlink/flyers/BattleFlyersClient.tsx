@@ -1,5 +1,6 @@
 "use client";
 
+import "./flyers-v2.css";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 

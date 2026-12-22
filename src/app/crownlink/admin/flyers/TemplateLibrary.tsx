@@ -1,5 +1,6 @@
 "use client";
 
+import "../../flyers/flyers-v2.css";
 import { useEffect, useState } from "react";
 import type { FlyerLayout } from "@/app/lib/flyers/flyer-layout";
 
@@ -178,7 +179,7 @@ export default function TemplateLibrary({
   const active = templates.find(t => t.id === selected);
 
   return (
-    <section className="space-y-5 rounded-2xl border border-amber-500/20 bg-zinc-950 p-5">
+    <section className="space-y-5 rb-flyer-panel p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold">Template Library</h2>
@@ -196,7 +197,7 @@ export default function TemplateLibrary({
         </button>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="rb-flyer-library-grid">
         <div className="space-y-3">
           <input
             className={field}

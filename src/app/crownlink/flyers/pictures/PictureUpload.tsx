@@ -1,5 +1,6 @@
 "use client";
 
+import "../flyers-v2.css";
 import { useState } from "react";
 
 export default function PictureUpload({
