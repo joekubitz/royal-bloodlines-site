@@ -1,0 +1,338 @@
+.rb-creator-dashboard {
+  --creator-gold: #d4a853;
+  --creator-surface: #151518;
+  --creator-border: #29292f;
+  --creator-muted: #a1a1aa;
+  width: 100%;
+  min-width: 0;
+  color: #f4f4f5;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.rb-creator-content {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 32px);
+}
+
+.rb-creator-dashboard a {
+  text-decoration: none;
+}
+
+.rb-creator-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.rb-creator-eyebrow {
+  color: var(--creator-gold);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.rb-creator-heading h1 {
+  font-size: clamp(26px, 4vw, 36px);
+  font-weight: 750;
+  letter-spacing: -1.2px;
+  line-height: 1.2;
+  margin: 9px 0;
+  overflow-wrap: anywhere;
+}
+
+.rb-creator-muted {
+  color: var(--creator-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.rb-creator-notification,
+.rb-creator-primary,
+.rb-creator-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 11px 15px;
+  min-height: 42px;
+  border: 1px solid var(--creator-border);
+  border-radius: 9px;
+  color: #f4f4f5;
+  background: #19191d;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.rb-creator-notification svg,
+.rb-creator-primary svg {
+  width: 17px;
+  height: 17px;
+}
+
+.rb-creator-notification span {
+  background: #651b26;
+  color: #fff;
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-size: 10px;
+}
+
+.rb-creator-welcome {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(24px, 4vw, 38px);
+  margin-bottom: 22px;
+  border: 1px solid #4b292e;
+  border-radius: 14px;
+  background:
+    radial-gradient(
+      ellipse at 0% 0%,
+      rgba(101, 27, 38, .5),
+      transparent 70%
+    ),
+    linear-gradient(120deg, #211216, #141216);
+}
+
+.rb-creator-welcome > div {
+  position: relative;
+  z-index: 1;
+  max-width: 650px;
+}
+
+.rb-creator-welcome h2 {
+  margin: 12px 0;
+  font-size: clamp(23px, 3vw, 31px);
+  font-weight: 750;
+  letter-spacing: -.7px;
+}
+
+.rb-creator-welcome > div > p:not(.rb-creator-eyebrow) {
+  color: #bdb5b9;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.rb-creator-welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 23px;
+}
+
+.rb-creator-primary {
+  background: var(--creator-gold);
+  border-color: var(--creator-gold);
+  color: #09090b;
+}
+
+.rb-creator-primary:hover {
+  background: #e6bd71;
+}
+
+.rb-creator-secondary:hover,
+.rb-creator-notification:hover {
+  border-color: var(--creator-gold);
+}
+
+.rb-creator-watermark {
+  position: absolute;
+  right: 24px;
+  bottom: -75px;
+  font-size: 270px;
+  line-height: 1;
+  color: rgba(212,168,83,.065);
+  pointer-events: none;
+}
+
+.rb-creator-profile {
+  padding: 22px !important;
+  background: var(--creator-surface) !important;
+  border: 1px solid var(--creator-border) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+
+.rb-creator-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--creator-border);
+  border-radius: 10px;
+  background: #111114;
+}
+
+.rb-creator-stat > p {
+  color: var(--creator-muted);
+  font-size: 10px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.rb-creator-stat strong {
+  font-size: 21px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.rb-creator-stat.is-featured strong {
+  color: var(--creator-gold);
+}
+
+.rb-creator-stat small {
+  color: var(--creator-muted);
+  font-size: 11px;
+}
+
+.rb-creator-quick-actions {
+  margin-top: 24px;
+}
+
+.rb-creator-quick-actions > div:last-child {
+  display: grid !important;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(240px, 100%), 1fr)) !important;
+  gap: 12px !important;
+}
+
+.rb-creator-action {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 19px;
+  border: 1px solid var(--creator-border);
+  border-radius: 12px;
+  background: var(--creator-surface);
+  color: #f4f4f5;
+  transition: border-color .15s, background .15s;
+}
+
+.rb-creator-action:hover {
+  border-color: #8c713e;
+  background: #1c1b1e;
+}
+
+.rb-creator-action.is-warning {
+  border-color: rgba(239,68,68,.35);
+}
+
+.rb-creator-action-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.rb-creator-action-icon {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  border: 1px solid rgba(212,168,83,.13);
+  border-radius: 9px;
+  background: rgba(212,168,83,.08);
+  color: var(--creator-gold);
+}
+
+.rb-creator-action-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.rb-creator-action-eyebrow {
+  color: var(--creator-muted);
+  font-size: 9px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+}
+
+.rb-creator-action h3 {
+  margin: 7px 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.rb-creator-action-description {
+  flex: 1;
+  color: var(--creator-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.rb-creator-action-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 15px;
+  margin-top: 16px;
+  border-top: 1px solid var(--creator-border);
+  color: var(--creator-gold);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.rb-creator-action-footer svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.rb-creator-unread,
+.rb-creator-warning {
+  background: rgba(239,68,68,.10);
+  color: #fca5a5;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.rb-creator-dashboard a:focus-visible {
+  outline: 2px solid var(--creator-gold);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .rb-creator-content {
+    padding: 15px;
+  }
+
+  .rb-creator-welcome {
+    padding: 22px;
+  }
+
+  .rb-creator-profile {
+    padding: 15px !important;
+  }
+
+  .rb-creator-watermark {
+    font-size: 180px;
+    bottom: -40px;
+    right: 0;
+  }
+
+  .rb-creator-welcome-actions > a {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-creator-dashboard * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

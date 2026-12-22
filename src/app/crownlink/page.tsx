@@ -1,3 +1,5 @@
+import PlatformIcon from "@/components/platform/PlatformIcon";
+import "./creator-dashboard.css";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -357,277 +359,70 @@ export default async function CrownLinkPage() {
     `notification-${latestUnreadNotification?.id || "none"}-${unreadNotificationCount}`;
 
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        color: "#f7f1e8",
+    <main className="rb-creator-dashboard">
+      <div className="rb-creator-content">
 
-        background: `
-          radial-gradient(
-            circle at 14% 7%,
-            rgba(88, 7, 12, 0.42),
-            transparent 30%
-          ),
-          radial-gradient(
-            circle at 88% 26%,
-            rgba(116, 22, 0, 0.10),
-            transparent 30%
-          ),
-          radial-gradient(
-            circle at 50% 100%,
-            rgba(66, 5, 9, 0.15),
-            transparent 38%
-          ),
-          linear-gradient(
-            180deg,
-            #080808 0%,
-            #040404 46%,
-            #010101 100%
-          )
-        `,
-
-        padding:
-          "30px 20px 70px",
-
-        overflowX:
-          "hidden",
-      }}
-    >
-      <div
-        style={{
-          width: "100%",
-          maxWidth: 1100,
-          margin: "0 auto",
-        }}
-      >
-        {/* HERO */}
-        <section
-          style={{
-            position:
-              "relative",
-
-            overflow:
-              "hidden",
-
-            padding:
-              "24px 28px",
-
-            borderRadius:
-              28,
-
-            border:
-              "1px solid rgba(201,151,50,0.22)",
-
-            background: `
-              linear-gradient(
-                130deg,
-                rgba(45, 5, 9, 0.92),
-                rgba(13, 10, 10, 0.94) 48%,
-                rgba(3, 3, 3, 0.98)
-              )
-            `,
-
-            boxShadow:
-              "0 30px 70px rgba(0,0,0,0.58), 0 0 55px rgba(88,7,12,0.12)",
-
-            marginBottom:
-              22,
-          }}
-        >
-          <div
-            style={{
-              position:
-                "absolute",
-              width: 360,
-              height: 360,
-              borderRadius:
-                "50%",
-              background:
-                "rgba(116,8,15,0.18)",
-              filter:
-                "blur(95px)",
-              left: -120,
-              top: -170,
-              pointerEvents:
-                "none",
-            }}
-          />
-
-          <div
-            style={{
-              position:
-                "absolute",
-              width: 230,
-              height: 230,
-              borderRadius:
-                "50%",
-              background:
-                "rgba(232,111,0,0.07)",
-              filter:
-                "blur(75px)",
-              right: -50,
-              bottom: -110,
-              pointerEvents:
-                "none",
-            }}
-          />
-
-          <div
-            style={{
-              position:
-                "relative",
-              zIndex: 2,
-            }}
-          >
-            <div
-              style={{
-                display:
-                  "inline-flex",
-                alignItems:
-                  "center",
-                gap: 9,
-                padding:
-                  "7px 11px",
-                borderRadius:
-                  999,
-                border:
-                  "1px solid rgba(201,151,50,0.25)",
-                background:
-                  "rgba(201,151,50,0.06)",
-                marginBottom:
-                  16,
-              }}
-            >
-              <span
-                style={{
-                  width: 7,
-                  height: 7,
-                  borderRadius:
-                    "50%",
-                  background:
-                    "#c99732",
-                  boxShadow:
-                    "0 0 12px rgba(201,151,50,0.55)",
-                }}
-              />
-
-              <span
-                style={{
-                  fontSize: 9,
-                  letterSpacing:
-                    2.4,
-                  fontWeight:
-                    950,
-                  color:
-                    "#d9b15c",
-                  textTransform:
-                    "uppercase",
-                }}
-              >
-                Royals Bloodline ·
-                Bloodline Arena
-              </span>
-            </div>
-
-            <p
-              style={{
-                margin: 0,
-                color:
-                  "#c99732",
-                fontSize: 9,
-                fontWeight:
-                  950,
-                letterSpacing:
-                  3,
-                textTransform:
-                  "uppercase",
-              }}
-            >
-              The Battle Network
+        <header className="rb-creator-heading">
+          <div>
+            <p className="rb-creator-eyebrow">
+              ROYALS BLOODLINE / BLOODLINE ARENA
             </p>
-
-            <h1
-              style={{
-                margin:
-                  "8px 0 0",
-
-                fontSize:
-                  "clamp(36px,5vw,54px)",
-
-                lineHeight:
-                  0.9,
-
-                fontWeight:
-                  950,
-
-                letterSpacing:
-                  -3,
-
-                textTransform:
-                  "uppercase",
-
-                color:
-                  "#f9f4ed",
-
-                textShadow:
-                  "0 4px 30px rgba(0,0,0,0.55)",
-              }}
-            >
-              Bloodline
-              <br />
-
-              <span
-                style={{
-                  color:
-                    "#e86f00",
-
-                  textShadow:
-                    "0 0 24px rgba(232,111,0,0.13)",
-                }}
-              >
-                Arena
-              </span>
+            <h1>
+              Welcome back, {profile?.display_name?.trim() || profile?.tiktok_username || "Creator"}.
             </h1>
-
-            <div
-              style={{
-                width: 72,
-                height: 3,
-
-                marginTop:
-                  12,
-
-                background:
-                  "linear-gradient(90deg, #e86f00, #c99732, transparent)",
-
-                boxShadow:
-                  "0 0 12px rgba(232,111,0,0.28)",
-              }}
-            />
-
-            <p
-              style={{
-                margin:
-                  "10px 0 0",
-
-                color:
-                  "rgba(247,241,232,0.5)",
-
-                fontSize:
-                  14,
-
-                fontWeight:
-                  700,
-              }}
-            >
-              Connect. Match.
-              Battle.
+            <p className="rb-creator-muted">
+              Your crown. Your journey.
             </p>
           </div>
+
+          <Link
+            href="/bloodline-arena/notifications"
+            className="rb-creator-notification"
+          >
+            <PlatformIcon name="bell" />
+            Notifications
+            {unreadNotificationCount > 0 && (
+              <span>{unreadNotificationCount}</span>
+            )}
+          </Link>
+        </header>
+
+        <section className="rb-creator-welcome">
+          <div>
+            <p className="rb-creator-eyebrow">YOUR BATTLE NETWORK</p>
+            <h2>
+              {signupSuspended
+                ? "Stay connected."
+                : "Ready for your next battle?"}
+            </h2>
+            <p>
+              {signupSuspended
+                ? "Your signup access is currently suspended. You can still explore upcoming events."
+                : "Discover upcoming events, connect with the network and compete."}
+            </p>
+            <div className="rb-creator-welcome-actions">
+              <Link
+                href="/bloodline-arena/events"
+                className="rb-creator-primary"
+              >
+                <PlatformIcon name="calendar" />
+                Explore events
+              </Link>
+              <Link
+                href="/bloodline-arena/battles"
+                className="rb-creator-secondary"
+              >
+                My battles
+              </Link>
+            </div>
+          </div>
+          <span className="rb-creator-watermark" aria-hidden="true">
+            ♛
+          </span>
         </section>
 
         {/* CREATOR PROFILE */}
-        <section
+        <section className="rb-creator-profile"
           style={{
             padding: 28,
 
@@ -1952,7 +1747,7 @@ export default async function CrownLinkPage() {
         </DismissibleDashboardAlert>
 
         {/* QUICK ACTIONS */}
-        <section>
+        <section className="rb-creator-quick-actions">
           <div
             style={{
               marginBottom:
@@ -2106,6 +1901,16 @@ export default async function CrownLinkPage() {
               }
             />
 
+            <ActionCard
+              number="FLYERS"
+              eyebrow="Promotional tools"
+              title="Battle Flyers"
+              description="Access your personalized battle flyers and promotional artwork."
+              action="View My Flyers"
+              href="/bloodline-arena/flyers"
+              symbol="▧"
+            />
+
             {userRole.role === "creator" && (
               <ActionCard
                 number="06"
@@ -2244,65 +2049,10 @@ function ProfileStat({
   featured?: boolean;
 }) {
   return (
-    <div
-      style={{
-        padding:
-          20,
-
-        borderRadius:
-          19,
-
-        border:
-          featured
-            ? "1px solid rgba(201,151,50,0.25)"
-            : "1px solid rgba(255,255,255,0.06)",
-
-        background:
-          "linear-gradient(145deg, rgba(14,14,14,0.94), rgba(5,5,5,0.96))",
-      }}
-    >
-      <p
-        style={
-          eyebrowStyle
-        }
-      >
-        {eyebrow}
-      </p>
-
-      <p
-        style={{
-          margin:
-            "9px 0 0",
-
-          color:
-            featured
-              ? "#d9b15c"
-              : "#f9f4ed",
-
-          fontSize:
-            20,
-
-          fontWeight:
-            950,
-        }}
-      >
-        {value}
-      </p>
-
-      <p
-        style={{
-          margin:
-            "6px 0 0",
-
-          color:
-            "rgba(247,241,232,0.32)",
-
-          fontSize:
-            9,
-        }}
-      >
-        {label}
-      </p>
+    <div className={`rb-creator-stat ${featured ? "is-featured" : ""}`}>
+      <p>{eyebrow}</p>
+      <strong>{value}</strong>
+      <small>{label}</small>
     </div>
   );
 }
@@ -2330,211 +2080,54 @@ function ActionCard({
   notificationCount?: number;
   warning?: boolean;
 }) {
+  const icon =
+    href.endsWith("/events") ? "calendar" :
+    href.endsWith("/matchmaking") ? "swords" :
+    href.endsWith("/battles") ? "swords" :
+    href.endsWith("/academy") ? "academy" :
+    href.endsWith("/support") ? "support" :
+    href.endsWith("/notifications") ? "bell" :
+    href.endsWith("/analytics") ? "analytics" :
+    href.endsWith("/flyers") ? "image" :
+    null;
+
   return (
     <Link
       href={href}
       prefetch={false}
-      style={{
-        position:
-          "relative",
-
-        padding:
-          22,
-
-        borderRadius:
-          22,
-
-        border:
-          warning
-            ? "1px solid rgba(239,68,68,0.28)"
-            : notificationCount >
-                0
-              ? "1px solid rgba(239,68,68,0.28)"
-              : "1px solid rgba(201,151,50,0.13)",
-
-        background:
-          warning
-            ? "linear-gradient(145deg, rgba(55,12,14,0.74), rgba(5,5,5,0.96))"
-            : "linear-gradient(145deg, rgba(18,15,15,0.92), rgba(5,5,5,0.96))",
-
-        color:
-          "#f7f1e8",
-
-        textDecoration:
-          "none",
-
-        minHeight:
-          230,
-      }}
+      data-action={number}
+      className={[
+        "rb-creator-action",
+        featured ? "is-featured" : "",
+        warning ? "is-warning" : "",
+      ].filter(Boolean).join(" ")}
     >
-      {notificationCount >
-        0 && (
-        <div
-          style={{
-            position:
-              "absolute",
+      <div className="rb-creator-action-top">
+        <span className="rb-creator-action-icon" aria-hidden="true">
+          {icon ? <PlatformIcon name={icon} /> : symbol}
+        </span>
 
-            right: 15,
-            top: 15,
+        {notificationCount > 0 && (
+          <span className="rb-creator-unread">
+            {notificationCount} unread
+          </span>
+        )}
 
-            minWidth:
-              24,
-
-            height:
-              24,
-
-            padding:
-              "0 7px",
-
-            borderRadius:
-              999,
-
-            background:
-              "#ef4444",
-
-            display:
-              "flex",
-
-            alignItems:
-              "center",
-
-            justifyContent:
-              "center",
-
-            fontSize:
-              9,
-
-            fontWeight:
-              950,
-          }}
-        >
-          {
-            notificationCount
-          }
-        </div>
-      )}
-
-      {warning && (
-        <div
-          style={{
-            position:
-              "absolute",
-
-            right: 15,
-            top: 15,
-
-            padding:
-              "5px 8px",
-
-            borderRadius:
-              999,
-
-            border:
-              "1px solid rgba(239,68,68,0.25)",
-
-            background:
-              "rgba(239,68,68,0.10)",
-
-            color:
-              "#ff9a9a",
-
-            fontSize:
-              7,
-
-            fontWeight:
-              950,
-
-            textTransform:
-              "uppercase",
-          }}
-        >
-          Signup Suspended
-        </div>
-      )}
-
-      <p
-        style={
-          eyebrowStyle
-        }
-      >
-        {number} ·{" "}
-        {eyebrow}
-      </p>
-
-      <div
-        style={{
-          marginTop:
-            16,
-
-          fontSize:
-            22,
-
-          color:
-            warning
-              ? "#ef4444"
-              : featured
-                ? "#e86f00"
-                : "#d9b15c",
-        }}
-      >
-        {symbol}
+        {warning && (
+          <span className="rb-creator-warning">
+            Signup suspended
+          </span>
+        )}
       </div>
 
-      <h3
-        style={{
-          margin:
-            "30px 0 0",
+      <p className="rb-creator-action-eyebrow">{eyebrow}</p>
+      <h3>{title}</h3>
+      <p className="rb-creator-action-description">{description}</p>
 
-          fontSize:
-            20,
-
-          fontWeight:
-            950,
-        }}
-      >
-        {title}
-      </h3>
-
-      <p
-        style={{
-          margin:
-            "8px 0 0",
-
-          color:
-            "rgba(247,241,232,0.37)",
-
-          fontSize:
-            11,
-
-          lineHeight:
-            1.6,
-        }}
-      >
-        {description}
-      </p>
-
-      <p
-        style={{
-          margin:
-            "16px 0 0",
-
-          color:
-            warning
-              ? "#ff9a9a"
-              : "#d9b15c",
-
-          fontSize:
-            10,
-
-          fontWeight:
-            950,
-
-          textTransform:
-            "uppercase",
-        }}
-      >
-        {action} →
-      </p>
+      <div className="rb-creator-action-footer">
+        <span>{action}</span>
+        <PlatformIcon name="chevron" />
+      </div>
     </Link>
   );
 }
