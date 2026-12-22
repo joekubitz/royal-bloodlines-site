@@ -1,0 +1,135 @@
+import type { PlatformAccess } from "./access";
+
+export type PlatformIcon =
+  | "dashboard"
+  | "swords"
+  | "analytics"
+  | "messages"
+  | "academy"
+  | "image"
+  | "users"
+  | "globe"
+  | "bot"
+  | "settings"
+  | "bell"
+  | "support"
+  | "profile"
+  | "calendar"
+  | "logout";
+
+export type PlatformNavItem = {
+  label: string;
+  href: string;
+  icon: PlatformIcon;
+};
+
+export type PlatformNavGroup = {
+  label: string;
+  items: PlatformNavItem[];
+};
+
+export function getPlatformNavigation(
+  access: PlatformAccess
+): PlatformNavGroup[] {
+  const workspace: PlatformNavItem[] = [
+    {
+      label: "Overview",
+      href: "/portal",
+      icon: "dashboard",
+    },
+  ];
+
+  const operations: PlatformNavItem[] = [];
+  const administration: PlatformNavItem[] = [];
+  const account: PlatformNavItem[] = [];
+
+  if (access.hasBattleAccess) {
+    workspace.push({
+      label: "Bloodline Arena",
+      href: access.isAdmin
+        ? "/bloodline-arena/admin"
+        : access.isAgent
+          ? "/bloodline-arena/agent"
+          : "/bloodline-arena",
+      icon: "swords",
+    });
+  }
+
+  if (access.hasAnalyticsAccess) {
+    workspace.push({
+      label: "Backstage Analytics",
+      href: "/admin/analytics",
+      icon: "analytics",
+    });
+  }
+
+  if (access.hasMessagingAccess) {
+    workspace.push({
+      label: "Royals Connect",
+      href: "/portal/connect",
+      icon: "messages",
+    });
+  }
+
+  if (access.isAdmin || access.isCreator) {
+    operations.push({
+      label: "Royals Academy",
+      href: access.isAdmin
+        ? "/bloodline-arena/admin/academy"
+        : "/bloodline-arena/academy",
+      icon: "academy",
+    });
+  }
+
+  if (access.hasBattleAccess) {
+    operations.push({
+      label: "Battle Flyers",
+      href: "/bloodline-arena/flyers",
+      icon: "image",
+    });
+
+    account.push({
+      label: "Profile Picture",
+      href: "/bloodline-arena/profile/battle-picture",
+      icon: "profile",
+    });
+  }
+
+  if (access.isAdmin) {
+    operations.push({
+      label: "Flyer Studio",
+      href: "/bloodline-arena/admin/flyers",
+      icon: "image",
+    });
+
+    administration.push(
+      {
+        label: "Website Management",
+        href: "/bloodline-arena/admin/website",
+        icon: "globe",
+      },
+      {
+        label: "Legacy Website Admin",
+        href: "/dashboard",
+        icon: "settings",
+      },
+      {
+        label: "AI Assistant Center",
+        href: "/portal/ai-assistant",
+        icon: "bot",
+      },
+      {
+        label: "Lark Integration",
+        href: "/portal/lark",
+        icon: "messages",
+      }
+    );
+  }
+
+  return [
+    { label: "Workspace", items: workspace },
+    { label: "Tools", items: operations },
+    { label: "Administration", items: administration },
+    { label: "Account", items: account },
+  ].filter((group) => group.items.length > 0);
+}
