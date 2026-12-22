@@ -1,3 +1,4 @@
+import { hallOfFameMembers, legacyAchievementImage } from "@/app/lib/website/hall-of-fame-defaults";
 import {
   getPublishedSection,
   sectionText,
@@ -13,15 +14,7 @@ export const metadata = {
   description: "Celebrating exceptional creator milestones.",
 };
 
-const members = [
-  ["Camera Kings", "/camera-kings.jpg"],
-  ["WomanMarine1", "/womanmarine1.jpg"],
-  ["Jacob Noah Gaines", "/jacon-noah-gaines.jpg"],
-  ["Iaana Smalls", "/iaana-smalls.jpg"],
-  ["$DominicG", "/doninicg.jpg"],
-  ["Cheffi Minaj", "/cheffi-minaj.jpg"],
-  ["JR Neal", "/jr.jpg"],
-];
+
 
 
 export default function HallOfFameView({
@@ -37,11 +30,13 @@ export default function HallOfFameView({
         id: entry.id,
         name: entry.title,
         description: entry.description,
-        image: imageResolver(entry.imagePath),
+        image: entry.imagePath
+          ? imageResolver(entry.imagePath)
+          : legacyAchievementImage(entry.id),
         managed: true,
       }))
-    : members.map(([name, image]) => ({
-        id: name,
+    : hallOfFameMembers.map(({ id, name, image }) => ({
+        id,
         name,
         description: "1M Diamond Club",
         image,

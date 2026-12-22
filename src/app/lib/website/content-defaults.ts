@@ -1,3 +1,4 @@
+import { hallOfFameMembers } from "./hall-of-fame-defaults";
 import {
   emptyContent,
   type ContentEntry,
@@ -28,7 +29,9 @@ const defaults: Record<ContentSection, SectionContent> = {
     description:
       "Recognizing the achievements and milestones of Royals Bloodline creators.",
     enabled: true,
-    achievements: [],
+    achievements: hallOfFameMembers.map(member =>
+      entry(member.id, member.name, "1M Diamond Club")
+    ),
   },
 
   technology: {
