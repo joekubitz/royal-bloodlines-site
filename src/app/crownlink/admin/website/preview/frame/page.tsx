@@ -1,3 +1,5 @@
+import ApplicationView from "@/app/apply/ApplicationView";
+import PreviewSiteShell from "./PreviewSiteShell";
 
 import AgentsView from "@/app/agents/AgentsView";
 import RecruitersPageView from "@/app/recruiters/RecruitersPageView";
@@ -69,6 +71,150 @@ export default async function PreviewFrame({
     return <main>Invalid preview mode.</main>;
   }
 
+
+  let branding = await getPublishedSection("branding");
+  let brandingSource = "Current public branding";
+  let brandingDraft = false;
+
+  try {
+    if (mode === "draft") {
+      const draft = await context.db
+        .from("website_drafts")
+        .select("content,revision")
+        .eq("section_key", "branding")
+        .maybeSingle();
+
+      if (draft.error) {
+        throw new Error("Branding draft unavailable.");
+      }
+
+      if (draft.data) {
+        if (validateSectionContent("branding", draft.data.content)) {
+          throw new Error("Invalid branding draft.");
+        }
+
+        branding = draft.data.content as SectionContent;
+        brandingDraft = true;
+        brandingSource = `Saved branding draft · Revision ${draft.data.revision}`;
+      } else {
+        brandingSource = "No saved branding draft · Showing public branding";
+      }
+    }
+  } catch {
+    return <main>Branding preview unavailable.</main>;
+  }
+
+  const logoPath = typeof branding?.logoPath === "string"
+    ? branding.logoPath
+    : "";
+
+  let logoUrl = "";
+
+  if (logoPath) {
+    if (brandingDraft) {
+      const result = await context.db.storage
+        .from("website-assets")
+        .createSignedUrl(logoPath, 300);
+
+      if (result.error || !result.data?.signedUrl) {
+        return <main>Private branding image unavailable.</main>;
+      }
+
+      logoUrl = result.data.signedUrl;
+    } else {
+      logoUrl = "/api/website/assets?path=" +
+        encodeURIComponent(logoPath);
+    }
+  }
+
+  const paths: Record<string, string> = {
+    homepage: "/",
+    agents: "/agents",
+    recruiters: "/recruiters",
+    leadership: "/leadership",
+    "hall-of-fame": "/hall-of-fame",
+    technology: "/technology",
+    requirements: "/requirements",
+    recruitment: "/join",
+    application: "/apply",
+    branding: "/",
+  };
+
+  const shellProps = {
+    pathname: paths[section] ?? "/",
+    branding,
+    logoUrl,
+  };
+
+  if (section === "application" || section === "branding") {
+    try {
+      let source = brandingSource;
+      let application = await getPublishedSection("application");
+
+      if (section === "application") {
+        source = "Current public application";
+
+        if (mode === "draft") {
+          const draft = await context.db
+            .from("website_drafts")
+            .select("content,revision")
+            .eq("section_key", "application")
+            .maybeSingle();
+
+          if (draft.error) {
+            throw new Error("Application draft unavailable.");
+          }
+
+          if (draft.data) {
+            if (validateSectionContent("application", draft.data.content)) {
+              throw new Error("Invalid application draft.");
+            }
+
+            application = draft.data.content as SectionContent;
+            source = `Saved draft · Revision ${draft.data.revision}`;
+          } else {
+            source = "No saved draft · Showing public content";
+          }
+        }
+      }
+
+      return (
+        <>
+          <div style={{
+            padding: "10px 16px",
+            background: "#282116",
+            color: "#e4c681",
+            fontSize: 12,
+            textAlign: "center",
+          }}>
+            PRIVATE PREVIEW · {source}
+          </div>
+
+          {section === "application" && (
+            <div style={{
+              padding: 12,
+              textAlign: "center",
+              background: "#18181b",
+              color: "#ddd",
+              fontSize: 12,
+            }}>
+              Read-only application preview. Submissions are disabled.
+            </div>
+          )}
+
+          <PreviewSiteShell {...shellProps}>
+            {section === "application" ? (
+              <ApplicationView previewContent={application} />
+            ) : (
+              <HomepageView content={await getPublicHomepage()} />
+            )}
+          </PreviewSiteShell>
+        </>
+      );
+    } catch {
+      return <main>Selected preview unavailable.</main>;
+    }
+  }
 
   if (
     isContentSection(section) &&
@@ -154,7 +300,7 @@ export default async function PreviewFrame({
             PRIVATE PREVIEW · {source}
           </div>
 
-          <div inert>
+          <PreviewSiteShell {...shellProps}>
             {section === "hall-of-fame" && (
               <HallOfFameView
                 content={content}
@@ -176,7 +322,7 @@ export default async function PreviewFrame({
             {section === "recruitment" && (
               <JoinPageView content={content} />
             )}
-          </div>
+          </PreviewSiteShell>
         </>
       );
     } catch {
@@ -299,7 +445,7 @@ export default async function PreviewFrame({
             PRIVATE PREVIEW · {source}
           </div>
 
-          <div inert>
+          <PreviewSiteShell {...shellProps}>
             {section === "agents" && (
               <AgentsView initialAgents={agents} />
             )}
@@ -326,7 +472,7 @@ export default async function PreviewFrame({
                   />
                 )
             )}
-          </div>
+          </PreviewSiteShell>
         </>
       );
     } catch {
@@ -383,9 +529,9 @@ export default async function PreviewFrame({
           PRIVATE PREVIEW · {source}
         </div>
 
-        <div inert>
+        <PreviewSiteShell {...shellProps}>
           <HomepageView content={content} />
-        </div>
+        </PreviewSiteShell>
       </>
     );
   } catch {

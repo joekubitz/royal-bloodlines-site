@@ -1,5 +1,7 @@
 "use client";
 
+import type { SectionContent } from "@/app/lib/website/content";
+
 import {
   usePublishedContent,
   contentText,
@@ -12,21 +14,36 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isPublicPage } from "./PublicNavigation";
 
-export default function PublicFooter() {
-  const pathname = usePathname();
+export default function PublicFooter({
+  preview,
+}: {
+  preview?: {
+    pathname: string;
+    branding: SectionContent | null;
+    logoUrl: string;
+  };
+} = {}) {
+  const currentPathname = usePathname();
+  const pathname = preview?.pathname ?? currentPathname;
 
-  const branding = usePublishedContent(
+  const liveBranding = usePublishedContent(
     "branding",
-    isPublicPage(pathname)
+    !preview && isPublicPage(pathname)
   );
+
+  const branding = preview
+    ? preview.branding
+    : liveBranding;
+
+
 
   const brandName = contentText(
     branding, "brandName", "Royals Bloodline"
   );
 
-  const logo = contentImage(
-    contentText(branding, "logoPath")
-  );
+  const logo = preview
+    ? preview.logoUrl
+    : contentImage(contentText(branding, "logoPath"));
 
   const socialLinks = contentEntries(
     branding, "socialLinks"

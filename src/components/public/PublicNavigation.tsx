@@ -1,5 +1,7 @@
 "use client";
 
+import type { SectionContent } from "@/app/lib/website/content";
+
 import {
   usePublishedContent,
   contentText,
@@ -66,13 +68,28 @@ export function isPublicPage(path: string) {
     || path.startsWith("/technology/");
 }
 
-export default function PublicNavigation() {
-  const pathname = usePathname();
+export default function PublicNavigation({
+  preview,
+}: {
+  preview?: {
+    pathname: string;
+    branding: SectionContent | null;
+    logoUrl: string;
+  };
+} = {}) {
+  const currentPathname = usePathname();
+  const pathname = preview?.pathname ?? currentPathname;
 
-  const branding = usePublishedContent(
+  const liveBranding = usePublishedContent(
     "branding",
-    isPublicPage(pathname)
+    !preview && isPublicPage(pathname)
   );
+
+  const branding = preview
+    ? preview.branding
+    : liveBranding;
+
+
 
   const brandName = contentText(
     branding, "brandName", "Royals Bloodline"
@@ -82,9 +99,9 @@ export default function PublicNavigation() {
     branding, "tagline", "Your Crown. Your Journey."
   );
 
-  const logo = contentImage(
-    contentText(branding, "logoPath")
-  );
+  const logo = preview
+    ? preview.logoUrl
+    : contentImage(contentText(branding, "logoPath"));
 
   const socialLinks = contentEntries(
     branding, "socialLinks"
