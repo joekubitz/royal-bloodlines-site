@@ -1,0 +1,311 @@
+.rb-admin-dashboard {
+  --admin-gold: #d4a853;
+  --admin-surface: #151518;
+  --admin-border: #29292e;
+  --admin-muted: #a1a1aa;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(18px, 3vw, 36px);
+  color: #f4f4f5;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.rb-admin-dashboard a {
+  text-decoration: none;
+}
+
+.rb-admin-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.rb-admin-eyebrow {
+  color: var(--admin-gold);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.rb-admin-heading h1 {
+  font-size: clamp(28px, 4vw, 38px);
+  font-weight: 750;
+  letter-spacing: -1.4px;
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+
+.rb-admin-muted,
+.rb-admin-section-heading p,
+.rb-admin-switch p {
+  color: var(--admin-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.rb-admin-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 17px;
+  border-radius: 9px;
+  background: var(--admin-gold);
+  color: #09090b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.rb-admin-primary:hover {
+  background: #e6bd71;
+}
+
+.rb-admin-primary svg {
+  width: 17px;
+  height: 17px;
+}
+
+.rb-admin-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.rb-admin-metric {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface);
+  border-radius: 13px;
+  color: #f4f4f5;
+}
+
+.rb-admin-metric-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: #bcbcc4;
+}
+
+.rb-admin-metric-top svg {
+  color: var(--admin-gold);
+  width: 19px;
+  height: 19px;
+}
+
+.rb-admin-metric > strong {
+  font-size: 32px;
+  font-weight: 750;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-admin-metric > .rb-admin-role {
+  font-size: clamp(17px, 2vw, 24px);
+  letter-spacing: -.4px;
+  overflow-wrap: anywhere;
+}
+
+.rb-admin-metric small {
+  color: var(--admin-muted);
+  font-size: 11px;
+}
+
+.rb-admin-attention,
+.rb-admin-group,
+.rb-admin-switch {
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 13px;
+  padding: 20px;
+}
+
+.rb-admin-attention {
+  margin-bottom: 20px;
+}
+
+.rb-admin-section-heading {
+  margin-bottom: 16px;
+}
+
+.rb-admin-section-heading h2,
+.rb-admin-switch h2 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 5px;
+}
+
+.rb-admin-attention-list {
+  display: grid;
+  gap: 8px;
+}
+
+.rb-admin-attention-list > a,
+.rb-admin-tool {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  min-width: 0;
+  background: #101012;
+  border: 1px solid #26262b;
+  border-radius: 9px;
+  color: #f4f4f5;
+  transition: border-color .15s, background .15s;
+}
+
+.rb-admin-attention-list > a:hover,
+.rb-admin-tool:hover,
+a.rb-admin-metric:hover {
+  border-color: #8c713e;
+  background: #1b1917;
+}
+
+.rb-admin-attention-list > a > div,
+.rb-admin-tool > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.rb-admin-attention-list strong,
+.rb-admin-tool strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.rb-admin-attention-list small,
+.rb-admin-tool small {
+  display: block;
+  color: var(--admin-muted);
+  font-size: 11px;
+  line-height: 1.5;
+  margin-top: 5px;
+}
+
+.rb-admin-icon {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  color: var(--admin-gold);
+  background: rgba(212,168,83,.08);
+  border: 1px solid rgba(212,168,83,.12);
+}
+
+.rb-admin-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.rb-admin-tool > svg,
+.rb-admin-attention-list > a > svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: #71717a;
+}
+
+.rb-admin-count {
+  background: rgba(212,168,83,.10);
+  color: #e1b76c;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-admin-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.rb-admin-tools {
+  display: grid;
+  gap: 9px;
+}
+
+.rb-admin-tool {
+  min-height: 76px;
+}
+
+.rb-admin-switch {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.rb-admin-switch-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rb-admin-switch-links a {
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: #d4d4d8;
+  font-size: 12px;
+}
+
+.rb-admin-switch-links a:hover {
+  border-color: var(--admin-gold);
+  color: var(--admin-gold);
+}
+
+.rb-admin-dashboard a:focus-visible {
+  outline: 2px solid var(--admin-gold);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1100px) {
+  .rb-admin-groups {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .rb-admin-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .rb-admin-attention,
+  .rb-admin-group,
+  .rb-admin-switch {
+    padding: 14px;
+  }
+
+  .rb-admin-heading {
+    align-items: flex-start;
+  }
+
+  .rb-admin-primary {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-admin-dashboard * {
+    transition: none;
+  }
+}
