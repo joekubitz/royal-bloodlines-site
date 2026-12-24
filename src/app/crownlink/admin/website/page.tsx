@@ -5,6 +5,7 @@ import {
   getWebsiteOverview,
 } from "@/app/lib/website/admin";
 import "./website.css";
+import "./website-center-v2.css";
 
 export const dynamic = "force-dynamic";
 
@@ -77,194 +78,140 @@ export default async function WebsiteManagementPage() {
   ] as const;
 
   return (
-    <main className="wm-shell">
-      <div className="wm-container">
-
-        <div className="wm-topbar">
-          <Link href="/bloodline-arena/admin">
-            ← Admin Center
-          </Link>
-
-          <a href="/" target="_blank" rel="noopener noreferrer">
-            View current website ↗
-          </a>
+    <main className="rb-website-center">
+      <header className="rb-wc-header">
+        <div>
+          <span className="rb-wc-eyebrow">ADMINISTRATION / WEBSITE</span>
+          <h1>Website Management</h1>
+          <p>Manage public content, draft revisions and publication history.</p>
         </div>
+        <a className="rb-wc-button" href="/" target="_blank" rel="noopener noreferrer">
+          View live website ↗
+        </a>
+      </header>
 
-        <header className="wm-hero">
-          <div className="wm-eyebrow">
-            ROYALS BLOODLINE / ADMINISTRATION
+      <section className="rb-wc-metrics">
+        {metrics.map(([label, value]) => (
+          <article key={label}>
+            <span>{label}</span>
+            <strong>{value}</strong>
+          </article>
+        ))}
+      </section>
+
+      <section className="rb-wc-publishing">
+        <div>
+          <span className="rb-wc-eyebrow">PUBLICATION WORKFLOW</span>
+          <h2>Publishing Control Center</h2>
+          <p>Review drafts, preview changes and manage publication history.</p>
+          <div className="rb-wc-steps">
+            {["Draft", "Preview", "Publish", "History"].map((step, index) => (
+              <span key={step}>{index + 1}. {step}</span>
+            ))}
           </div>
+        </div>
+        <Link className="rb-wc-primary" href="/bloodline-arena/admin/website/publishing">
+          Open Publishing Center →
+        </Link>
+      </section>
 
-          <div className="wm-hero-row">
-            <div>
-              <h1>Website Management</h1>
-              <p>
-                Your central workspace for managing the
-                public Royals Bloodline experience.
-              </p>
-            </div>
-
-            <span className="wm-pill">
-              Publishing locked
-            </span>
-          </div>
-        </header>
-
-        <section className="wm-metrics">
-          {metrics.map(([label, value]) => (
-            <article className="wm-metric" key={label}>
-              <span>{label}</span>
-              <strong>{value}</strong>
-            </article>
-          ))}
-        </section>
-
-        <section className="wm-notice">
-          <strong>Content Studio is ready.</strong>
-          <div style={{ marginTop: 16 }}>
-            <Link
-              href="/bloodline-arena/admin/website/publishing"
-              style={{
-                display: "inline-flex",
-                padding: "12px 20px",
-                borderRadius: 10,
-                background: "#d4b675",
-                color: "#17120b",
-                fontSize: 13,
-                fontWeight: 700,
-              }}
-            >
-              Publishing Control Center ↗
-            </Link>
-          </div>
-
-          <p>
-            The current website remains available.
-            Content editors, draft previews and publishing
-            will be enabled after their safeguards are tested.
-          </p>
-        </section>
-
-        <div className="wm-section-heading">
+      <section className="rb-wc-panel">
+        <div className="rb-wc-panel-heading">
           <div>
-            <div className="wm-eyebrow">CONTENT STUDIO</div>
-            <h2>Manage your website</h2>
-            <p>All public website sections in one place.</p>
+            <h2>Content directory</h2>
+            <p>Manage individual sections of the public website.</p>
           </div>
+          <span>{overview.sections.length} sections</span>
         </div>
 
-        <section className="wm-grid">
-          {overview.sections.map(section => (
-            <article className="wm-card" key={section.key}>
-              <div className="wm-card-top">
-                <span className="wm-symbol">
-                  {section.symbol}
-                </span>
+        <div className="rb-wc-table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Website section</th>
+                <th>Status</th>
+                <th>Revision</th>
+                <th>Last edited</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {overview.sections.map(section => (
+                <tr key={section.key}>
+                  <td>
+                    <div className="rb-wc-section">
+                      <span className="rb-wc-symbol">{section.symbol}</span>
+                      <div>
+                        <strong>{section.title}</strong>
+                        <small>{section.description}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span className={`rb-wc-status ${
+                      section.hasChanges ? "draft" :
+                      section.hasPublished ? "published" : "default"
+                    }`}>
+                      {section.hasChanges ? "Unpublished changes" :
+                        section.hasPublished ? "Published" : "Default content"}
+                    </span>
+                  </td>
+                  <td>{section.version ?? "—"}</td>
+                  <td>{formatDate(section.updatedAt)}</td>
+                  <td>
+                    <div className="rb-wc-actions">
+                      <a href={section.path} target="_blank" rel="noopener noreferrer">
+                        View ↗
+                      </a>
+                      <Link
+                        href={
+                          ["homepage", "agents", "recruiters", "leadership"].includes(section.key)
+                            ? "/bloodline-arena/admin/website/" + section.key
+                            : "/bloodline-arena/admin/website/content/" + section.key
+                        }
+                      >
+                        Edit →
+                      </Link>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-                <span className="wm-status">
-                  {section.hasChanges
-                    ? "Unpublished changes"
-                    : section.hasPublished
-                    ? "Published"
-                    : "Default content"}
-                </span>
-              </div>
-
-              <h3>{section.title}</h3>
-              <p>{section.description}</p>
-
-              <div className="wm-card-details">
-                <span>
-                  Last edited: {formatDate(section.updatedAt)}
-                </span>
-                <span>
-                  CMS version: {section.version ?? "Not published"}
-                </span>
-              </div>
-
-              <div className="wm-card-actions">
-                <a
-                  href={section.path}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  View page ↗
-                </a>
-
-                {["homepage", "agents", "recruiters", "leadership"].includes(section.key) ? (
-                  <Link href={"/bloodline-arena/admin/website/" + section.key}>
-                    Edit content →
-                  </Link>
-                ) : (
-                  <Link
-  href={"/bloodline-arena/admin/website/content/" + section.key}
-  style={{ color: "#d8bd79", fontWeight: 600 }}
->
-  Edit content →
-</Link>
-                )}
-              </div>
-            </article>
-          ))}
-        </section>
-
-        <section className="wm-bottom-grid">
-          <article className="wm-panel">
-            <div className="wm-eyebrow">PUBLICATION CENTER</div>
-            <h2>Publishing workflow</h2>
-
-            <div className="wm-workflow">
-              {["Draft", "Preview", "Publish", "History"].map(
-                (step, index) => (
-                  <div key={step}>
-                    <span>{index + 1}</span>
-                    <strong>{step}</strong>
-                  </div>
-                )
-              )}
-            </div>
-
-            <p>
-              Changes will remain private until explicitly
-              published by an authorized administrator.
-            </p>
-
-            <button className="wm-disabled" disabled>
-              Publishing not enabled
-            </button>
-          </article>
-
-          <article className="wm-panel">
-            <div className="wm-eyebrow">AUDIT HISTORY</div>
+      <section className="rb-wc-panel">
+        <div className="rb-wc-panel-heading">
+          <div>
             <h2>Recent activity</h2>
+            <p>Website edits and publication activity.</p>
+          </div>
+        </div>
+        {overview.activity.length === 0 ? (
+          <div className="rb-wc-empty">
+            <strong>No activity recorded yet</strong>
+            <p>Content management activity will appear here.</p>
+          </div>
+        ) : (
+          <div className="rb-wc-activity">
+            {overview.activity.map(item => (
+              <article key={item.id}>
+                <span className="rb-wc-activity-dot" />
+                <div>
+                  <strong>{item.action}</strong>
+                  <small>{item.section_key ?? "Website"}</small>
+                </div>
+                <time>{formatDate(item.created_at)}</time>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
 
-            {overview.activity.length === 0 ? (
-              <div className="wm-empty">
-                <strong>No activity recorded yet</strong>
-                <p>
-                  Website edits and publication activity
-                  will appear here.
-                </p>
-              </div>
-            ) : (
-              <div className="wm-activity">
-                {overview.activity.map(item => (
-                  <div key={item.id}>
-                    <strong>{item.action}</strong>
-                    <span>{item.section_key ?? "Website"}</span>
-                    <small>{formatDate(item.created_at)}</small>
-                  </div>
-                ))}
-              </div>
-            )}
-          </article>
-        </section>
-
-        <footer className="wm-footer">
-          Royals Bloodline Website Management · Administrator access
-        </footer>
-      </div>
-
-</main>
+      <footer className="rb-wc-footer">
+        Draft changes remain private until published by an authorized administrator.
+      </footer>
+    </main>
   );
 }

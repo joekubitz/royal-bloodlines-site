@@ -1,0 +1,334 @@
+.rb-website-center {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 30px;
+  color: #f4f4f5;
+  display: grid;
+  gap: 22px;
+}
+
+.rb-website-center * {
+  box-sizing: border-box;
+}
+
+.rb-wc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.rb-wc-eyebrow {
+  color: #d4a853;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.5px;
+}
+
+.rb-wc-header h1 {
+  font-size: 30px;
+  font-weight: 750;
+  letter-spacing: -1px;
+  margin: 7px 0;
+}
+
+.rb-website-center p {
+  color: #a1a1aa;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.rb-wc-button,
+.rb-wc-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  padding: 11px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.rb-wc-button {
+  background: #151518;
+  border: 1px solid #303037;
+  color: #e4e4e7;
+}
+
+.rb-wc-primary {
+  background: #d4a853;
+  color: #111113;
+}
+
+.rb-wc-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.rb-wc-metrics article {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  background: #151518;
+  border: 1px solid #29292f;
+  border-radius: 12px;
+}
+
+.rb-wc-metrics span {
+  font-size: 12px;
+  color: #a1a1aa;
+}
+
+.rb-wc-metrics strong {
+  font-size: 30px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-wc-publishing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 24px;
+  background: #171611;
+  border: 1px solid #4a3d25;
+  border-radius: 12px;
+}
+
+.rb-website-center h2 {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 5px;
+}
+
+.rb-wc-publishing h2 {
+  margin-top: 7px;
+}
+
+.rb-wc-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.rb-wc-steps span {
+  border: 1px solid #443923;
+  background: #201c15;
+  color: #d4b675;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 11px;
+}
+
+.rb-wc-panel {
+  min-width: 0;
+  border: 1px solid #29292f;
+  border-radius: 12px;
+  background: #151518;
+  overflow: hidden;
+}
+
+.rb-wc-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px;
+  border-bottom: 1px solid #29292f;
+}
+
+.rb-wc-panel-heading > span {
+  color: #a1a1aa;
+  font-size: 12px;
+}
+
+.rb-wc-table-scroll {
+  overflow-x: auto;
+}
+
+.rb-wc-table-scroll table {
+  width: 100%;
+  min-width: 790px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.rb-wc-table-scroll th {
+  padding: 13px 18px;
+  color: #a1a1aa;
+  background: #111114;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+}
+
+.rb-wc-table-scroll td {
+  padding: 16px 18px;
+  border-top: 1px solid #25252a;
+  font-size: 12px;
+  color: #bdbdc5;
+  vertical-align: middle;
+}
+
+.rb-wc-table-scroll tr:hover td {
+  background: #1a1a1e;
+}
+
+.rb-wc-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rb-wc-symbol {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: #27231a;
+  color: #d4a853;
+  font-size: 17px;
+}
+
+.rb-wc-section strong,
+.rb-wc-activity strong {
+  display: block;
+  font-size: 13px;
+  color: #f4f4f5;
+}
+
+.rb-wc-section small,
+.rb-wc-activity small {
+  display: block;
+  margin-top: 4px;
+  color: #92929d;
+  font-size: 11px;
+}
+
+.rb-wc-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 5px;
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.rb-wc-status.draft {
+  color: #e5bf71;
+  background: #342919;
+}
+
+.rb-wc-status.published {
+  color: #86d5ac;
+  background: #193126;
+}
+
+.rb-wc-status.default {
+  color: #a1a1aa;
+  background: #27272c;
+}
+
+.rb-wc-actions {
+  display: flex;
+  gap: 14px;
+  white-space: nowrap;
+}
+
+.rb-wc-actions a {
+  color: #d4a853;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.rb-wc-actions a:hover {
+  text-decoration: underline;
+}
+
+.rb-wc-activity article {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #29292f;
+}
+
+.rb-wc-activity article:last-child {
+  border-bottom: 0;
+}
+
+.rb-wc-activity-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d4a853;
+  flex-shrink: 0;
+}
+
+.rb-wc-activity time {
+  margin-left: auto;
+  color: #92929d;
+  font-size: 11px;
+}
+
+.rb-wc-empty {
+  padding: 36px;
+  text-align: center;
+}
+
+.rb-wc-empty strong {
+  font-size: 14px;
+}
+
+.rb-wc-footer {
+  color: #85858f;
+  text-align: center;
+  font-size: 11px;
+}
+
+.rb-website-center a:focus-visible {
+  outline: 2px solid #d4a853;
+  outline-offset: 4px;
+}
+
+@media (max-width: 1000px) {
+  .rb-wc-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .rb-website-center {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .rb-wc-header h1 {
+    font-size: 25px;
+  }
+
+  .rb-wc-metrics article {
+    padding: 15px;
+  }
+
+  .rb-wc-publishing {
+    padding: 18px;
+  }
+
+  .rb-wc-primary {
+    width: 100%;
+  }
+
+  .rb-wc-activity article {
+    flex-wrap: wrap;
+  }
+}
