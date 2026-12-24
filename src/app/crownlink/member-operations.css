@@ -1,0 +1,381 @@
+.rb-member-operations {
+  min-height: calc(100dvh - 72px) !important;
+  background: #09090b !important;
+  color: #f4f4f5 !important;
+  padding: clamp(18px, 3vw, 36px) !important;
+  font-family: Arial, sans-serif;
+}
+
+.rb-member-operations > div {
+  max-width: 1440px !important;
+  width: 100%;
+  min-width: 0;
+}
+
+.rb-member-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+
+.rb-member-eyebrow {
+  color: #d4a853;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  margin: 0 0 12px;
+}
+
+.rb-member-heading h1,
+.rb-member-operations h1 {
+  font-size: clamp(26px, 3vw, 34px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.8px !important;
+  margin: 0;
+}
+
+.rb-member-description {
+  color: #a1a1aa;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 12px 0 0;
+}
+
+.rb-member-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px 18px;
+  background: #d4a853;
+  color: #111113;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.rb-member-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.rb-member-stats > div {
+  padding: 20px;
+  background: #151518;
+  border: 1px solid #29292f;
+  border-radius: 12px;
+}
+
+.rb-member-stats span {
+  display: block;
+  color: #a1a1aa;
+  font-size: 13px;
+}
+
+.rb-member-stats strong {
+  display: block;
+  font-size: 29px;
+  margin-top: 14px;
+  font-weight: 800;
+}
+
+.rb-member-event-card,
+.rb-member-battle-card,
+.rb-member-battle-header {
+  background: #151518 !important;
+  border: 1px solid #29292f !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+.rb-member-event-card {
+  padding: 24px !important;
+}
+
+.rb-member-event-card h2,
+.rb-member-battle-card h2 {
+  font-size: 21px !important;
+  font-weight: 750 !important;
+  letter-spacing: -0.3px !important;
+}
+
+.rb-member-status {
+  display: inline-flex;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #d4a85318;
+  color: #d4a853;
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.rb-member-status.registered {
+  background: #22c55e18;
+  color: #86efac;
+}
+
+.rb-member-operations button {
+  border-radius: 8px !important;
+}
+
+.rb-member-operations :is(a, button, input, select):focus-visible {
+  outline: 2px solid #d4a853;
+  outline-offset: 3px;
+}
+
+.rb-member-error {
+  padding: 16px;
+  color: #fca5a5;
+  background: #ef444410;
+  border: 1px solid #ef444440;
+  border-radius: 8px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 700px) {
+  .rb-member-operations {
+    padding: 16px !important;
+  }
+
+  .rb-member-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .rb-member-stats > div {
+    padding: 16px;
+  }
+
+  .rb-member-event-card {
+    padding: 16px !important;
+  }
+}
+
+/* Platform 2.0 — Match Center */
+
+.rb-match-center {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 36px);
+  color: #f4f4f5;
+  font-family: Arial, sans-serif;
+  container-type: inline-size;
+}
+
+.rb-match-panel {
+  background: #151518;
+  border: 1px solid #29292f;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.rb-match-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  padding: 0 20px;
+  border-bottom: 1px solid #29292f;
+}
+
+.rb-match-tabs a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 0;
+  color: #a1a1aa;
+  font-size: 13px;
+  border-bottom: 2px solid transparent;
+}
+
+.rb-match-tabs a.is-active {
+  color: #d4a853;
+  border-bottom-color: #d4a853;
+}
+
+.rb-match-tabs span {
+  background: #29292f;
+  padding: 4px 7px;
+  border-radius: 5px;
+  font-size: 11px;
+}
+
+.rb-match-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 18px;
+}
+
+.rb-match-card {
+  background: #101013;
+  border: 1px solid #29292f;
+  border-radius: 10px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.rb-match-card > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px;
+  border-bottom: 1px solid #29292f;
+}
+
+.rb-match-card h2 {
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 750;
+}
+
+.rb-match-card p {
+  color: #a1a1aa;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 6px;
+}
+
+.rb-match-approved {
+  color: #86efac;
+  background: #22c55e15;
+  border-radius: 5px;
+  padding: 6px 9px;
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.rb-match-opponent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 18px;
+}
+
+.rb-match-symbol {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  background: #d4a85315;
+  color: #d4a853;
+  border-radius: 10px;
+  font-size: 21px;
+}
+
+.rb-match-identity {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rb-match-card small {
+  display: block;
+  color: #a1a1aa;
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.rb-match-identity h3 {
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.rb-match-diamonds {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.rb-match-diamonds strong {
+  color: #d4a853;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-match-details {
+  border-top: 1px solid #29292f;
+  padding: 14px 18px;
+}
+
+.rb-match-details summary {
+  cursor: pointer;
+  color: #d4a853;
+  font-size: 12px;
+}
+
+.rb-match-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.rb-match-detail-grid > div {
+  background: #19191d;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.rb-match-detail-grid strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.rb-match-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 48px 16px;
+}
+
+.rb-match-empty .rb-match-symbol {
+  margin: 0 auto 18px;
+}
+
+.rb-match-empty h2 {
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.rb-match-empty p {
+  color: #a1a1aa;
+  font-size: 13px;
+  margin: 10px 0 20px;
+}
+
+.rb-match-empty a {
+  color: #d4a853;
+  font-size: 13px;
+}
+
+.rb-match-center :focus-visible {
+  outline: 2px solid #d4a853;
+  outline-offset: 3px;
+}
+
+@container (max-width: 850px) {
+  .rb-match-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@container (max-width: 450px) {
+  .rb-match-opponent {
+    flex-wrap: wrap;
+  }
+
+  .rb-match-diamonds {
+    width: 100%;
+    text-align: left;
+  }
+
+  .rb-match-tabs {
+    gap: 12px;
+  }
+}

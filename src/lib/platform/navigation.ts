@@ -175,6 +175,23 @@ export function getPlatformNavigation(
           ]
         : [],
     },
+    {
+      label: "Creator Tools",
+      items: access.isCreator || access.isAgent
+        ? [
+            {
+              label: "Upcoming Events",
+              href: "/bloodline-arena/events",
+              icon: "calendar" as const,
+            },
+            {
+              label: "My Battles",
+              href: "/bloodline-arena/battles",
+              icon: "swords" as const,
+            },
+          ]
+        : [],
+    },
     { label: "Tools", items: operations },
     { label: "Administration", items: administration },
     { label: "Account", items: account },

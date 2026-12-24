@@ -1,3 +1,4 @@
+import "../member-operations.css";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/supabase/server";
@@ -5,7 +6,6 @@ import { createAdminClient } from "@/app/supabase/admin";
 import EventSignupButton from "./EventSignupButton";
 import EventUnavailableTimesSelector from "./EventUnavailableTimesSelector";
 import {
-  CROWN_LINK_TIME_LABEL,
   formatEasternDate,
   formatEasternTime,
   getEasternToday,
@@ -194,7 +194,7 @@ export default async function CrownLinkEventsPage() {
     );
   }
   return (
-    <main
+    <main className="rb-member-operations rb-member-events"
       style={{
         minHeight: "100vh",
         background:
@@ -210,60 +210,46 @@ export default async function CrownLinkEventsPage() {
           margin: "0 auto",
         }}
       >
-        <Link
-          href="/bloodline-arena"
-          style={{
-            color: "#d3a33c",
-            textDecoration: "none",
-            fontWeight: 700,
-            fontSize: 14,
-          }}
-        >
-          ← Back to Bloodline Arena
-        </Link>
-
-        <div
-          style={{
-            marginTop: 28,
-            marginBottom: 30,
-          }}
-        >
-          <p
-            style={{
-              color: "#d3a33c",
-              letterSpacing: 4,
-              fontSize: 12,
-              fontWeight: 800,
-              marginBottom: 8,
-            }}
+        <header className="rb-member-heading">
+          <div>
+            <p className="rb-member-eyebrow">BLOODLINE ARENA</p>
+            <h1>Upcoming Events</h1>
+            <p className="rb-member-description">
+              Explore competitions, register for events and manage your availability.
+            </p>
+          </div>
+          <Link
+            href="/bloodline-arena/battles"
+            className="rb-member-button"
           >
-            BLOODLINE ARENA
-          </p>
+            My Battles
+          </Link>
+        </header>
 
-          <h1
-            style={{
-              margin: 0,
-              fontSize: 40,
-              fontWeight: 900,
-            }}
-          >
-            Upcoming Events
-          </h1>
-
-          <p
-            style={{
-              marginTop: 10,
-              color:
-                "rgba(255,255,255,0.55)",
-              lineHeight: 1.6,
-            }}
-          >
-            View upcoming Bloodline Arena
-            events, sign up for the full
-            event, and mark any specific
-            battle times you cannot make.
-          </p>
+        <div className="rb-member-stats">
+          <div>
+            <span>Upcoming events</span>
+            <strong>{events?.length ?? 0}</strong>
+          </div>
+          <div>
+            <span>Registered events</span>
+            <strong>
+              {events?.filter(event => signedUpEventIds.has(event.id)).length ?? 0}
+            </strong>
+          </div>
+          <div>
+            <span>Available to register</span>
+            <strong>
+              {events?.filter(event => !signedUpEventIds.has(event.id)).length ?? 0}
+            </strong>
+          </div>
         </div>
+
+        {eventsError && (
+          <p className="rb-member-error" role="alert">
+            Events could not be loaded. Please try again.
+          </p>
+        )}
 
         {!events ||
         events.length === 0 ? (
@@ -318,6 +304,7 @@ export default async function CrownLinkEventsPage() {
 
               return (
                 <div
+                  className="rb-member-event-card"
                   key={event.id}
                   id={`event-${event.id}`}
                   style={{
@@ -340,7 +327,11 @@ export default async function CrownLinkEventsPage() {
                         "uppercase",
                     }}
                   >
-                    Upcoming Event
+                    <span className={isSignedUp
+                      ? "rb-member-status registered"
+                      : "rb-member-status"}>
+                      {isSignedUp ? "Registered" : "Upcoming event"}
+                    </span>
                   </p>
 
                   <h2
@@ -363,7 +354,9 @@ export default async function CrownLinkEventsPage() {
                       fontSize: 14,
                     }}
                   >
-                    First battle at{" "}
+                    {formatEasternDate(event.event_date)}
+                    {" · First battle at "}
+
                     {formatEasternTime(
                       event.event_time
                     )}
@@ -542,7 +535,7 @@ export default async function CrownLinkEventsPage() {
                             "uppercase",
                         }}
                       >
-                        🏆 Prizes
+                        Prizes
                       </p>
 
                       <p
