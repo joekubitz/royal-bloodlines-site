@@ -1,3 +1,4 @@
+import "./competition-center.css";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/supabase/server";
@@ -235,314 +236,191 @@ export default async function CrownLinkLeaderboardPage({
     });
   }
 
+  const leaders = leaderboard.slice(0, 3);
+  const highestScore = Math.max(
+    1,
+    ...leaderboard.map((row) => row.totalScore)
+  );
+
+  const totalScore = leaderboard.reduce(
+    (sum, row) => sum + row.totalScore,
+    0
+  );
+
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        background:
-          "radial-gradient(circle at top, #4b0d12 0%, #180607 35%, #050505 75%)",
-        color: "white",
-        padding: "40px 20px",
-      }}
-    >
-      <div
-        style={{
-          width: "100%",
-          maxWidth: 1000,
-          margin: "0 auto",
-        }}
-      >
-        <Link
-          href="/bloodline-arena/admin"
-          style={{
-            color: "#d3a33c",
-            textDecoration: "none",
-            fontWeight: 700,
-            fontSize: 14,
-          }}
-        >
-          ← Back to Admin Center
-        </Link>
-
-        <div
-          style={{
-            marginTop: 24,
-            marginBottom: 28,
-          }}
-        >
-          <p
-            style={{
-              margin: 0,
-              color: "#d3a33c",
-              letterSpacing: 4,
-              fontSize: 12,
-              fontWeight: 800,
-            }}
-          >
-            BLOODLINE ARENA
+    <main className="rb-competition-center">
+      <header className="rb-competition-header">
+        <div>
+          <p className="rb-competition-eyebrow">
+            Reporting &amp; Results
           </p>
-
-          <h1
-            style={{
-              margin: "9px 0 0",
-              fontSize: 40,
-              fontWeight: 900,
-            }}
-          >
-            Event Leaderboard
-          </h1>
-
-          <p
-            style={{
-              margin: "10px 0 0",
-              color: "rgba(255,255,255,0.55)",
-              lineHeight: 1.6,
-            }}
-          >
-            Rankings include eligible scheduled participants only. Replacement
-            battle scores are excluded pending tournament rule confirmation.
-          </p>
+          <h1>Event Leaderboard</h1>
+          <p>Track creator rankings and competition performance.</p>
         </div>
-
-        <form
-          method="GET"
-          style={{
-            padding: 22,
-            borderRadius: 18,
-            border: "1px solid rgba(211,163,60,0.22)",
-            background: "rgba(20,10,10,0.78)",
-            marginBottom: 24,
-          }}
+        <Link
+          href="/bloodline-arena/admin/results"
+          className="rb-competition-secondary"
         >
-          <label
-            style={{
-              display: "grid",
-              gap: 7,
-              fontSize: 12,
-              fontWeight: 800,
-              color: "rgba(255,255,255,0.7)",
-            }}
+          Event History
+        </Link>
+      </header>
+
+      <form
+        action="/bloodline-arena/admin/leaderboard"
+        method="get"
+        className="rb-competition-selector"
+      >
+        <label>
+          <span>Select competition</span>
+          <select
+            name="eventId"
+            defaultValue={selectedEventId}
+            required
           >
-            Event
-            <select
-              name="eventId"
-              defaultValue={selectedEventId}
-              style={{
-                width: "100%",
-                padding: "12px 13px",
-                borderRadius: 10,
-                border: "1px solid rgba(255,255,255,0.1)",
-                background: "#120707",
-                color: "white",
-                fontSize: 13,
-              }}
-            >
-              <option value="">Choose an event</option>
+            <option value="">Choose an event</option>
+            {(events ?? []).map((event) => (
+              <option key={event.id} value={event.id}>
+                {event.name} — {formatDate(event.event_date)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="submit">View Leaderboard</button>
+      </form>
 
-              {(events ?? []).map((event) => (
-                <option key={event.id} value={event.id}>
-                  {event.name} — {formatDate(event.event_date)}
-                  {event.status === "archived" ? " (Archived)" : ""}
-                </option>
-              ))}
-            </select>
-          </label>
+      {!selectedEvent ? (
+        <section className="rb-competition-empty">
+          <h2>Select a competition</h2>
+          <p>Choose an event to view its creator standings.</p>
+        </section>
+      ) : (
+        <>
+          <div className="rb-competition-event">
+            <div>
+              <p className="rb-competition-eyebrow">Competition overview</p>
+              <h2>{selectedEvent.name}</h2>
+              <p>{formatDate(selectedEvent.event_date)}</p>
+            </div>
+            <span className="rb-competition-status">
+              {selectedEvent.status}
+            </span>
+          </div>
 
-          <button
-            type="submit"
-            style={{
-              marginTop: 14,
-              padding: "12px 16px",
-              borderRadius: 10,
-              border: "1px solid rgba(211,163,60,0.28)",
-              background: "rgba(211,163,60,0.1)",
-              color: "#d3a33c",
-              fontWeight: 900,
-              cursor: "pointer",
-            }}
-          >
-            View Leaderboard
-          </button>
-        </form>
+          <div className="rb-competition-metrics">
+            {[
+              ["Ranked creators", leaderboard.length.toLocaleString()],
+              ["Combined score", totalScore.toLocaleString()],
+              ["Leading score", (leaderboard[0]?.totalScore ?? 0).toLocaleString()],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <span>{label}</span>
+                <strong>{value}</strong>
+              </div>
+            ))}
+          </div>
 
-        {selectedEvent && (
-          <section
-            style={{
-              borderRadius: 22,
-              border: "1px solid rgba(211,163,60,0.25)",
-              background:
-                "linear-gradient(180deg, rgba(34,10,10,0.98), rgba(8,8,8,0.98))",
-              overflow: "hidden",
-              boxShadow: "0 24px 70px rgba(0,0,0,0.45)",
-            }}
-          >
-            <div
-              style={{
-                padding: "28px 24px 22px",
-                textAlign: "center",
-                borderBottom: "1px solid rgba(211,163,60,0.18)",
-              }}
-            >
-              <p
-                style={{
-                  margin: 0,
-                  color: "#d3a33c",
-                  fontSize: 11,
-                  fontWeight: 900,
-                  letterSpacing: 3,
-                }}
-              >
-                EVENT LEADERBOARD
-              </p>
-
-              <h2
-                style={{
-                  margin: "10px 0 0",
-                  fontSize: 30,
-                  fontWeight: 900,
-                }}
-              >
-                {selectedEvent.name}
+          {leaderboard.length === 0 ? (
+            <section className="rb-competition-empty">
+              <h2>No recorded standings</h2>
+              <p>Eligible battle scores will appear here once recorded.</p>
+            </section>
+          ) : (
+            <>
+              <h2 className="rb-competition-section-title">
+                Leading creators
               </h2>
 
-              <p
-                style={{
-                  margin: "7px 0 0",
-                  color: "rgba(255,255,255,0.48)",
-                  fontSize: 12,
-                }}
-              >
-                {selectedEvent.status === "archived"
-                  ? "Final Results"
-                  : "Live Standings"}
-              </p>
-            </div>
-
-            {leaderboard.length === 0 ? (
-              <div
-                style={{
-                  padding: 30,
-                  textAlign: "center",
-                  color: "rgba(255,255,255,0.45)",
-                }}
-              >
-                No recorded scores are available for this event yet.
+              <div className="rb-competition-leaders">
+                {leaders.map((row, index) => (
+                  <article
+                    key={row.key}
+                    className={`rb-competition-leader rank-${index + 1}`}
+                  >
+                    <div className="rb-competition-rank">
+                      <span>RANK #{index + 1}</span>
+                      <span aria-hidden="true">
+                        {index === 0 ? "♛" : index === 1 ? "Ⅱ" : "Ⅲ"}
+                      </span>
+                    </div>
+                    <h3>{row.name}</h3>
+                    <p>{row.username ? `@${row.username}` : "Creator"}</p>
+                    <strong>{row.totalScore.toLocaleString()}</strong>
+                    <small>
+                      Total score · {row.battles} scored battles
+                    </small>
+                  </article>
+                ))}
               </div>
-            ) : (
-              <div
-                style={{
-                  padding: 20,
-                  display: "grid",
-                  gap: 10,
-                }}
-              >
-                {leaderboard.map((row, index) => {
-                  const rank = index + 1;
 
-                  return (
-                    <div
-                      key={row.key}
-                      style={{
-                        display: "grid",
-                        gridTemplateColumns: "52px minmax(0, 1fr) auto",
-                        gap: 14,
-                        alignItems: "center",
-                        padding: "15px 16px",
-                        borderRadius: 14,
-                        background:
-                          rank === 1
-                            ? "rgba(211,163,60,0.09)"
-                            : "rgba(255,255,255,0.035)",
-                        border:
-                          rank === 1
-                            ? "1px solid rgba(211,163,60,0.28)"
-                            : "1px solid rgba(255,255,255,0.07)",
-                      }}
-                    >
-                      <div
-                        style={{
-                          color: rank <= 3 ? "#d3a33c" : "white",
-                          fontSize: 20,
-                          fontWeight: 900,
-                        }}
-                      >
-                        #{rank}
+              <section className="rb-competition-panel">
+                <header>
+                  <h2>Score comparison</h2>
+                  <p>Top {Math.min(5, leaderboard.length)} ranked creators</p>
+                </header>
+                <div className="rb-competition-chart">
+                  {leaderboard.slice(0, 5).map((row) => (
+                    <div key={row.key}>
+                      <div className="rb-competition-chart-label">
+                        <span>{row.name}</span>
+                        <strong>{row.totalScore.toLocaleString()}</strong>
                       </div>
-
-                      <div style={{ minWidth: 0 }}>
-                        <p
+                      <div className="rb-competition-track">
+                        <div
                           style={{
-                            margin: 0,
-                            fontSize: 15,
-                            fontWeight: 900,
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
+                            width: `${Math.max(0, row.totalScore / highestScore * 100)}%`,
                           }}
-                        >
-                          {row.name}
-                        </p>
-
-                        {row.username &&
-                          row.name !== `@${row.username}` && (
-                            <p
-                              style={{
-                                margin: "4px 0 0",
-                                color: "rgba(255,255,255,0.4)",
-                                fontSize: 11,
-                              }}
-                            >
-                              @{row.username}
-                            </p>
-                          )}
-
-                        <p
-                          style={{
-                            margin: "5px 0 0",
-                            color: "rgba(255,255,255,0.38)",
-                            fontSize: 10,
-                          }}
-                        >
-                          {row.battles}{" "}
-                          {row.battles === 1 ? "battle" : "battles"} scored
-                        </p>
-                      </div>
-
-                      <div
-                        style={{
-                          textAlign: "right",
-                        }}
-                      >
-                        <p
-                          style={{
-                            margin: 0,
-                            color: "#d3a33c",
-                            fontSize: 19,
-                            fontWeight: 900,
-                          }}
-                        >
-                          {row.totalScore.toLocaleString()}
-                        </p>
-
-                        <p
-                          style={{
-                            margin: "3px 0 0",
-                            color: "rgba(255,255,255,0.35)",
-                            fontSize: 9,
-                            fontWeight: 800,
-                            textTransform: "uppercase",
-                          }}
-                        >
-                          Total Score
-                        </p>
+                        />
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        )}
-      </div>
+                  ))}
+                </div>
+              </section>
+
+              <section className="rb-competition-panel">
+                <header>
+                  <h2>Competition standings</h2>
+                  <p>{leaderboard.length} ranked creators</p>
+                </header>
+                <div className="rb-competition-table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Rank</th>
+                        <th>Creator</th>
+                        <th>Scored battles</th>
+                        <th>Total score</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {leaderboard.map((row, index) => (
+                        <tr key={row.key}>
+                          <td>
+                            <span className={index < 3 ? "rb-competition-top-rank" : ""}>
+                              #{index + 1}
+                            </span>
+                          </td>
+                          <td>
+                            <strong>{row.name}</strong>
+                            {row.username && <small>@{row.username}</small>}
+                          </td>
+                          <td>{row.battles}</td>
+                          <td><strong>{row.totalScore.toLocaleString()}</strong></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </>
+          )}
+        </>
+      )}
+
+      <p className="rb-competition-note">
+        Rankings include eligible scheduled participants only.
+        Replacement battle scores are excluded pending tournament
+        rule confirmation.
+      </p>
     </main>
   );
 }

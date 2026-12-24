@@ -153,6 +153,28 @@ export function getPlatformNavigation(
   return [
     { label: "Workspace", items: workspace },
     { label: "Battle Operations", items: battleOperations },
+    {
+      label: "Reporting & Results",
+      items: access.isAdmin
+        ? [
+            {
+              label: "Rewards",
+              href: "/bloodline-arena/admin/rewards",
+              icon: "dashboard" as const,
+            },
+            {
+              label: "Event Leaderboard",
+              href: "/bloodline-arena/admin/leaderboard",
+              icon: "analytics" as const,
+            },
+            {
+              label: "Event History",
+              href: "/bloodline-arena/admin/results",
+              icon: "calendar" as const,
+            },
+          ]
+        : [],
+    },
     { label: "Tools", items: operations },
     { label: "Administration", items: administration },
     { label: "Account", items: account },
