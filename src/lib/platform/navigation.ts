@@ -177,6 +177,18 @@ export function getPlatformNavigation(
     { label: "Workspace", items: workspace },
     { label: "Battle Operations", items: battleOperations },
     {
+      label: "Agent Tools",
+      items: access.isAgent || access.isAdmin
+        ? [
+            {
+              label: "Team Events",
+              href: "/bloodline-arena/agent/events",
+              icon: "calendar" as const,
+            },
+          ]
+        : [],
+    },
+    {
       label: "Reporting & Results",
       items: access.isAdmin
         ? [
