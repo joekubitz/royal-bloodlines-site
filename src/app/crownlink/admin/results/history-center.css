@@ -1,0 +1,324 @@
+.rb-history-center {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 32px);
+  color: #f4f4f5;
+  font-family: Arial, sans-serif;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.rb-history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.rb-history-header h1 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -.8px;
+  margin: 6px 0 8px;
+}
+
+.rb-history-center p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #a1a1aa;
+}
+
+.rb-history-center .rb-history-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  color: #d4a853;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.rb-history-button,
+.rb-history-search button {
+  display: inline-flex;
+  align-items: center;
+  background: #d4a853;
+  color: #111;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.rb-history-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.rb-history-metrics > div {
+  background: #151518;
+  border: 1px solid #29292f;
+  border-radius: 12px;
+  padding: 20px;
+  min-width: 0;
+}
+
+.rb-history-metrics span {
+  color: #a1a1aa;
+  font-size: 12px;
+}
+
+.rb-history-metrics strong {
+  display: block;
+  margin-top: 12px;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-history-panel {
+  background: #151518;
+  border: 1px solid #29292f;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.rb-history-panel > header {
+  padding: 20px;
+  border-bottom: 1px solid #29292f;
+}
+
+.rb-history-panel h2 {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.rb-history-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #29292f;
+}
+
+.rb-history-search input {
+  width: min(350px, 100%);
+  background: #101013;
+  border: 1px solid #34343b;
+  border-radius: 8px;
+  padding: 11px 12px;
+  font-size: 13px;
+  color: #f4f4f5;
+}
+
+.rb-history-search button {
+  background: #242429;
+  color: #f4f4f5;
+  border: 1px solid #34343b;
+}
+
+.rb-history-search a,
+.rb-history-link {
+  color: #d4a853;
+  font-size: 13px;
+}
+
+.rb-history-search > span {
+  margin-left: auto;
+  font-size: 12px;
+  color: #a1a1aa;
+}
+
+.rb-history-table-wrap {
+  overflow-x: auto;
+}
+
+.rb-history-panel table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.rb-history-panel th,
+.rb-history-panel td {
+  text-align: left;
+  padding: 17px 20px;
+  border-bottom: 1px solid #29292f;
+}
+
+.rb-history-panel th {
+  background: #101013;
+  color: #a1a1aa;
+  font-size: 11px;
+}
+
+.rb-history-panel tbody tr:hover {
+  background: #1c1c21;
+}
+
+.rb-history-panel small {
+  display: block;
+  color: #a1a1aa;
+  font-size: 11px;
+  line-height: 1.6;
+  margin-top: 4px;
+}
+
+.rb-history-progress {
+  height: 5px;
+  width: 85px;
+  background: #29292f;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.rb-history-progress > div {
+  background: #d4a853;
+  height: 100%;
+}
+
+.rb-history-empty {
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.rb-history-empty h3 {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.rb-history-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 16px;
+  border-radius: 12px;
+  background: #29251c;
+  color: #d4a853;
+  font-size: 25px;
+}
+
+.rb-history-back {
+  display: inline-block;
+  margin-bottom: 24px;
+}
+
+.rb-history-status {
+  display: inline-block;
+  color: #d4a853;
+  background: #29251c;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.rb-history-battle-list {
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.rb-history-battle {
+  border: 1px solid #29292f;
+  background: #101013;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.rb-history-battle-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+
+.rb-history-participants {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.rb-history-participant {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #151518;
+  border: 1px solid #29292f;
+  border-radius: 8px;
+  padding: 14px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.rb-history-participant.is-leading {
+  border-color: #80652f;
+}
+
+.rb-history-score {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.rb-history-score strong {
+  color: #d4a853;
+  font-size: 23px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-history-battle-details {
+  margin-top: 12px;
+  border-top: 1px solid #29292f;
+  padding-top: 12px;
+}
+
+.rb-history-battle-details summary {
+  cursor: pointer;
+  color: #d4a853;
+  font-size: 12px;
+}
+
+.rb-history-battle-details p {
+  margin: 10px 0;
+}
+
+.rb-history-center .rb-history-error {
+  color: #fca5a5;
+  margin-bottom: 16px;
+}
+
+.rb-history-center :focus-visible {
+  outline: 2px solid #d4a853;
+  outline-offset: 3px;
+}
+
+@container (max-width: 850px) {
+  .rb-history-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 600px) {
+  .rb-history-participants {
+    grid-template-columns: 1fr;
+  }
+
+  .rb-history-metrics > div {
+    padding: 14px;
+  }
+
+  .rb-history-metrics strong {
+    font-size: 24px;
+  }
+}

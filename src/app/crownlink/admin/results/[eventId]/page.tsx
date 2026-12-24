@@ -1,3 +1,4 @@
+import "../history-center.css";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/app/supabase/server";
@@ -268,452 +269,224 @@ export default async function CrownLinkEventResultsPage({
     }
   }
 
+  const battleRecords = (matches ?? []).map((match) => {
+    const first = getCreator(match.creator_one_id);
+    const second = getCreator(match.creator_two_id);
+
+    const firstAttendance = attendanceMap.get(
+      `${match.id}:${match.creator_one_id}`
+    );
+
+    const secondAttendance = attendanceMap.get(
+      `${match.id}:${match.creator_two_id}`
+    );
+
+    const result = resultMap.get(match.id);
+
+    const firstScore = result?.creator_one_score ?? null;
+    const secondScore = result?.creator_two_score ?? null;
+
+    const records = [firstAttendance, secondAttendance];
+
+    const hasNoShow = records.some(
+      (row) => row?.status === "no_show"
+    );
+
+    const hasReplacement = records.some(
+      (row) => row?.status === "replacement"
+    );
+
+    const hasScores = firstScore !== null && secondScore !== null;
+
+    const completed =
+      records.every((row) => row && row.status !== "unmarked") &&
+      (hasScores || hasNoShow);
+
+    const matchDate = match.event_date_id
+      ? eventDateMap.get(match.event_date_id)
+      : undefined;
+
+    const matchSlot = match.schedule_slot_id
+      ? slotMap.get(match.schedule_slot_id)
+      : undefined;
+
+    return {
+      id: match.id,
+      first,
+      second,
+      firstAttendance,
+      secondAttendance,
+      firstScore,
+      secondScore,
+      hasNoShow,
+      hasReplacement,
+      hasScores,
+      completed,
+      result,
+      date: matchDate
+        ? formatDate(matchDate.event_date)
+        : "Date not assigned",
+      time: matchSlot
+        ? formatTime(matchSlot.slot_time)
+        : "Time not assigned",
+    };
+  });
+
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        background:
-          "radial-gradient(circle at top, #4b0d12 0%, #180607 35%, #050505 75%)",
-        color: "white",
-        padding: "40px 20px",
-      }}
-    >
-      <div
-        style={{
-          width: "100%",
-          maxWidth: 1000,
-          margin: "0 auto",
-        }}
+    <main className="rb-history-center">
+      <Link
+        href="/bloodline-arena/admin/results"
+        className="rb-history-link rb-history-back"
       >
-        <Link
-          href="/bloodline-arena/admin/results"
-          style={{
-            color: "#d3a33c",
-            textDecoration: "none",
-            fontWeight: 700,
-            fontSize: 14,
-          }}
-        >
-          ← Back to Past Events & Results
-        </Link>
+        ← Event History
+      </Link>
 
-        <div
-          style={{
-            marginTop: 24,
-            marginBottom: 28,
-          }}
-        >
-          <p
-            style={{
-              margin: 0,
-              color: "#d3a33c",
-              letterSpacing: 4,
-              fontSize: 12,
-              fontWeight: 800,
-            }}
-          >
-            EVENT RESULTS
-          </p>
-
-          <h1
-            style={{
-              margin: "9px 0 0",
-              fontSize: 38,
-              fontWeight: 900,
-            }}
-          >
-            {event.name}
-          </h1>
-
-          <p
-            style={{
-              margin: "9px 0 0",
-              color: "rgba(255,255,255,0.5)",
-            }}
-          >
-            {formatDate(event.event_date)} • {matches?.length ?? 0} battles
-          </p>
+      <header className="rb-history-header">
+        <div>
+          <p className="rb-history-eyebrow">Event Report</p>
+          <h1>{event.name}</h1>
+          <p>{formatDate(event.event_date)}</p>
         </div>
+        <span className="rb-history-status">{event.status}</span>
+      </header>
 
-        {!matches || matches.length === 0 ? (
-          <div
-            style={{
-              padding: 24,
-              borderRadius: 18,
-              border: "1px solid rgba(211,163,60,0.2)",
-              background: "rgba(20,10,10,0.75)",
-              color: "rgba(255,255,255,0.5)",
-            }}
-          >
-            No approved battles were recorded for this event.
+      <div className="rb-history-metrics">
+        {[
+          ["Total battles", battleRecords.length],
+          ["Completed", battleRecords.filter((row) => row.completed).length],
+          ["Battles with no-shows", battleRecords.filter((row) => row.hasNoShow).length],
+          ["Battles with replacements", battleRecords.filter((row) => row.hasReplacement).length],
+        ].map(([label, value]) => (
+          <div key={label}>
+            <span>{label}</span>
+            <strong>{value.toLocaleString()}</strong>
+          </div>
+        ))}
+      </div>
+
+      <section className="rb-history-panel">
+        <header>
+          <h2>Battle results</h2>
+          <p>{battleRecords.length} approved battles</p>
+        </header>
+
+        {battleRecords.length === 0 ? (
+          <div className="rb-history-empty">
+            <div className="rb-history-empty-icon">♛</div>
+            <h3>No recorded battles</h3>
+            <p>No approved battles were recorded for this event.</p>
           </div>
         ) : (
-          <div
-            style={{
-              display: "grid",
-              gap: 16,
-            }}
-          >
-            {matches.map((match) => {
-              const creatorOne = getCreator(match.creator_one_id);
-              const creatorTwo = getCreator(match.creator_two_id);
-
-              const creatorOneAttendance = attendanceMap.get(
-                `${match.id}:${match.creator_one_id}`
-              );
-
-              const creatorTwoAttendance = attendanceMap.get(
-                `${match.id}:${match.creator_two_id}`
-              );
-
-              const result = resultMap.get(match.id);
-
-              const matchDate = match.event_date_id
-                ? eventDateMap.get(match.event_date_id)
-                : null;
-
-              const matchSlot = match.schedule_slot_id
-                ? slotMap.get(match.schedule_slot_id)
-                : null;
-
-              const hasNoShow =
-                creatorOneAttendance?.status === "no_show" ||
-                creatorTwoAttendance?.status === "no_show";
-
-              const hasReplacement =
-                creatorOneAttendance?.status === "replacement" ||
-                creatorTwoAttendance?.status === "replacement";
-
-              const hasScores =
-                result?.creator_one_score !== null &&
-                result?.creator_one_score !== undefined &&
-                result?.creator_two_score !== null &&
-                result?.creator_two_score !== undefined;
-
-              const statusText = hasNoShow
+          <div className="rb-history-battle-list">
+            {battleRecords.map((battle) => {
+              const status = battle.hasNoShow
                 ? "No Show"
-                : hasReplacement
+                : battle.hasReplacement
                   ? "Replacement Used"
-                  : hasScores
+                  : battle.hasScores
                     ? "Results Recorded"
                     : "Needs Results";
 
+              const participants = [
+                {
+                  creator: battle.first,
+                  attendance: battle.firstAttendance,
+                  score: battle.firstScore,
+                  opponentScore: battle.secondScore,
+                },
+                {
+                  creator: battle.second,
+                  attendance: battle.secondAttendance,
+                  score: battle.secondScore,
+                  opponentScore: battle.firstScore,
+                },
+              ];
+
               return (
-                <div
-                  key={match.id}
-                  style={{
-                    padding: 22,
-                    borderRadius: 18,
-                    border: "1px solid rgba(211,163,60,0.18)",
-                    background: "rgba(20,10,10,0.78)",
-                  }}
+                <article
+                  key={battle.id}
+                  className="rb-history-battle"
                 >
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      gap: 12,
-                      flexWrap: "wrap",
-                      alignItems: "center",
-                      marginBottom: 18,
-                    }}
-                  >
+                  <div className="rb-history-battle-header">
                     <div>
-                      <p
-                        style={{
-                          margin: 0,
-                          color: "#d3a33c",
-                          fontSize: 13,
-                          fontWeight: 900,
-                        }}
-                      >
-                        {matchDate
-                          ? formatDate(matchDate.event_date)
-                          : "Date not assigned"}
-                      </p>
-
-                      <p
-                        style={{
-                          margin: "5px 0 0",
-                          color: "rgba(255,255,255,0.5)",
-                          fontSize: 12,
-                        }}
-                      >
-                        {matchSlot
-                          ? formatTime(matchSlot.slot_time)
-                          : "Time not assigned"}
-                      </p>
+                      <strong>{battle.date}</strong>
+                      <small>{battle.time}</small>
                     </div>
-
-                    <span
-                      style={{
-                        padding: "7px 10px",
-                        borderRadius: 999,
-                        background: hasNoShow
-                          ? "rgba(255,90,90,0.08)"
-                          : hasReplacement
-                            ? "rgba(255,150,40,0.08)"
-                            : hasScores
-                              ? "rgba(60,180,90,0.08)"
-                              : "rgba(255,255,255,0.05)",
-                        border: hasNoShow
-                          ? "1px solid rgba(255,90,90,0.2)"
-                          : hasReplacement
-                            ? "1px solid rgba(255,150,40,0.2)"
-                            : hasScores
-                              ? "1px solid rgba(80,210,110,0.22)"
-                              : "1px solid rgba(255,255,255,0.1)",
-                        color: hasNoShow
-                          ? "#ffb0b0"
-                          : hasReplacement
-                            ? "#ffc37d"
-                            : hasScores
-                              ? "#b8f5c2"
-                              : "rgba(255,255,255,0.55)",
-                        fontSize: 10,
-                        fontWeight: 900,
-                        textTransform: "uppercase",
-                      }}
-                    >
-                      {statusText}
-                    </span>
+                    <span className="rb-history-status">{status}</span>
                   </div>
 
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns:
-                        "repeat(auto-fit, minmax(230px, 1fr))",
-                      gap: 12,
-                    }}
-                  >
-                    <CreatorResultCard
-                      creator={creatorOne}
-                      attendance={creatorOneAttendance}
-                      score={result?.creator_one_score ?? null}
-                      attendanceLabel={attendanceLabel}
-                    />
+                  <div className="rb-history-participants">
+                    {participants.map((participant, index) => {
+                      const leading =
+                        !battle.hasNoShow &&
+                        !battle.hasReplacement &&
+                        participant.score !== null &&
+                        participant.opponentScore !== null &&
+                        participant.score > participant.opponentScore;
 
-                    <CreatorResultCard
-                      creator={creatorTwo}
-                      attendance={creatorTwoAttendance}
-                      score={result?.creator_two_score ?? null}
-                      attendanceLabel={attendanceLabel}
-                    />
+                      return (
+                        <div
+                          key={index}
+                          className={`rb-history-participant${leading ? " is-leading" : ""}`}
+                        >
+                          <div>
+                            <strong>{participant.creator.name}</strong>
+                            {participant.creator.username && (
+                              <small>@{participant.creator.username}</small>
+                            )}
+                            <small>
+                              {attendanceLabel(participant.attendance?.status)}
+                            </small>
+                            {participant.attendance?.status === "replacement" && (
+                              <small>
+                                Replacement: {participant.attendance.replacement_name || "Recorded"}
+                              </small>
+                            )}
+                          </div>
+                          <div className="rb-history-score">
+                            {leading && <small>Higher score</small>}
+                            <strong>
+                              {participant.score?.toLocaleString() ?? "—"}
+                            </strong>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
 
-                  {(result?.admin_notes ||
-                    creatorOneAttendance?.admin_notes ||
-                    creatorTwoAttendance?.admin_notes) && (
-                    <div
-                      style={{
-                        marginTop: 14,
-                        padding: 13,
-                        borderRadius: 11,
-                        background: "rgba(0,0,0,0.18)",
-                        border: "1px solid rgba(255,255,255,0.06)",
-                      }}
-                    >
-                      <p
-                        style={{
-                          margin: 0,
-                          color: "rgba(255,255,255,0.42)",
-                          fontSize: 9,
-                          fontWeight: 900,
-                          letterSpacing: 1,
-                          textTransform: "uppercase",
-                        }}
-                      >
-                        Admin Notes
-                      </p>
-
-                      <p
-                        style={{
-                          margin: "6px 0 0",
-                          color: "rgba(255,255,255,0.72)",
-                          fontSize: 12,
-                          lineHeight: 1.5,
-                        }}
-                      >
-                        {result?.admin_notes ||
-                          creatorOneAttendance?.admin_notes ||
-                          creatorTwoAttendance?.admin_notes}
-                      </p>
-                    </div>
+                  {(battle.result?.admin_notes ||
+                    battle.firstAttendance?.admin_notes ||
+                    battle.secondAttendance?.admin_notes ||
+                    battle.result?.score_screenshot_url) && (
+                    <details className="rb-history-battle-details">
+                      <summary>Notes &amp; score evidence</summary>
+                      {battle.result?.admin_notes && (
+                        <p>Result notes: {battle.result.admin_notes}</p>
+                      )}
+                      {battle.firstAttendance?.admin_notes && (
+                        <p>{battle.first.name}: {battle.firstAttendance.admin_notes}</p>
+                      )}
+                      {battle.secondAttendance?.admin_notes && (
+                        <p>{battle.second.name}: {battle.secondAttendance.admin_notes}</p>
+                      )}
+                      {battle.result?.score_screenshot_url && (
+                        <a
+                          className="rb-history-link"
+                          href={battle.result.score_screenshot_url}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          View score screenshot →
+                        </a>
+                      )}
+                    </details>
                   )}
-
-                  {result?.score_screenshot_url && (
-                    <a
-                      href={result.score_screenshot_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      style={{
-                        display: "inline-block",
-                        marginTop: 14,
-                        color: "#d3a33c",
-                        fontSize: 12,
-                        fontWeight: 900,
-                        textDecoration: "none",
-                      }}
-                    >
-                      View Score Screenshot →
-                    </a>
-                  )}
-                </div>
+                </article>
               );
             })}
           </div>
         )}
-      </div>
+      </section>
     </main>
-  );
-}
-
-function CreatorResultCard({
-  creator,
-  attendance,
-  score,
-  attendanceLabel,
-}: {
-  creator: {
-    name: string;
-    username: string;
-  };
-  attendance:
-    | {
-        status: string;
-        replacement_name: string | null;
-      }
-    | undefined;
-  score: number | null;
-  attendanceLabel: (status?: string) => string;
-}) {
-  return (
-    <div
-      style={{
-        padding: 16,
-        borderRadius: 14,
-        background: "rgba(0,0,0,0.18)",
-        border: "1px solid rgba(255,255,255,0.06)",
-      }}
-    >
-      <p
-        style={{
-          margin: 0,
-          fontSize: 16,
-          fontWeight: 900,
-        }}
-      >
-        {creator.name}
-      </p>
-
-      {creator.username && (
-        <p
-          style={{
-            margin: "4px 0 0",
-            color: "rgba(255,255,255,0.42)",
-            fontSize: 11,
-          }}
-        >
-          @{creator.username}
-        </p>
-      )}
-
-      <div
-        style={{
-          marginTop: 13,
-          display: "flex",
-          justifyContent: "space-between",
-          gap: 12,
-          flexWrap: "wrap",
-        }}
-      >
-        <div>
-          <p
-            style={{
-              margin: 0,
-              color: "rgba(255,255,255,0.4)",
-              fontSize: 9,
-              fontWeight: 900,
-              textTransform: "uppercase",
-            }}
-          >
-            Attendance
-          </p>
-
-          <p
-            style={{
-              margin: "5px 0 0",
-              fontSize: 12,
-              fontWeight: 800,
-            }}
-          >
-            {attendanceLabel(attendance?.status)}
-          </p>
-        </div>
-
-        <div
-          style={{
-            textAlign: "right",
-          }}
-        >
-          <p
-            style={{
-              margin: 0,
-              color: "rgba(255,255,255,0.4)",
-              fontSize: 9,
-              fontWeight: 900,
-              textTransform: "uppercase",
-            }}
-          >
-            Score
-          </p>
-
-          <p
-            style={{
-              margin: "5px 0 0",
-              color: "#d3a33c",
-              fontSize: 18,
-              fontWeight: 900,
-            }}
-          >
-            {score === null ? "—" : score.toLocaleString()}
-          </p>
-        </div>
-      </div>
-
-      {attendance?.status === "replacement" && (
-        <div
-          style={{
-            marginTop: 12,
-            paddingTop: 11,
-            borderTop: "1px solid rgba(255,255,255,0.06)",
-          }}
-        >
-          <p
-            style={{
-              margin: 0,
-              color: "rgba(255,255,255,0.4)",
-              fontSize: 9,
-              fontWeight: 900,
-              textTransform: "uppercase",
-            }}
-          >
-            Replacement
-          </p>
-
-          <p
-            style={{
-              margin: "5px 0 0",
-              color: "#ffc37d",
-              fontSize: 12,
-              fontWeight: 800,
-            }}
-          >
-            {attendance.replacement_name || "Replacement recorded"}
-          </p>
-        </div>
-      )}
-    </div>
   );
 }

@@ -1,0 +1,98 @@
+.rb-reporting-v2 {
+  min-height: calc(100dvh - 70px) !important;
+  background: #09090b !important;
+  color: #f4f4f5 !important;
+  padding: clamp(18px, 3vw, 36px) !important;
+  font-family: Arial, Helvetica, sans-serif;
+  min-width: 0;
+}
+
+.rb-reporting-v2 > div {
+  width: 100% !important;
+  max-width: 1440px !important;
+  margin-inline: auto !important;
+  min-width: 0;
+}
+
+.rb-reporting-v2 h1 {
+  font-size: clamp(26px, 3vw, 36px) !important;
+  font-weight: 750 !important;
+  letter-spacing: -1px !important;
+  line-height: 1.2 !important;
+}
+
+.rb-reporting-v2 h2 {
+  font-size: 19px !important;
+  font-weight: 700 !important;
+  letter-spacing: -.3px !important;
+}
+
+.rb-reporting-v2 h3 {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+}
+
+.rb-reporting-v2 section,
+.rb-reporting-v2 article {
+  background: #151518 !important;
+  border: 1px solid #29292f !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  min-width: 0;
+}
+
+.rb-reporting-v2 input:not([type="checkbox"]):not([type="radio"]),
+.rb-reporting-v2 select,
+.rb-reporting-v2 textarea {
+  background: #101013 !important;
+  border: 1px solid #34343b !important;
+  color: #f4f4f5 !important;
+  border-radius: 8px !important;
+  min-height: 40px;
+  font-size: 13px !important;
+}
+
+.rb-reporting-v2 button {
+  border-radius: 8px !important;
+  font-size: 12px !important;
+}
+
+.rb-reporting-v2 table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rb-reporting-v2 th {
+  color: #a1a1aa !important;
+  font-size: 11px !important;
+  text-align: left;
+}
+
+.rb-reporting-v2 td {
+  font-size: 13px !important;
+  border-bottom: 1px solid #29292f;
+}
+
+.rb-reporting-v2 :focus-visible {
+  outline: 2px solid #d4a853;
+  outline-offset: 3px;
+}
+
+.rb-reporting-v2 footer {
+  color: #85858f !important;
+  border-color: #29292f !important;
+}
+
+@media (max-width: 700px) {
+  .rb-reporting-v2 {
+    padding: 16px !important;
+  }
+
+  .rb-reporting-v2 h1 {
+    font-size: 25px !important;
+  }
+
+  .rb-reporting-v2 table {
+    min-width: 600px;
+  }
+}
