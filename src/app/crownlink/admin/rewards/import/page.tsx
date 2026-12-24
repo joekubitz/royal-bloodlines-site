@@ -1,3 +1,4 @@
+import "../../admin-reporting-v2.css";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/app/supabase/server";
@@ -29,34 +30,76 @@ export default async function ImportRewardsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-black px-4 py-6 text-white sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-8">
-          <Link
-            href="/crownlink/admin/rewards"
-            className="text-sm font-medium text-orange-400 hover:text-orange-300"
-          >
-            ← Back to Rewards
-          </Link>
-
-          <div className="mt-5">
-            <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-orange-400">
-              Bloodline Arena
-            </p>
-
-            <h1 className="text-3xl font-bold">
-              Import Rewards
-            </h1>
-
-            <p className="mt-2 max-w-2xl text-sm text-zinc-400">
-              Copy the reward rows from Airtable and paste them below.
-              Bloodline Arena will separate the records and check for duplicates
-              before anything is imported.
-            </p>
-          </div>
+    <main className="rb-report-workspace">
+      <header className="rb-report-header">
+        <div>
+          <span className="rb-report-eyebrow">REWARDS / DATA MANAGEMENT</span>
+          <h1>Reward Import Center</h1>
+          <p>Import reward records from Airtable into Bloodline Arena.</p>
         </div>
+        <Link href="/bloodline-arena/admin/rewards" className="rb-report-button">
+          Reward Management
+        </Link>
+      </header>
 
-        <ImportRewardsForm />
+      <div className="rb-import-layout">
+        <section className="rb-report-panel rb-import-main">
+          <div className="rb-report-panel-heading">
+            <span className="rb-report-eyebrow">IMPORT WORKSPACE</span>
+            <h2>Reward records</h2>
+            <p>Paste your Airtable records using the importer below.</p>
+          </div>
+          <div className="rb-import-content">
+            <ImportRewardsForm />
+          </div>
+        </section>
+
+        <aside className="rb-import-sidebar">
+          <section className="rb-report-panel rb-import-guide">
+            <h2>Import workflow</h2>
+
+            {[
+              {
+                number: "01",
+                title: "Prepare records",
+                description: "Open Airtable and copy the reward rows you want to import.",
+              },
+              {
+                number: "02",
+                title: "Paste reward data",
+                description: "Paste the copied rows into the import workspace.",
+              },
+              {
+                number: "03",
+                title: "Review records",
+                description: "Check the separated records and duplicate detection before importing.",
+              },
+              {
+                number: "04",
+                title: "Complete import",
+                description: "Confirm the import and review the results in Reward Management.",
+              },
+            ].map((step) => (
+              <div className="rb-import-step" key={step.number}>
+                <span>{step.number}</span>
+                <div>
+                  <strong>{step.title}</strong>
+                  <p>{step.description}</p>
+                </div>
+              </div>
+            ))}
+          </section>
+
+          <section className="rb-report-panel rb-import-guide">
+            <span className="rb-report-eyebrow">IMPORT CHECKLIST</span>
+            <h2>Before importing</h2>
+            <ul>
+              <li>Confirm the records belong to the intended creators.</li>
+              <li>Review reward amounts for accuracy.</li>
+              <li>Check duplicate warnings before confirming.</li>
+            </ul>
+          </section>
+        </aside>
       </div>
     </main>
   );

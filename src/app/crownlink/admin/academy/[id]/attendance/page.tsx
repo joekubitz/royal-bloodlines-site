@@ -1,6 +1,8 @@
 
 "use client";
 
+import "../../../admin-reporting-v2.css";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -92,6 +94,9 @@ export default function AcademyAttendancePage() {
   const [error, setError] = useState("");
   const [selectedAgency, setSelectedAgency] =
     useState("all");
+
+  const [search, setSearch] = useState("");
+  const [attendanceFilter, setAttendanceFilter] = useState("all");
 
   const loadReport = useCallback(async () => {
     if (!classId) {
@@ -281,304 +286,268 @@ export default function AcademyAttendancePage() {
     }, 1000);
   }
 
+  const attendanceTabs = [
+    { value: "all", label: "All participants" },
+    { value: "attended", label: "All attended" },
+    { value: "absent", label: "Absent" },
+    { value: "connected", label: "Connected" },
+    { value: "instructors", label: "Instructors" },
+  ];
+
+  function matchesStatus(person: Participant, status: string) {
+    switch (status) {
+      case "attended":
+        return person.attended;
+      case "absent":
+        return person.registered && !person.attended && !person.inRoom;
+      case "connected":
+        return person.inRoom;
+      case "instructors":
+        return person.isInstructor;
+      default:
+        return true;
+    }
+  }
+
+  const visibleParticipants = filteredParticipants.filter((person) =>
+    matchesStatus(person, attendanceFilter) &&
+    [person.name, person.agencyName]
+      .join(" ")
+      .toLowerCase()
+      .includes(search.trim().toLowerCase())
+  );
+
   return (
-    <main className="min-h-screen bg-[#09090d] px-4 py-10 text-white">
-      <div className="mx-auto max-w-7xl space-y-7">
-
-        {/* Navigation and actions */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link
-            href="/crownlink/admin/academy"
-            className="text-sm text-gray-400 transition hover:text-amber-400"
-          >
-            ← Back to Academy Admin
-          </Link>
-
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setRefreshing(true);
-                void loadReport();
-              }}
-              disabled={loading || refreshing}
-              className="rounded-lg border border-white/20 bg-[#15151b] px-4 py-2 text-sm font-medium text-white transition hover:bg-white/10 disabled:opacity-50"
-            >
-              {refreshing
-                ? "Refreshing..."
-                : "Refresh Report"}
-            </button>
-
-            <button
-              type="button"
-              onClick={downloadCSV}
-              disabled={!data}
-className="rounded-lg border border-amber-400 bg-amber-500 px-4 py-2 text-sm font-bold !text-black shadow-sm transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              ↓ Download CSV
-            </button>
-          </div>
+    <main className="rb-report-workspace">
+      <header className="rb-report-header">
+        <div>
+          <span className="rb-report-eyebrow">ROYALS ACADEMY / REPORTING</span>
+          <h1>Attendance Center</h1>
+          <p>Review classroom participation and attendance records.</p>
         </div>
 
-        {/* Report header */}
-        <header className="rounded-2xl border border-amber-500/20 bg-gradient-to-r from-[#300b16] to-[#111015] p-8">
-          <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">
-            Royals Academy
-          </p>
-
-          <h1 className="mt-2 text-3xl font-bold">
-            Attendance Report
-          </h1>
-
-          {data && (
-            <>
-              <p className="mt-3 text-xl text-white">
-                {data.academyClass.title}
-              </p>
-
-              <p className="mt-2 text-sm text-gray-400">
-                {formatDate(data.academyClass.starts_at)}
-                {" · "}
-                <span className="capitalize">
-                  {data.academyClass.class_mode}
-                </span>
-              </p>
-            </>
-          )}
-        </header>
-
-        {/* Error message */}
-        {error && (
-          <div
-            role="alert"
-            className="rounded-xl border border-red-500/30 bg-red-950/30 p-4 text-red-200"
+        <div className="rb-report-actions">
+          <Link href="/bloodline-arena/admin/academy" className="rb-report-button">
+            Academy Admin
+          </Link>
+          <button
+            type="button"
+            className="rb-report-button"
+            disabled={loading || refreshing}
+            onClick={() => {
+              setRefreshing(true);
+              void loadReport();
+            }}
           >
-            {error}
-          </div>
-        )}
+            {refreshing ? "Refreshing..." : "Refresh"}
+          </button>
+          <button
+            type="button"
+            className="rb-report-button is-primary"
+            disabled={!data}
+            onClick={downloadCSV}
+          >
+            Download CSV
+          </button>
+        </div>
+      </header>
 
-        {loading ? (
-          <p className="text-gray-400">
-            Loading attendance report...
-          </p>
-        ) : data ? (
-          <>
-            {/* Summary statistics */}
-            <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              {[
-                {
-                  label: "Registered",
-                  value: displayedStats.registered,
-                },
-                {
-                  label: "Attended",
-                  value: displayedStats.attended,
-                },
-                {
-                  label: "Attendance Rate",
-                  value: `${displayedStats.attendanceRate}%`,
-                },
-                {
-                  label: "Average Attendance",
-                  value: formatMinutes(
-                    displayedStats.averageMinutes
-                  ),
-                },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-2xl border border-white/10 bg-[#15151b] p-5"
-                >
-                  <p className="text-sm text-gray-400">
-                    {stat.label}
-                  </p>
+      {error && <div className="rb-report-error" role="alert">{error}</div>}
 
-                  <p className="mt-2 text-3xl font-bold text-amber-400">
-                    {stat.value}
-                  </p>
-                </div>
-              ))}
-            </section>
+      {loading ? (
+        <section className="rb-report-panel rb-report-empty">
+          Loading attendance report...
+        </section>
+      ) : data ? (
+        <>
+          <section className="rb-report-panel rb-class-summary">
+            <div>
+              <span className="rb-report-eyebrow">CLASSROOM REPORT</span>
+              <h2>{data.academyClass.title}</h2>
+              <p>{formatDate(data.academyClass.starts_at)}</p>
+            </div>
+            <div className="rb-class-tags">
+              <span>{data.academyClass.class_mode}</span>
+              <span>{data.academyClass.status}</span>
+            </div>
+          </section>
 
-            {/* Attendance table */}
-            <section className="rounded-2xl border border-white/10 bg-[#15151b] p-6">
-
-              {/* Agency filter */}
-              <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <h2 className="text-xl font-semibold">
-                    Participants
-                  </h2>
-
-                  <p className="mt-1 text-sm text-gray-400">
-                    Attendance is calculated from LiveKit
-                    connection records. Rejoined sessions
-                    are added together.
-                  </p>
-                </div>
-
-                <div className="w-full sm:w-64">
-                  <label
-                    htmlFor="academy-agency-filter"
-                    className="mb-2 block text-sm font-medium text-gray-400"
-                  >
-                    Filter by Agency
-                  </label>
-
-                  <select
-                    id="academy-agency-filter"
-                    value={selectedAgency}
-                    onChange={(event) =>
-                      setSelectedAgency(event.target.value)
-                    }
-                    className="w-full rounded-lg border border-white/20 bg-[#202027] px-4 py-3 text-sm text-white outline-none focus:border-amber-500"
-                  >
-                    <option value="all">
-                      All Agencies
-                    </option>
-
-                    {agencies.map((agency) => (
-                      <option
-                        key={agency.id}
-                        value={agency.id}
-                      >
-                        {agency.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+          <div className="rb-attendance-metrics">
+            {[
+              { label: "Registered students", value: displayedStats.registered },
+              { label: "Students attended", value: displayedStats.attended },
+              { label: "Students absent", value: displayedStats.absent },
+              { label: "Attendance rate", value: displayedStats.attendanceRate + "%" },
+              { label: "Average attendance", value: formatMinutes(displayedStats.averageMinutes) },
+            ].map((metric) => (
+              <div className="rb-attendance-metric" key={metric.label}>
+                <span>{metric.label}</span>
+                <strong>{metric.value}</strong>
               </div>
+            ))}
+          </div>
 
-              {/* Filter results */}
-              <p className="mb-4 text-xs text-gray-500">
-                Showing {filteredParticipants.length} of{" "}
-                {data.participants.length} participants
-              </p>
+          <section className="rb-report-panel rb-attendance-panel">
+            <div className="rb-report-panel-heading">
+              <h2>Participant directory</h2>
+              <p>Attendance is calculated from LiveKit connections, including rejoined sessions.</p>
+            </div>
 
-              {data.participants.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-white/15 p-8 text-center text-gray-400">
-                  No registration or attendance records yet.
-                </div>
-              ) : filteredParticipants.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-white/15 p-8 text-center text-gray-400">
-                  No participants found for this agency.
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[950px] text-left text-sm">
-                    <thead className="border-b border-white/10 text-gray-400">
-                      <tr>
-                        <th className="px-3 py-3">
-                          Participant
-                        </th>
-                        <th className="px-3 py-3">
-                          Agency
-                        </th>
-                        <th className="px-3 py-3">
-                          Status
-                        </th>
-                        <th className="px-3 py-3">
-                          Time
-                        </th>
-                        <th className="px-3 py-3">
-                          Joins
-                        </th>
-                        <th className="px-3 py-3">
-                          First Join
-                        </th>
-                        <th className="px-3 py-3">
-                          Last Leave
-                        </th>
-                      </tr>
-                    </thead>
+            <div className="rb-attendance-tabs">
+              {attendanceTabs.map((tab) => (
+                <button
+                  key={tab.value}
+                  type="button"
+                  aria-pressed={attendanceFilter === tab.value}
+                  className={attendanceFilter === tab.value ? "is-active" : ""}
+                  onClick={() => setAttendanceFilter(tab.value)}
+                >
+                  {tab.label}
+                  <span>
+                    {filteredParticipants.filter((person) =>
+                      matchesStatus(person, tab.value)
+                    ).length}
+                  </span>
+                </button>
+              ))}
+            </div>
 
-                    <tbody className="divide-y divide-white/10">
-                      {filteredParticipants.map((person) => (
-                        <tr
-                          key={person.userId}
-                          className="transition hover:bg-white/[0.03]"
-                        >
-                          {/* Participant */}
-                          <td className="px-3 py-4">
-                            <p className="font-medium text-white">
-                              {person.name}
-                            </p>
+            <div className="rb-attendance-controls">
+              <label>
+                <span>Search participants</span>
+                <input
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Search name or agency..."
+                />
+              </label>
 
-                            <p className="mt-1 text-xs text-gray-500">
-                              {person.isInstructor
-                                ? "Instructor"
-                                : person.registered
-                                  ? "Registered Student"
-                                  : "Other Participant"}
-                            </p>
-                          </td>
+              <label>
+                <span>Agency</span>
+                <select
+                  value={selectedAgency}
+                  onChange={(event) => setSelectedAgency(event.target.value)}
+                >
+                  <option value="all">All agencies</option>
+                  {agencies.map((agency) => (
+                    <option key={agency.id} value={agency.id}>
+                      {agency.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-                          {/* Agency */}
-                          <td className="px-3 py-4 text-gray-300">
-                            {person.agencyName}
-                          </td>
+              <button
+                type="button"
+                className="rb-report-button"
+                onClick={() => {
+                  setSearch("");
+                  setSelectedAgency("all");
+                  setAttendanceFilter("all");
+                }}
+              >
+                Reset filters
+              </button>
+            </div>
 
-                          {/* Attendance status */}
-                          <td className="px-3 py-4">
-                            <span
-                              className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                                person.inRoom
-                                  ? "bg-blue-500/10 text-blue-300"
-                                  : person.attended
-                                    ? "bg-green-500/10 text-green-300"
-                                    : "bg-red-500/10 text-red-300"
-                              }`}
-                            >
-                              {person.inRoom
-                                ? "Connected"
-                                : person.attended
-                                  ? "Attended"
-                                  : "Absent"}
-                            </span>
-                          </td>
+            <div className="rb-attendance-count">
+              Showing {visibleParticipants.length} of {data.participants.length} participants
+            </div>
 
-                          {/* Total time */}
-                          <td className="px-3 py-4 text-gray-300">
-                            {person.attended
-                              ? formatMinutes(person.minutes)
-                              : "—"}
-                          </td>
+            <div className="rb-report-table-wrap">
+              <table className="rb-report-table">
+                <thead>
+                  <tr>
+                    <th>Participant</th>
+                    <th>Agency</th>
+                    <th>Status</th>
+                    <th>Duration</th>
+                    <th>Joins</th>
+                    <th>Connection details</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleParticipants.map((person) => (
+                    <tr key={person.userId}>
+                      <td>
+                        <strong>{person.name}</strong>
+                        <small>
+                          {person.isInstructor
+                            ? "Instructor"
+                            : person.registered
+                              ? "Registered student"
+                              : "Other participant"}
+                        </small>
+                      </td>
+                      <td>{person.agencyName}</td>
+                      <td>
+                        <span className={
+                          "rb-attendance-status " +
+                          (person.inRoom
+                            ? "is-connected"
+                            : person.attended
+                              ? "is-attended"
+                              : "is-absent")
+                        }>
+                          {person.inRoom
+                            ? "Connected"
+                            : person.attended
+                              ? "Attended"
+                              : person.registered
+                                ? "Absent"
+                                : "Not attended"}
+                        </span>
+                      </td>
+                      <td>{person.attended ? formatMinutes(person.minutes) : "—"}</td>
+                      <td>{person.connections}</td>
+                      <td>
+                        <details>
+                          <summary>View sessions</summary>
+                          <small>First join: {formatDate(person.firstJoined)}</small>
+                          <small>Last leave: {formatDate(person.lastLeft)}</small>
+                        </details>
+                      </td>
+                    </tr>
+                  ))}
 
-                          {/* Number of connections */}
-                          <td className="px-3 py-4 text-gray-300">
-                            {person.connections}
-                          </td>
+                  {visibleParticipants.length === 0 && (
+                    <tr>
+                      <td colSpan={6}>
+                        <div className="rb-report-empty">
+                          <h3>
+                            {data.participants.length
+                              ? "No matching participants"
+                              : "No attendance records yet"}
+                          </h3>
+                          <p>
+                            {data.participants.length
+                              ? "Try adjusting your search or filters."
+                              : "Registration and classroom participation records will appear here."}
+                          </p>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
 
-                          {/* First join */}
-                          <td className="px-3 py-4 text-gray-300">
-                            {formatDate(person.firstJoined)}
-                          </td>
+            <footer className="rb-report-footer">
+              Agency filters apply to summary statistics and CSV exports.
+              Search and attendance tabs filter the directory only.
+            </footer>
+          </section>
 
-                          {/* Last leave */}
-                          <td className="px-3 py-4 text-gray-300">
-                            {formatDate(person.lastLeft)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-
-            {/* Footer information */}
-            <p className="text-xs leading-5 text-gray-500">
-              Attendance indicates that a participant
-              connected to the classroom. It does not
-              automatically certify course completion.
-              Instructor attendance is displayed separately
-              from registered student attendance.
-              Agency filters apply to the summary, table,
-              and downloaded CSV file.
+          <section className="rb-report-panel rb-attendance-note">
+            <h2>About this report</h2>
+            <p>
+              Attendance indicates that a participant connected to the classroom.
+              It does not automatically certify course completion.
+              Instructor attendance is displayed separately from registered student attendance.
             </p>
-          </>
-        ) : null}
-      </div>
+          </section>
+        </>
+      ) : null}
     </main>
   );
 }

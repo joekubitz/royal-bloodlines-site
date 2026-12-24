@@ -1,0 +1,452 @@
+.rb-report-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  min-height: calc(100vh - 65px);
+  width: 100%;
+  padding: 30px;
+  background: #09090b;
+  color: #f4f4f5;
+  container-type: inline-size;
+}
+
+.rb-report-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.rb-report-eyebrow {
+  color: #d4a853;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.rb-report-header h1 {
+  font-size: clamp(28px, 4vw, 36px);
+  font-weight: 750;
+  letter-spacing: -1px;
+  margin: 8px 0;
+}
+
+.rb-report-header p,
+.rb-report-panel p {
+  color: #a1a1aa;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.rb-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rb-report-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #303036;
+  border-radius: 8px;
+  background: #1c1c20;
+  color: #f4f4f5;
+  padding: 11px 15px;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.rb-report-button.is-primary {
+  background: #d4a853;
+  color: #111113;
+  border-color: #d4a853;
+}
+
+.rb-report-button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.rb-report-panel {
+  background: #151518;
+  border: 1px solid #29292f;
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.rb-report-panel h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.rb-report-panel-heading {
+  padding: 20px;
+  border-bottom: 1px solid #29292f;
+}
+
+.rb-report-panel-heading h2 {
+  margin: 6px 0;
+}
+
+.rb-import-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.rb-import-content {
+  padding: 20px;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.rb-import-sidebar {
+  display: grid;
+  gap: 16px;
+}
+
+.rb-import-guide {
+  padding: 20px;
+}
+
+.rb-import-guide h2 {
+  margin-bottom: 18px;
+}
+
+.rb-import-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid #29292f;
+}
+
+.rb-import-step:last-child {
+  border-bottom: 0;
+}
+
+.rb-import-step > span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 1px solid #66532e;
+  border-radius: 8px;
+  background: #242017;
+  color: #d4a853;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.rb-import-step strong {
+  font-size: 13px;
+}
+
+.rb-import-step p {
+  margin-top: 5px;
+  font-size: 12px;
+}
+
+.rb-import-guide ul {
+  padding-left: 18px;
+  list-style: disc;
+  color: #a1a1aa;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.rb-import-guide li + li {
+  margin-top: 8px;
+}
+
+.rb-class-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 22px;
+}
+
+.rb-class-summary h2 {
+  font-size: 23px;
+  margin: 8px 0;
+}
+
+.rb-class-tags {
+  display: flex;
+  gap: 8px;
+}
+
+.rb-class-tags span {
+  padding: 6px 10px;
+  border: 1px solid #66532e;
+  border-radius: 6px;
+  background: #242017;
+  color: #d4a853;
+  text-transform: capitalize;
+  font-size: 11px;
+}
+
+.rb-attendance-metrics {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rb-attendance-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  background: #151518;
+  border: 1px solid #29292f;
+  border-radius: 12px;
+}
+
+.rb-attendance-metric span {
+  color: #a1a1aa;
+  font-size: 12px;
+}
+
+.rb-attendance-metric strong {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.rb-attendance-metric:nth-child(4) {
+  border-color: #66532e;
+  background: #1b1914;
+}
+
+.rb-attendance-metric:nth-child(4) strong {
+  color: #d4a853;
+}
+
+.rb-attendance-panel {
+  overflow: hidden;
+}
+
+.rb-attendance-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 0 20px;
+  border-bottom: 1px solid #29292f;
+}
+
+.rb-attendance-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 14px 0;
+  border-bottom: 2px solid transparent;
+  color: #a1a1aa;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.rb-attendance-tabs button.is-active {
+  border-bottom-color: #d4a853;
+  color: #d4a853;
+}
+
+.rb-attendance-tabs span {
+  padding: 3px 6px;
+  background: #29292f;
+  border-radius: 5px;
+  font-size: 10px;
+}
+
+.rb-attendance-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  padding: 20px;
+}
+
+.rb-attendance-controls label {
+  display: grid;
+  gap: 8px;
+  font-size: 11px;
+  color: #a1a1aa;
+}
+
+.rb-attendance-controls input,
+.rb-attendance-controls select {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #303036;
+  border-radius: 8px;
+  background: #101012;
+  color: #f4f4f5;
+  font-size: 13px;
+}
+
+.rb-attendance-count {
+  padding: 0 20px 14px;
+  color: #a1a1aa;
+  font-size: 11px;
+}
+
+.rb-report-table-wrap {
+  overflow-x: auto;
+}
+
+.rb-report-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.rb-report-table th {
+  padding: 14px 16px;
+  background: #101012;
+  border-block: 1px solid #29292f;
+  color: #a1a1aa;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  white-space: nowrap;
+}
+
+.rb-report-table td {
+  padding: 15px 16px;
+  border-bottom: 1px solid #29292f;
+  color: #d4d4d8;
+  font-size: 12px;
+  vertical-align: top;
+}
+
+.rb-report-table td strong {
+  color: #f4f4f5;
+}
+
+.rb-report-table td small {
+  display: block;
+  margin-top: 6px;
+  color: #a1a1aa;
+  font-size: 11px;
+}
+
+.rb-report-table summary {
+  color: #d4a853;
+  cursor: pointer;
+}
+
+.rb-attendance-status {
+  display: inline-block;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.rb-attendance-status.is-attended {
+  background: #15291f;
+  color: #86efac;
+}
+
+.rb-attendance-status.is-connected {
+  background: #17263b;
+  color: #93c5fd;
+}
+
+.rb-attendance-status.is-absent {
+  background: #2b1b1b;
+  color: #fca5a5;
+}
+
+.rb-report-empty {
+  padding: 44px 20px;
+  text-align: center;
+}
+
+.rb-report-empty h3 {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.rb-report-footer {
+  padding: 16px 20px;
+  font-size: 11px;
+  color: #a1a1aa;
+}
+
+.rb-attendance-note {
+  padding: 20px;
+}
+
+.rb-attendance-note h2 {
+  margin-bottom: 8px;
+}
+
+.rb-report-error {
+  padding: 14px;
+  border: 1px solid #713737;
+  border-radius: 8px;
+  background: #281616;
+  color: #fca5a5;
+}
+
+.rb-report-workspace :is(button, a, input, select, summary):focus-visible {
+  outline: 2px solid #d4a853;
+  outline-offset: 3px;
+}
+
+@container (max-width: 1000px) {
+  .rb-attendance-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rb-import-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@container (max-width: 650px) {
+  .rb-attendance-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rb-attendance-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .rb-attendance-metric strong {
+    font-size: 23px;
+  }
+}
+
+@media (max-width: 640px) {
+  .rb-report-workspace {
+    padding: 18px;
+  }
+}
+
+/* Reward importer visual consistency */
+.rb-import-content textarea {
+  background: #101012 !important;
+  border-color: #303036 !important;
+  color: #f4f4f5 !important;
+}
+
+.rb-import-content textarea::placeholder {
+  color: #71717a !important;
+}
+
+.rb-import-content button:first-of-type:not(:disabled) {
+  background: #d4a853 !important;
+  color: #111113 !important;
+  border-color: #d4a853 !important;
+}
