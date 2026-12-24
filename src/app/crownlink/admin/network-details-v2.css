@@ -1,0 +1,144 @@
+.rb-network-details {
+  min-height: calc(100dvh - 70px) !important;
+  background: #09090b !important;
+  color: #f4f4f5 !important;
+  padding: clamp(16px, 3vw, 32px) !important;
+  font-family: Arial, sans-serif;
+}
+
+.rb-network-details > div {
+  max-width: 1440px !important;
+}
+
+.rb-network-details .rb-nd-header {
+  background: #151518 !important;
+  border: 1px solid #29292f !important;
+  border-radius: 14px !important;
+  padding: 24px !important;
+  box-shadow: none !important;
+}
+
+.rb-nd-header h1 {
+  font-size: clamp(26px, 3vw, 34px) !important;
+  font-weight: 750 !important;
+  letter-spacing: -.7px !important;
+}
+
+.rb-nd-header p {
+  font-size: 13px !important;
+  color: #a1a1aa !important;
+  line-height: 1.6 !important;
+}
+
+.rb-nd-header p:first-child {
+  color: #d4a853 !important;
+}
+
+.rb-network-details .rb-nd-stats {
+  gap: 12px !important;
+}
+
+.rb-nd-stats > div {
+  min-width: 0;
+  background: #151518 !important;
+  border: 1px solid #29292f !important;
+  border-radius: 12px !important;
+  padding: 18px !important;
+  box-shadow: none !important;
+  overflow-wrap: anywhere;
+}
+
+.rb-nd-stats > div > p:first-child {
+  color: #a1a1aa !important;
+  font-size: 11px !important;
+  letter-spacing: .7px !important;
+}
+
+.rb-network-details .rb-nd-ticket,
+.rb-network-details .rb-nd-panel {
+  background: #151518 !important;
+  border: 1px solid #29292f !important;
+  border-radius: 12px !important;
+  padding: clamp(16px, 2vw, 24px) !important;
+  box-shadow: none !important;
+}
+
+.rb-network-details .rb-nd-ticket[data-unread="true"] {
+  border-color: #78343d !important;
+  border-left: 3px solid #e87985 !important;
+}
+
+.rb-nd-ticket h2,
+.rb-nd-panel h2 {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+}
+
+.rb-nd-ticket p,
+.rb-nd-panel p {
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+  overflow-wrap: anywhere;
+}
+
+.rb-nd-panel label {
+  min-width: 0;
+}
+
+.rb-nd-panel label > span:first-child {
+  font-size: 12px !important;
+  letter-spacing: .4px !important;
+}
+
+.rb-network-details input:not([type="checkbox"]):not([type="radio"]),
+.rb-network-details select,
+.rb-network-details textarea {
+  background: #09090b !important;
+  color: #f4f4f5 !important;
+  border: 1px solid #36363d !important;
+  border-radius: 8px !important;
+  min-height: 42px;
+  max-width: 100%;
+  font-size: 13px !important;
+}
+
+.rb-network-details input[type="checkbox"] {
+  accent-color: #d4a853;
+}
+
+.rb-network-details button {
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  min-height: 36px;
+}
+
+.rb-network-details a:focus-visible,
+.rb-network-details button:focus-visible,
+.rb-network-details input:focus-visible,
+.rb-network-details select:focus-visible,
+.rb-network-details textarea:focus-visible {
+  outline: 2px solid #d4a853;
+  outline-offset: 3px;
+}
+
+.rb-network-details a {
+  font-size: 12px !important;
+}
+
+@media (max-width: 600px) {
+  .rb-network-details {
+    padding: 14px !important;
+  }
+
+  .rb-network-details .rb-nd-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .rb-network-details .rb-nd-header {
+    padding: 18px !important;
+  }
+
+  .rb-nd-panel label {
+    max-width: 100%;
+  }
+}

@@ -1,3 +1,4 @@
+import "../network-details-v2.css";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/supabase/server";
@@ -177,7 +178,7 @@ export default async function SupportAdminPage() {
     ).length;
 
   return (
-    <main
+    <main className="rb-network-details rb-support-v2"
       style={{
         minHeight: "100vh",
         color: "#f7f1e8",
@@ -225,7 +226,7 @@ export default async function SupportAdminPage() {
         </div>
 
         {/* HEADER */}
-        <section
+        <section className="rb-nd-header"
           style={{
             position: "relative",
             overflow: "hidden",
@@ -356,7 +357,7 @@ export default async function SupportAdminPage() {
         </section>
 
         {/* STATS */}
-        <div
+        <div className="rb-nd-stats"
           style={{
             display: "grid",
             gridTemplateColumns:
@@ -484,7 +485,8 @@ export default async function SupportAdminPage() {
                   unreadCount > 0;
 
                 return (
-                  <article
+                  <article className="rb-nd-ticket"
+                    data-unread={hasUnread}
                     key={ticket.id}
                     style={{
                       padding: 20,

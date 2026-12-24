@@ -1,3 +1,4 @@
+import "../../network-details-v2.css";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -337,7 +338,7 @@ export default async function EditAgentPage({ params }: PageProps) {
   const isActive = agentRole.status === "active";
 
   return (
-    <main
+    <main className="rb-network-details rb-agent-details-v2"
       style={{
         minHeight: "100vh",
         color: "#f7f1e8",
@@ -368,7 +369,7 @@ export default async function EditAgentPage({ params }: PageProps) {
         </div>
 
         {/* HEADER */}
-        <section
+        <section className="rb-nd-header"
           style={{
             position: "relative",
             overflow: "hidden",
@@ -513,7 +514,7 @@ export default async function EditAgentPage({ params }: PageProps) {
         </section>
 
         {/* QUICK SUMMARY */}
-        <section
+        <section className="rb-nd-stats"
           style={{
             display: "grid",
             gridTemplateColumns:
@@ -553,7 +554,7 @@ export default async function EditAgentPage({ params }: PageProps) {
           }}
         >
           {/* PROFILE */}
-          <section style={sectionCardStyle}>
+          <section className="rb-nd-panel" style={sectionCardStyle}>
             <SectionHeader
               eyebrow="Agent Profile"
               title="Profile & Agency"
@@ -671,7 +672,7 @@ export default async function EditAgentPage({ params }: PageProps) {
           </section>
 
           {/* ACCOUNT ACCESS */}
-          <section style={sectionCardStyle}>
+          <section className="rb-nd-panel" style={sectionCardStyle}>
             <SectionHeader
               eyebrow="Account Access"
               title="Agent Status"
@@ -706,7 +707,7 @@ export default async function EditAgentPage({ params }: PageProps) {
           </section>
 
           {/* PERMISSIONS */}
-          <section style={sectionCardStyle}>
+          <section className="rb-nd-panel" style={sectionCardStyle}>
             <SectionHeader
               eyebrow="Admin Tools"
               title="Agent Permissions"
