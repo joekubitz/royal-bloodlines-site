@@ -79,6 +79,15 @@ export function getPlatformNavigation(
     });
   }
 
+
+  if (access.hasBattleAccess) {
+    workspace.push({
+      label: "Notifications",
+      href: "/bloodline-arena/notifications",
+      icon: "bell",
+    });
+  }
+
   if (access.hasAnalyticsAccess) {
     workspace.push({
       label: "Backstage Analytics",
@@ -187,6 +196,11 @@ export function getPlatformNavigation(
             {
               label: "My Battles",
               href: "/bloodline-arena/battles",
+              icon: "swords" as const,
+            },
+            {
+              label: "Matchmaking",
+              href: "/bloodline-arena/matchmaking",
               icon: "swords" as const,
             },
           ]

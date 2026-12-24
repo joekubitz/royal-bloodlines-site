@@ -1,3 +1,4 @@
+import "../member-center.css";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -153,439 +154,107 @@ export default async function NotificationsPage() {
         !notification.is_read
     ).length;
 
+
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        color: "#f7f1e8",
-        background: `
-          radial-gradient(
-            circle at 14% 7%,
-            rgba(88,7,12,0.42),
-            transparent 30%
-          ),
-          radial-gradient(
-            circle at 88% 26%,
-            rgba(116,22,0,0.10),
-            transparent 30%
-          ),
-          linear-gradient(
-            180deg,
-            #080808 0%,
-            #040404 46%,
-            #010101 100%
-          )
-        `,
-        padding:
-          "30px 20px 70px",
-      }}
-    >
-      <div
-        style={{
-          width: "100%",
-          maxWidth: 1000,
-          margin: "0 auto",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            justifyContent:
-              "space-between",
-            alignItems: "flex-end",
-            gap: 16,
-            flexWrap: "wrap",
-            marginBottom: 22,
-          }}
-        >
-          <div>
-            <Link
-              href="/bloodline-arena"
-              style={{
-                color: "#d9b15c",
-                fontSize: 10,
-                fontWeight: 950,
-                textDecoration: "none",
-                textTransform:
-                  "uppercase",
-                letterSpacing: 1.5,
-              }}
-            >
-              ← Bloodline Arena
-            </Link>
-
-            <p
-              style={{
-                margin:
-                  "24px 0 0",
-                color: "#c99732",
-                fontSize: 9,
-                fontWeight: 950,
-                letterSpacing: 2.5,
-                textTransform:
-                  "uppercase",
-              }}
-            >
-              Notification Center
-            </p>
-
-            <h1
-              style={{
-                margin:
-                  "7px 0 0",
-                fontSize:
-                  "clamp(30px,5vw,44px)",
-                fontWeight: 950,
-                letterSpacing: -1.5,
-              }}
-            >
-              Your Notifications
-            </h1>
-
-            <p
-              style={{
-                margin:
-                  "8px 0 0",
-                color:
-                  "rgba(247,241,232,0.42)",
-                fontSize: 13,
-              }}
-            >
-              {unreadCount > 0
-                ? `${unreadCount} unread ${
-                    unreadCount === 1
-                      ? "notification"
-                      : "notifications"
-                  }`
-                : "You're all caught up."}
-            </p>
-          </div>
-
-          {unreadCount > 0 && (
-            <form
-              action={
-                markAllNotificationsRead
-              }
-            >
-              <button
-                type="submit"
-                style={{
-                  cursor: "pointer",
-                  padding:
-                    "11px 16px",
-                  borderRadius: 999,
-                  border:
-                    "1px solid rgba(201,151,50,0.25)",
-                  background:
-                    "rgba(201,151,50,0.07)",
-                  color:
-                    "#d9b15c",
-                  fontSize: 10,
-                  fontWeight: 950,
-                  textTransform:
-                    "uppercase",
-                }}
-              >
-                Mark All Read
-              </button>
-            </form>
-          )}
+    <main className="rb-member-center rb-member-notifications">
+      <header className="rb-mc-header">
+        <div>
+          <p className="rb-mc-eyebrow">Your workspace</p>
+          <h1>Notification Center</h1>
+          <p>Stay informed about battles, events and agency updates.</p>
         </div>
 
-        <section
-          style={{
-            overflow: "hidden",
-            borderRadius: 26,
-            border:
-              "1px solid rgba(201,151,50,0.14)",
-            background:
-              "linear-gradient(145deg, rgba(18,15,15,0.94), rgba(5,5,5,0.98))",
-          }}
-        >
-          {notificationList.length ===
-          0 ? (
-            <div
-              style={{
-                padding:
-                  "70px 25px",
-                textAlign: "center",
-              }}
-            >
-              <div
-                style={{
-                  width: 50,
-                  height: 50,
-                  margin:
-                    "0 auto 16px",
-                  borderRadius: "50%",
-                  display: "flex",
-                  alignItems:
-                    "center",
-                  justifyContent:
-                    "center",
-                  border:
-                    "1px solid rgba(201,151,50,0.22)",
-                  background:
-                    "rgba(201,151,50,0.06)",
-                  color:
-                    "#d9b15c",
-                  fontSize: 20,
-                }}
-              >
-                ✓
-              </div>
+        {unreadCount > 0 && (
+          <form action={markAllNotificationsRead}>
+            <button className="rb-mc-primary" type="submit">
+              Mark All Read
+            </button>
+          </form>
+        )}
+      </header>
 
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: 20,
-                }}
-              >
-                No notifications
-              </h2>
-
-              <p
-                style={{
-                  margin:
-                    "8px 0 0",
-                  color:
-                    "rgba(247,241,232,0.38)",
-                  fontSize: 12,
-                }}
-              >
-                Updates about
-                battles, support,
-                events, and agency
-                announcements will
-                appear here.
-              </p>
-            </div>
-          ) : (
-            notificationList.map(
-              (
-                notification,
-                index
-              ) => (
-                <form
-                  key={
-                    notification.id
-                  }
-                  action={async () => {
-                    "use server";
-
-                    await openNotification(
-                      notification.id,
-                      notification.href
-                    );
-                  }}
-                >
-                  <button
-                    type="submit"
-                    style={{
-                      appearance:
-                        "none",
-                      width: "100%",
-                      textAlign:
-                        "left",
-                      cursor:
-                        "pointer",
-                      color:
-                        "#f7f1e8",
-                      background:
-                        notification.is_read
-                          ? "transparent"
-                          : "linear-gradient(90deg, rgba(116,22,0,0.16), rgba(232,111,0,0.035), transparent)",
-                      border: "none",
-                      borderTop:
-                        index === 0
-                          ? "none"
-                          : "1px solid rgba(255,255,255,0.055)",
-                      padding:
-                        "20px 22px",
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        gap: 15,
-                        alignItems:
-                          "flex-start",
-                      }}
-                    >
-                      <div
-                        style={{
-                          flex:
-                            "0 0 auto",
-                          width: 44,
-                          height: 44,
-                          borderRadius:
-                            14,
-                          border:
-                            notification.is_read
-                              ? "1px solid rgba(255,255,255,0.08)"
-                              : "1px solid rgba(232,111,0,0.28)",
-                          background:
-                            notification.is_read
-                              ? "rgba(255,255,255,0.025)"
-                              : "rgba(232,111,0,0.09)",
-                          display:
-                            "flex",
-                          alignItems:
-                            "center",
-                          justifyContent:
-                            "center",
-                          color:
-                            notification.is_read
-                              ? "rgba(247,241,232,0.42)"
-                              : "#e98322",
-                          fontSize: 18,
-                          fontWeight:
-                            950,
-                        }}
-                      >
-                        {getNotificationIcon(
-                          notification.type
-                        )}
-                      </div>
-
-                      <div
-                        style={{
-                          minWidth: 0,
-                          flex: 1,
-                        }}
-                      >
-                        <div
-                          style={{
-                            display:
-                              "flex",
-                            alignItems:
-                              "center",
-                            justifyContent:
-                              "space-between",
-                            gap: 14,
-                            flexWrap:
-                              "wrap",
-                          }}
-                        >
-                          <p
-                            style={{
-                              margin: 0,
-                              color:
-                                notification.is_read
-                                  ? "rgba(217,177,92,0.55)"
-                                  : "#d9b15c",
-                              fontSize: 8,
-                              fontWeight:
-                                950,
-                              letterSpacing:
-                                1.5,
-                              textTransform:
-                                "uppercase",
-                            }}
-                          >
-                            {getTypeLabel(
-                              notification.type
-                            )}
-                            {!notification.is_read &&
-                              " · New"}
-                          </p>
-
-                          <span
-                            style={{
-                              color:
-                                "rgba(247,241,232,0.27)",
-                              fontSize:
-                                9,
-                            }}
-                          >
-                            {formatDate(
-                              notification.created_at
-                            )}
-                          </span>
-                        </div>
-
-                        <h3
-                          style={{
-                            margin:
-                              "6px 0 0",
-                            fontSize:
-                              15,
-                            fontWeight:
-                              notification.is_read
-                                ? 750
-                                : 950,
-                            color:
-                              notification.is_read
-                                ? "rgba(247,241,232,0.68)"
-                                : "#f9f4ed",
-                          }}
-                        >
-                          {
-                            notification.title
-                          }
-                        </h3>
-
-                        <p
-                          style={{
-                            margin:
-                              "6px 0 0",
-                            color:
-                              "rgba(247,241,232,0.40)",
-                            fontSize:
-                              11,
-                            lineHeight:
-                              1.55,
-                          }}
-                        >
-                          {
-                            notification.message
-                          }
-                        </p>
-
-                        <p
-                          style={{
-                            margin:
-                              "11px 0 0",
-                            color:
-                              "#d9b15c",
-                            fontSize:
-                              9,
-                            fontWeight:
-                              950,
-                            textTransform:
-                              "uppercase",
-                          }}
-                        >
-                          Open →
-                        </p>
-                      </div>
-
-                      {!notification.is_read && (
-                        <span
-                          style={{
-                            width: 8,
-                            height: 8,
-                            borderRadius:
-                              "50%",
-                            background:
-                              "#e86f00",
-                            boxShadow:
-                              "0 0 12px rgba(232,111,0,0.55)",
-                            flex:
-                              "0 0 auto",
-                            marginTop:
-                              8,
-                          }}
-                        />
-                      )}
-                    </div>
-                  </button>
-                </form>
-              )
-            )
-          )}
-        </section>
+      <div className="rb-mc-stats">
+        {[
+          ["Recent notifications", notificationList.length],
+          ["Unread", unreadCount],
+          ["Read", notificationList.length - unreadCount],
+        ].map(([label, value]) => (
+          <div key={label}>
+            <span>{label}</span>
+            <strong>{value}</strong>
+          </div>
+        ))}
       </div>
+
+      <section className="rb-mc-panel">
+        <div className="rb-mc-panel-heading">
+          <h2>Recent notifications</h2>
+          <p>Showing up to your latest 100 notifications.</p>
+        </div>
+
+        {error ? (
+          <div className="rb-mc-empty">
+            <h2>Unable to load notifications</h2>
+            <p>Please refresh the page to try again.</p>
+          </div>
+        ) : notificationList.length === 0 ? (
+          <div className="rb-mc-empty">
+            <div className="rb-mc-symbol">✓</div>
+            <h2>No notifications</h2>
+            <p>New updates will appear here.</p>
+            <Link href="/bloodline-arena" className="rb-mc-secondary">
+              Back to Bloodline Arena
+            </Link>
+          </div>
+        ) : (
+          <div className="rb-mc-notification-list">
+            {notificationList.map((notification) => (
+              <form
+                key={notification.id}
+                action={async () => {
+                  "use server";
+                  await openNotification(
+                    notification.id,
+                    notification.href
+                  );
+                }}
+              >
+                <button
+                  type="submit"
+                  className={
+                    "rb-mc-notification " +
+                    (notification.is_read ? "is-read" : "is-unread")
+                  }
+                >
+                  <span className="rb-mc-symbol">
+                    {getNotificationIcon(notification.type)}
+                  </span>
+
+                  <div className="rb-mc-notification-content">
+                    <div className="rb-mc-notification-meta">
+                      <span>{getTypeLabel(notification.type)}</span>
+                      <time dateTime={notification.created_at}>
+                        {formatDate(notification.created_at)}
+                      </time>
+                    </div>
+
+                    <h3>{notification.title}</h3>
+                    <p>{notification.message}</p>
+
+                    <span className="rb-mc-open">
+                      Open notification →
+                    </span>
+                  </div>
+
+                  {!notification.is_read && (
+                    <span className="rb-mc-unread">New</span>
+                  )}
+                </button>
+              </form>
+            ))}
+          </div>
+        )}
+      </section>
     </main>
   );
 }
