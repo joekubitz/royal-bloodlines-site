@@ -1,3 +1,4 @@
+import "./reward-center.css";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/supabase/server";
@@ -74,6 +75,7 @@ function formatTimezone(value: string | null) {
 
 type SearchParams = Promise<{
   tab?: string;
+  q?: string;
 }>;
 
 export default async function RewardsPage({
@@ -196,454 +198,248 @@ export default async function RewardsPage({
       0
     );
 
-  const displayedRewards =
+  const query =
+    typeof params.q === "string" ? params.q.trim() : "";
+
+  const normalizedQuery = query.toLowerCase().replace(/^@/, "");
+
+  const displayedRewards = (
     activeTab === "dropped"
       ? droppedRewards
-      : pendingRewards;
+      : pendingRewards
+  ).filter((reward) =>
+    !normalizedQuery ||
+    [
+      reward.handle,
+      reward.gift,
+      reward.agent,
+      reward.receiving_agent,
+      reward.reward_name,
+      reward.reward_type,
+      reward.reward_month,
+      reward.level,
+    ].some((value) =>
+      String(value ?? "").toLowerCase().includes(normalizedQuery)
+    )
+  );
+
+  const base = "/bloodline-arena/admin/rewards";
+
+  const metrics = [
+    { label: "Pending rewards", value: pendingRewards.length },
+    { label: "Fulfilled rewards", value: droppedRewards.length },
+    { label: "Outstanding coins", value: formatNumber(pendingCoins) },
+    { label: "Outstanding value", value: formatMoney(pendingMoney) },
+  ];
 
   return (
-    <main className="min-h-screen bg-black px-4 py-6 text-white sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-orange-400">
-              Bloodline Arena
-            </p>
+    <main className="rb-reward-center">
+      <header className="rb-reward-header">
+        <div>
+          <p className="rb-reward-eyebrow">Reporting &amp; Results</p>
+          <h1>Reward Management</h1>
+          <p>Manage creator rewards and track fulfillment.</p>
+        </div>
+        <Link href={`${base}/import`} className="rb-reward-primary">
+          + Import Rewards
+        </Link>
+      </header>
 
-            <h1 className="text-3xl font-bold tracking-tight">
-              Rewards
-            </h1>
-
-            <p className="mt-2 max-w-2xl text-sm text-zinc-400">
-              Track creator rewards, gifts, coin amounts, and fulfillment status.
-            </p>
+      <div className="rb-reward-metrics">
+        {metrics.map((metric) => (
+          <div key={metric.label} className="rb-reward-metric">
+            <span>{metric.label}</span>
+            <strong>{metric.value}</strong>
           </div>
+        ))}
+      </div>
 
+      {error && (
+        <div role="alert" className="rb-reward-error">
+          Rewards could not be loaded. Please refresh and try again.
+        </div>
+      )}
+
+      <div className="rb-reward-panel">
+        <nav className="rb-reward-tabs" aria-label="Reward status">
           <Link
-            href="/crownlink/admin/rewards/import"
-            className="inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold"
-            style={{
-              backgroundColor: "#f59e0b",
-              color: "#000000",
-              border: "1px solid #fbbf24",
-            }}
+            href={`${base}?tab=pending&q=${encodeURIComponent(query)}`}
+            aria-current={activeTab === "pending" ? "page" : undefined}
           >
-            Import Rewards
+            Pending <span>{pendingRewards.length}</span>
           </Link>
+          <Link
+            href={`${base}?tab=dropped&q=${encodeURIComponent(query)}`}
+            aria-current={activeTab === "dropped" ? "page" : undefined}
+          >
+            Fulfilled <span>{droppedRewards.length}</span>
+          </Link>
+        </nav>
+
+        <div className="rb-reward-toolbar">
+          <form action={base} method="get">
+            <input type="hidden" name="tab" value={activeTab} />
+            <input
+              type="search"
+              name="q"
+              aria-label="Search rewards"
+              placeholder="Search creator, gift or agent..."
+              defaultValue={query}
+              key={query}
+            />
+            <button type="submit">Search</button>
+            {query && (
+              <Link href={`${base}?tab=${activeTab}`}>Clear</Link>
+            )}
+          </form>
+          <span>{displayedRewards.length} rewards</span>
         </div>
 
-        <section className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
-            <p className="text-sm text-zinc-400">
-              Needs Dropped
-            </p>
-
-            <p className="mt-2 text-3xl font-bold">
-              {pendingRewards.length}
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
-            <p className="text-sm text-zinc-400">
-              Dropped
-            </p>
-
-            <p className="mt-2 text-3xl font-bold">
-              {droppedRewards.length}
+        {displayedRewards.length === 0 ? (
+          <div className="rb-reward-empty">
+            <h2>
+              {error
+                ? "Unable to load rewards"
+                : query
+                  ? "No matching rewards"
+                  : activeTab === "dropped"
+                    ? "No fulfilled rewards yet"
+                    : "You're all caught up"}
+            </h2>
+            <p>
+              {query
+                ? "Try a different search."
+                : "Reward records will appear here."}
             </p>
           </div>
-
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
-            <p className="text-sm text-zinc-400">
-              Pending Coins
-            </p>
-
-            <p className="mt-2 text-3xl font-bold">
-              {formatNumber(
-                pendingCoins
-              )}
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
-            <p className="text-sm text-zinc-400">
-              Pending Value
-            </p>
-
-            <p className="mt-2 text-3xl font-bold">
-              {formatMoney(
-                pendingMoney
-              )}
-            </p>
-          </div>
-        </section>
-
-        <div className="mb-5 flex flex-wrap gap-3">
-          <Link
-            href="/crownlink/admin/rewards?tab=pending"
-            className="rounded-xl px-5 py-3 text-sm font-bold transition"
-            style={{
-              backgroundColor:
-                activeTab === "pending"
-                  ? "#f59e0b"
-                  : "#18181b",
-              color:
-                activeTab === "pending"
-                  ? "#000000"
-                  : "#ffffff",
-              border:
-                activeTab === "pending"
-                  ? "1px solid #fbbf24"
-                  : "1px solid #52525b",
-            }}
-          >
-            Needs Dropped ({pendingRewards.length})
-          </Link>
-
-          <Link
-            href="/crownlink/admin/rewards?tab=dropped"
-            className="rounded-xl px-5 py-3 text-sm font-bold transition"
-            style={{
-              backgroundColor:
-                activeTab === "dropped"
-                  ? "#16a34a"
-                  : "#18181b",
-              color: "#ffffff",
-              border:
-                activeTab === "dropped"
-                  ? "1px solid #22c55e"
-                  : "1px solid #52525b",
-            }}
-          >
-            Dropped Gifts ({droppedRewards.length})
-          </Link>
-        </div>
-
-        <section className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
-          <div className="border-b border-zinc-800 px-5 py-4">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <h2 className="text-lg font-semibold">
-                  {activeTab === "dropped"
-                    ? "Dropped Gifts"
-                    : "Reward Queue"}
-                </h2>
-
-                <p className="mt-1 text-sm text-zinc-500">
-                  {activeTab === "dropped"
-                    ? "Completed rewards and delivery proof."
-                    : "Rewards that still need to be fulfilled."}
-                </p>
-              </div>
-
-              <span className="rounded-full border border-zinc-800 bg-black px-3 py-1 text-xs text-zinc-400">
-                {displayedRewards.length} total
-              </span>
+        ) : (
+          <div className="rb-reward-list">
+            <div className="rb-reward-columns" aria-hidden="true">
+              <span>Creator / Reward</span>
+              <span>Gift</span>
+              <span>Coins</span>
+              <span>Value</span>
+              <span>Status</span>
+              <span>Details</span>
             </div>
-          </div>
 
-          {displayedRewards.length === 0 ? (
-            <div className="px-6 py-16 text-center">
-              <p className="text-lg font-semibold">
-                {activeTab === "dropped"
-                  ? "No dropped gifts yet"
-                  : "No rewards need dropping"}
-              </p>
-
-              <p className="mx-auto mt-2 max-w-md text-sm text-zinc-500">
-                {activeTab === "dropped"
-                  ? "Completed rewards will appear here with their proof."
-                  : "You're all caught up."}
-              </p>
-            </div>
-          ) : (
-            <div className="divide-y divide-zinc-800">
-              {displayedRewards.map(
-                (reward) => (
-                  <div
-                    key={reward.id}
-                    className="p-5 sm:p-6"
-                  >
-                    <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-3">
-                          <h3 className="text-lg font-bold">
-                            @{reward.handle}
-                          </h3>
-
-                          {reward.dropped ? (
-                            <span
-                              className="rounded-full px-3 py-1 text-xs font-bold"
-                              style={{
-                                backgroundColor: "#166534",
-                                color: "#ffffff",
-                                border:
-                                  "1px solid #22c55e",
-                              }}
-                            >
-                              ✓ Dropped
-                            </span>
-                          ) : (
-                            <span
-                              className="rounded-full px-3 py-1 text-xs font-bold"
-                              style={{
-                                backgroundColor: "#78350f",
-                                color: "#fef3c7",
-                                border:
-                                  "1px solid #f59e0b",
-                              }}
-                            >
-                              Needs Dropped
-                            </span>
-                          )}
-                        </div>
-
-                        <p className="mt-1 text-sm text-zinc-400">
-                          {reward.reward_name ||
-                            "Reward"}
-
-                          {reward.reward_type
-                            ? ` · ${reward.reward_type}`
-                            : ""}
-                        </p>
-
-                        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                          <div>
-                            <p className="text-xs text-zinc-500">
-                              Gift
-                            </p>
-
-                            <p className="mt-1 font-medium">
-                              {reward.gift || "—"}
-                            </p>
-                          </div>
-
-                          <div>
-                            <p className="text-xs text-zinc-500">
-                              Coins
-                            </p>
-
-                            <p className="mt-1 font-medium">
-                              {formatNumber(
-                                reward.coins
-                              )}
-                            </p>
-                          </div>
-
-                          <div>
-                            <p className="text-xs text-zinc-500">
-                              Value
-                            </p>
-
-                            <p className="mt-1 font-medium">
-                              {formatMoney(
-                                reward.money
-                              )}
-                            </p>
-                          </div>
-
-                          <div>
-                            <p className="text-xs text-zinc-500">
-                              Month
-                            </p>
-
-                            <p className="mt-1 font-medium">
-                              {reward.reward_month ||
-                                "—"}
-                            </p>
-                          </div>
-
-                          <div>
-                            <p className="text-xs text-zinc-500">
-                              Agent
-                            </p>
-
-                            <p className="mt-1 font-medium">
-                              {reward.agent || "—"}
-                            </p>
-                          </div>
-
-                          <div>
-                            <p className="text-xs text-zinc-500">
-                              Level
-                            </p>
-
-                            <p className="mt-1 font-medium">
-                              {reward.level || "—"}
-                            </p>
-                          </div>
-
-                          {reward.dropped ? (
-                            <>
-                              <div>
-                                <p className="text-xs text-zinc-500">
-                                  Dropped
-                                </p>
-
-                                <p className="mt-1 font-medium">
-                                  {formatDate(
-                                    reward.dropped_at
-                                  )}
-                                </p>
-                              </div>
-
-                              <div>
-                                <p className="text-xs text-zinc-500">
-                                  Dropped By
-                                </p>
-
-                                <p className="mt-1 font-medium">
-                                  {reward.dropped_by_name ||
-                                    "Admin"}
-                                </p>
-                              </div>
-                            </>
-                          ) : null}
-                        </div>
-
-                        {!reward.dropped ? (
-                          <div
-                            className="mt-5 rounded-xl p-4"
-                            style={{
-                              border:
-                                reward.typical_live_times?.text
-                                  ? "1px solid rgba(34,197,94,0.28)"
-                                  : "1px solid rgba(245,158,11,0.28)",
-                              background:
-                                reward.typical_live_times?.text
-                                  ? "rgba(34,197,94,0.06)"
-                                  : "rgba(245,158,11,0.06)",
-                            }}
-                          >
-                            <div className="flex flex-wrap items-center justify-between gap-3">
-                              <div>
-                                <p
-                                  className="text-xs font-semibold uppercase tracking-wide"
-                                  style={{
-                                    color:
-                                      reward.typical_live_times?.text
-                                        ? "#86efac"
-                                        : "#fbbf24",
-                                  }}
-                                >
-                                  Creator LIVE Times
-                                </p>
-
-                                <p className="mt-1 text-xs text-zinc-500">
-                                  Submitted to help the reward team catch the creator while they are LIVE.
-                                </p>
-                              </div>
-
-                              <span
-                                className="rounded-full px-3 py-1 text-xs font-bold"
-                                style={{
-                                  backgroundColor:
-                                    reward.typical_live_times?.text
-                                      ? "#14532d"
-                                      : "#78350f",
-                                  color:
-                                    reward.typical_live_times?.text
-                                      ? "#dcfce7"
-                                      : "#fef3c7",
-                                  border:
-                                    reward.typical_live_times?.text
-                                      ? "1px solid #22c55e"
-                                      : "1px solid #f59e0b",
-                                }}
-                              >
-                                {reward.typical_live_times?.text
-                                  ? "LIVE Times Submitted"
-                                  : "Waiting on Creator"}
-                              </span>
-                            </div>
-
-                            {reward.typical_live_times?.text ? (
-                              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                                <div>
-                                  <p className="text-xs text-zinc-500">
-                                    Typical LIVE Times
-                                  </p>
-
-                                  <p
-                                    className="mt-1 whitespace-pre-line text-sm font-medium text-zinc-200"
-                                  >
-                                    {reward.typical_live_times.text}
-                                  </p>
-                                </div>
-
-                                <div>
-                                  <p className="text-xs text-zinc-500">
-                                    Timezone
-                                  </p>
-
-                                  <p className="mt-1 text-sm font-medium text-zinc-200">
-                                    {formatTimezone(
-                                      reward.live_timezone
-                                    )}
-                                  </p>
-
-                                  {reward.live_times_updated_at ? (
-                                    <>
-                                      <p className="mt-4 text-xs text-zinc-500">
-                                        Submitted
-                                      </p>
-
-                                      <p className="mt-1 text-sm font-medium text-zinc-200">
-                                        {formatDate(
-                                          reward.live_times_updated_at
-                                        )}
-                                      </p>
-                                    </>
-                                  ) : null}
-                                </div>
-                              </div>
-                            ) : (
-                              <p className="mt-4 text-sm text-zinc-400">
-                                The creator has not submitted their typical LIVE times yet.
-                              </p>
-                            )}
-
-                            <p className="mt-4 text-xs leading-5 text-zinc-500">
-                              These times are only a guide and do not guarantee a specific reward delivery time.
-                            </p>
-                          </div>
-                        ) : null}
-
-                        {reward.dropped &&
-                        reward.drop_notes ? (
-                          <div className="mt-5 rounded-xl border border-zinc-800 bg-black p-4">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                              Drop Notes
-                            </p>
-
-                            <p className="mt-2 text-sm text-zinc-300">
-                              {reward.drop_notes}
-                            </p>
-                          </div>
-                        ) : null}
-                      </div>
-
-                      <div className="flex shrink-0 flex-wrap gap-3">
-                        {!reward.dropped ? (
-                          <RewardActions
-                            rewardId={reward.id}
-                            dropped={reward.dropped}
-                          />
-                        ) : (
-                          <RewardProofButton
-                            proofPath={
-                              reward.proof_url
-                            }
-                          />
-                        )}
-                      </div>
-                    </div>
+            {displayedRewards.map((reward) => (
+              <details className="rb-reward-record" key={reward.id}>
+                <summary className="rb-reward-row">
+                  <div className="rb-reward-identity">
+                    <strong>@{reward.handle}</strong>
+                    <small>{reward.reward_name || "Reward"}</small>
                   </div>
-                )
-              )}
-            </div>
-          )}
-        </section>
+
+                  <span className="rb-reward-gift">
+                    {reward.gift || "—"}
+                  </span>
+
+                  <span className="rb-reward-coins">
+                    {formatNumber(reward.coins)}
+                  </span>
+
+                  <strong className="rb-reward-value">
+                    {formatMoney(reward.money)}
+                  </strong>
+
+                  <span className={
+                    "rb-reward-status " +
+                    (reward.dropped
+                      ? "fulfilled"
+                      : reward.typical_live_times?.text
+                        ? "ready"
+                        : "waiting")
+                  }>
+                    {reward.dropped
+                      ? "Fulfilled"
+                      : reward.typical_live_times?.text
+                        ? "LIVE times submitted"
+                        : "Waiting on creator"}
+                  </span>
+
+                  <span className="rb-reward-expand">
+                    <span className="rb-reward-expand-label">Details</span>
+                    <span aria-hidden="true">⌄</span>
+                  </span>
+                </summary>
+
+                <div className="rb-reward-detail">
+                  <div className="rb-reward-detail-grid">
+                    {[
+                      ["Reward type", reward.reward_type],
+                      ["Month", reward.reward_month],
+                      ["Agent", reward.agent],
+                      ["Receiving agent", reward.receiving_agent],
+                      ["Level", reward.level],
+                      ["Responsible party", reward.who_drop],
+                    ].map(([label, value]) => (
+                      <div key={label}>
+                        <small>{label}</small>
+                        <strong>{value || "—"}</strong>
+                      </div>
+                    ))}
+
+                    {reward.dropped && (
+                      <>
+                        <div>
+                          <small>Dropped on</small>
+                          <strong>{formatDate(reward.dropped_at)}</strong>
+                        </div>
+                        <div>
+                          <small>Dropped by</small>
+                          <strong>{reward.dropped_by_name || "Admin"}</strong>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  {!reward.dropped && (
+                    <div className="rb-reward-live">
+                      <h3>Creator LIVE availability</h3>
+                      {reward.typical_live_times?.text ? (
+                        <>
+                          <p className="rb-reward-pre">
+                            {reward.typical_live_times.text}
+                          </p>
+                          <p>{formatTimezone(reward.live_timezone)}</p>
+                          {reward.live_times_updated_at && (
+                            <small>
+                              Submitted {formatDate(reward.live_times_updated_at)}
+                            </small>
+                          )}
+                        </>
+                      ) : (
+                        <p>The creator has not submitted LIVE times yet.</p>
+                      )}
+                      <small>
+                        Availability is a guide, not a guaranteed delivery time.
+                      </small>
+                    </div>
+                  )}
+
+                  {reward.dropped && reward.drop_notes && (
+                    <div className="rb-reward-live">
+                      <h3>Delivery notes</h3>
+                      <p className="rb-reward-pre">{reward.drop_notes}</p>
+                    </div>
+                  )}
+
+                  <div className="rb-reward-actions">
+                    {reward.dropped ? (
+                      <RewardProofButton proofPath={reward.proof_url} />
+                    ) : (
+                      <RewardActions
+                        rewardId={reward.id}
+                        dropped={reward.dropped}
+                      />
+                    )}
+                  </div>
+                </div>
+              </details>
+            ))}
+          </div>
+        )}
       </div>
     </main>
   );

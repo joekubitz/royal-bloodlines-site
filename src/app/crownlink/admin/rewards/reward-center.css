@@ -1,0 +1,393 @@
+.rb-reward-center {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 32px);
+  color: #f4f4f5;
+  font-family: Arial, sans-serif;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.rb-reward-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.rb-reward-header h1 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -.8px;
+  margin: 5px 0 8px;
+}
+
+.rb-reward-header p {
+  color: #a1a1aa;
+  font-size: 13px;
+}
+
+.rb-reward-header .rb-reward-eyebrow {
+  color: #d4a853;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.rb-reward-primary {
+  background: #d4a853;
+  color: #111;
+  padding: 11px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.rb-reward-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.rb-reward-metric {
+  background: #151518;
+  border: 1px solid #29292f;
+  border-radius: 12px;
+  padding: 18px;
+  min-width: 0;
+}
+
+.rb-reward-metric span {
+  display: block;
+  font-size: 12px;
+  color: #a1a1aa;
+}
+
+.rb-reward-metric strong {
+  display: block;
+  margin-top: 10px;
+  font-size: clamp(20px, 2.5vw, 28px);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.rb-reward-panel {
+  background: #151518;
+  border: 1px solid #29292f;
+  border-radius: 12px;
+}
+
+.rb-reward-tabs {
+  display: flex;
+  gap: 24px;
+  padding: 0 20px;
+  border-bottom: 1px solid #29292f;
+}
+
+.rb-reward-tabs a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 0;
+  font-size: 13px;
+  color: #a1a1aa;
+  border-bottom: 2px solid transparent;
+  text-decoration: none;
+}
+
+.rb-reward-tabs a[aria-current="page"] {
+  color: #d4a853;
+  border-bottom-color: #d4a853;
+}
+
+.rb-reward-tabs a span {
+  background: #242429;
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+.rb-reward-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.rb-reward-toolbar form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.rb-reward-toolbar input {
+  background: #101013;
+  border: 1px solid #34343b;
+  color: #fff;
+  border-radius: 8px;
+  padding: 10px 12px;
+  width: min(100%, 340px);
+  font-size: 13px;
+}
+
+.rb-reward-toolbar button {
+  background: #242429;
+  border: 1px solid #34343b;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 12px;
+}
+
+.rb-reward-toolbar a {
+  color: #d4a853;
+  font-size: 12px;
+}
+
+.rb-reward-toolbar > span {
+  color: #a1a1aa;
+  font-size: 12px;
+}
+
+.rb-reward-columns,
+.rb-reward-row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.8fr)
+    minmax(0, 1fr)
+    minmax(65px, .65fr)
+    minmax(65px, .7fr)
+    minmax(110px, 1fr)
+    70px;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+}
+
+.rb-reward-columns {
+  background: #101013;
+  color: #a1a1aa;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.rb-reward-record {
+  border-top: 1px solid #29292f;
+}
+
+.rb-reward-row {
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+}
+
+.rb-reward-row::-webkit-details-marker {
+  display: none;
+}
+
+.rb-reward-row:hover,
+.rb-reward-record[open] > summary {
+  background: #1c1c21;
+}
+
+.rb-reward-identity {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rb-reward-identity small {
+  display: block;
+  color: #a1a1aa;
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+.rb-reward-gift {
+  overflow-wrap: anywhere;
+}
+
+.rb-reward-coins,
+.rb-reward-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-reward-status {
+  justify-self: start;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.rb-reward-status.waiting {
+  color: #fbbf24;
+  background: #382a13;
+}
+
+.rb-reward-status.ready {
+  color: #86efac;
+  background: #183524;
+}
+
+.rb-reward-status.fulfilled {
+  color: #86efac;
+  background: #183524;
+}
+
+.rb-reward-expand {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  color: #d4a853;
+  font-size: 12px;
+}
+
+.rb-reward-record[open] .rb-reward-expand > span:last-child {
+  transform: rotate(180deg);
+}
+
+.rb-reward-detail {
+  padding: 20px;
+  background: #101013;
+  border-top: 1px solid #29292f;
+}
+
+.rb-reward-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.rb-reward-detail-grid small {
+  display: block;
+  color: #a1a1aa;
+  font-size: 11px;
+  margin-bottom: 5px;
+}
+
+.rb-reward-detail-grid strong {
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.rb-reward-live {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid #34343b;
+  background: #151518;
+  border-radius: 8px;
+}
+
+.rb-reward-live h3 {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.rb-reward-live p {
+  font-size: 13px;
+  color: #d4d4d8;
+  line-height: 1.6;
+}
+
+.rb-reward-live small {
+  display: block;
+  margin-top: 8px;
+  color: #a1a1aa;
+  font-size: 11px;
+}
+
+.rb-reward-pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rb-reward-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+.rb-reward-empty {
+  padding: 48px 20px;
+  text-align: center;
+}
+
+.rb-reward-empty h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.rb-reward-empty p {
+  color: #a1a1aa;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.rb-reward-error {
+  background: #35191d;
+  border: 1px solid #71343e;
+  color: #fecaca;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
+.rb-reward-center :focus-visible {
+  outline: 2px solid #d4a853;
+  outline-offset: 3px;
+}
+
+@container (max-width: 850px) {
+  .rb-reward-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rb-reward-columns {
+    display: none;
+  }
+
+  .rb-reward-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .rb-reward-identity {
+    grid-column: 1 / -1;
+  }
+
+  .rb-reward-gift::before {
+    content: "Gift: ";
+    color: #a1a1aa;
+  }
+
+  .rb-reward-coins::before {
+    content: "Coins: ";
+    color: #a1a1aa;
+  }
+
+  .rb-reward-value::before {
+    content: "Value: ";
+    color: #a1a1aa;
+    font-weight: 400;
+  }
+
+  .rb-reward-expand {
+    grid-column: 1 / -1;
+  }
+
+  .rb-reward-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
