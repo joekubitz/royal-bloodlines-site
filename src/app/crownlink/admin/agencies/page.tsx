@@ -1,3 +1,4 @@
+import "../network-v2.css";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/supabase/server";
@@ -53,22 +54,11 @@ export default async function CrownLinkAgenciesPage() {
   }
 
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        color: "#f7f1e8",
-        background: `
-          radial-gradient(circle at 12% 4%, rgba(88,7,12,0.40), transparent 27%),
-          radial-gradient(circle at 91% 32%, rgba(116,22,0,0.08), transparent 28%),
-          linear-gradient(180deg, #080808 0%, #040404 48%, #010101 100%)
-        `,
-        padding: "28px 20px 70px",
-      }}
-    >
+    <main className="rb-network-workspace rb-network-agencies">
       <div
         style={{
           width: "100%",
-          maxWidth: 1100,
+          maxWidth: 1440,
           margin: "0 auto",
         }}
       >
@@ -84,12 +74,12 @@ export default async function CrownLinkAgenciesPage() {
         </div>
 
         {/* HEADER */}
-        <section
+        <section className="rb-network-section"
           style={{
             position: "relative",
             overflow: "hidden",
             padding: "24px 27px",
-            borderRadius: 24,
+            borderRadius: 14,
             border:
               "1px solid rgba(201,151,50,0.19)",
             background: `
@@ -144,7 +134,7 @@ export default async function CrownLinkAgenciesPage() {
                   width: 5,
                   height: 5,
                   borderRadius: "50%",
-                  background: "#c99732",
+                  background: "#d4a853",
                   boxShadow:
                     "0 0 8px rgba(201,151,50,0.55)",
                 }}
@@ -155,12 +145,12 @@ export default async function CrownLinkAgenciesPage() {
               </span>
             </div>
 
-            <h1
+            <h1 className="rb-network-title"
               style={{
                 margin: 0,
-                color: "#f9f4ed",
+                color: "#f4f4f5",
                 fontSize: "clamp(30px,5vw,42px)",
-                fontWeight: 950,
+                fontWeight: 700,
                 letterSpacing: -1.4,
                 lineHeight: 1,
               }}
@@ -174,7 +164,7 @@ export default async function CrownLinkAgenciesPage() {
                 height: 2,
                 marginTop: 11,
                 background:
-                  "linear-gradient(90deg, #e86f00, #c99732, transparent)",
+                  "linear-gradient(90deg, #e86f00, #d4a853, transparent)",
               }}
             />
 
@@ -183,7 +173,7 @@ export default async function CrownLinkAgenciesPage() {
                 margin: "10px 0 0",
                 maxWidth: 680,
                 color: "rgba(247,241,232,0.4)",
-                fontSize: 11,
+                fontSize: 13,
                 lineHeight: 1.6,
               }}
             >
@@ -194,7 +184,7 @@ export default async function CrownLinkAgenciesPage() {
         </section>
 
         {/* SUMMARY */}
-        <section
+        <section className="rb-network-section"
           style={{
             display: "grid",
             gridTemplateColumns:
@@ -223,7 +213,7 @@ export default async function CrownLinkAgenciesPage() {
         </section>
 
         {/* ADD AGENCY */}
-        <section
+        <section className="rb-network-section"
           style={{
             padding: 20,
             borderRadius: 19,
@@ -248,12 +238,12 @@ export default async function CrownLinkAgenciesPage() {
               Agency Setup
             </p>
 
-            <h2
+            <h2 className="rb-network-heading"
               style={{
                 margin: "5px 0 0",
-                color: "#f9f4ed",
+                color: "#f4f4f5",
                 fontSize: 18,
-                fontWeight: 950,
+                fontWeight: 700,
               }}
             >
               Add Agency
@@ -263,7 +253,7 @@ export default async function CrownLinkAgenciesPage() {
               style={{
                 margin: "6px 0 0",
                 color: "rgba(247,241,232,0.28)",
-                fontSize: 9,
+                fontSize: 11,
                 lineHeight: 1.5,
               }}
             >
@@ -277,7 +267,7 @@ export default async function CrownLinkAgenciesPage() {
         </section>
 
         {/* AGENCY DIRECTORY */}
-        <section>
+        <section className="rb-network-section">
           <div
             style={{
               display: "flex",
@@ -293,12 +283,12 @@ export default async function CrownLinkAgenciesPage() {
                 Agency Directory
               </p>
 
-              <h2
+              <h2 className="rb-network-heading"
                 style={{
                   margin: "5px 0 0",
-                  color: "#f9f4ed",
+                  color: "#f4f4f5",
                   fontSize: 18,
-                  fontWeight: 950,
+                  fontWeight: 700,
                 }}
               >
                 Approved Agencies
@@ -331,7 +321,7 @@ export default async function CrownLinkAgenciesPage() {
                   background:
                     "rgba(91,17,20,0.14)",
                   color: "#e89191",
-                  fontWeight: 950,
+                  fontWeight: 700,
                 }}
               >
                 !
@@ -342,8 +332,8 @@ export default async function CrownLinkAgenciesPage() {
                   style={{
                     margin: 0,
                     color: "#f3b0b0",
-                    fontSize: 11,
-                    fontWeight: 900,
+                    fontSize: 13,
+                    fontWeight: 700,
                   }}
                 >
                   Unable to load agencies
@@ -354,7 +344,7 @@ export default async function CrownLinkAgenciesPage() {
                     margin: "4px 0 0",
                     color:
                       "rgba(243,176,176,0.55)",
-                    fontSize: 8,
+                    fontSize: 11,
                     overflowWrap: "anywhere",
                   }}
                 >
@@ -371,9 +361,9 @@ export default async function CrownLinkAgenciesPage() {
               <p
                 style={{
                   margin: 0,
-                  color: "#f9f4ed",
+                  color: "#f4f4f5",
                   fontSize: 13,
-                  fontWeight: 900,
+                  fontWeight: 700,
                 }}
               >
                 No agencies added yet
@@ -384,7 +374,7 @@ export default async function CrownLinkAgenciesPage() {
                   margin: "6px 0 0",
                   color:
                     "rgba(247,241,232,0.27)",
-                  fontSize: 9,
+                  fontSize: 11,
                 }}
               >
                 Approved agencies will appear here
@@ -452,7 +442,7 @@ export default async function CrownLinkAgenciesPage() {
                               "1px solid rgba(201,151,50,0.14)",
                             background:
                               "rgba(201,151,50,0.04)",
-                            color: "#d9b15c",
+                            color: "#d4a853",
                             fontSize: 15,
                           }}
                         >
@@ -463,9 +453,9 @@ export default async function CrownLinkAgenciesPage() {
                           <h3
                             style={{
                               margin: 0,
-                              color: "#f9f4ed",
+                              color: "#f4f4f5",
                               fontSize: 14,
-                              fontWeight: 950,
+                              fontWeight: 700,
                               overflow: "hidden",
                               textOverflow:
                                 "ellipsis",
@@ -479,7 +469,7 @@ export default async function CrownLinkAgenciesPage() {
                               margin: "5px 0 0",
                               color:
                                 "rgba(247,241,232,0.22)",
-                              fontSize: 8,
+                              fontSize: 11,
                             }}
                           >
                             Added{" "}
@@ -514,7 +504,7 @@ export default async function CrownLinkAgenciesPage() {
                               height: 5,
                               borderRadius: "50%",
                               background: isActive
-                                ? "#d9b15c"
+                                ? "#d4a853"
                                 : "#e89191",
                             }}
                           />
@@ -549,8 +539,8 @@ export default async function CrownLinkAgenciesPage() {
             flexWrap: "wrap",
             color:
               "rgba(247,241,232,0.14)",
-            fontSize: 8,
-            fontWeight: 900,
+            fontSize: 11,
+            fontWeight: 700,
             letterSpacing: 2,
             textTransform: "uppercase",
           }}
@@ -601,9 +591,9 @@ function SummaryCard({
             "1px solid rgba(201,151,50,0.13)",
           background:
             "rgba(201,151,50,0.035)",
-          color: "#c99732",
-          fontSize: 10,
-          fontWeight: 950,
+          color: "#d4a853",
+          fontSize: 12,
+          fontWeight: 700,
         }}
       >
         {icon}
@@ -613,9 +603,9 @@ function SummaryCard({
         <p
           style={{
             margin: 0,
-            color: "#f9f4ed",
+            color: "#f4f4f5",
             fontSize: 17,
-            fontWeight: 950,
+            fontWeight: 700,
             lineHeight: 1,
           }}
         >
@@ -627,8 +617,8 @@ function SummaryCard({
             margin: "5px 0 0",
             color:
               "rgba(247,241,232,0.25)",
-            fontSize: 7,
-            fontWeight: 900,
+            fontSize: 11,
+            fontWeight: 700,
             letterSpacing: 0.7,
             textTransform: "uppercase",
           }}
@@ -642,18 +632,18 @@ function SummaryCard({
 
 const eyebrowStyle = {
   margin: 0,
-  color: "#d9b15c",
-  fontSize: 7,
-  fontWeight: 950,
+  color: "#d4a853",
+  fontSize: 11,
+  fontWeight: 700,
   letterSpacing: 1.8,
   textTransform: "uppercase" as const,
 };
 
 const sectionEyebrowStyle = {
   margin: 0,
-  color: "#c99732",
-  fontSize: 7,
-  fontWeight: 950,
+  color: "#d4a853",
+  fontSize: 11,
+  fontWeight: 700,
   letterSpacing: 1.9,
   textTransform: "uppercase" as const,
 };
@@ -667,10 +657,10 @@ const backButtonStyle = {
   border:
     "1px solid rgba(201,151,50,0.13)",
   background: "rgba(0,0,0,0.28)",
-  color: "#d9b15c",
+  color: "#d4a853",
   textDecoration: "none",
-  fontSize: 8,
-  fontWeight: 950,
+  fontSize: 11,
+  fontWeight: 700,
   letterSpacing: 0.5,
   textTransform: "uppercase" as const,
 };
@@ -684,8 +674,8 @@ const countPillStyle = {
     "rgba(201,151,50,0.025)",
   color:
     "rgba(217,177,92,0.58)",
-  fontSize: 7,
-  fontWeight: 950,
+  fontSize: 11,
+  fontWeight: 700,
   textTransform: "uppercase" as const,
   letterSpacing: 0.6,
 };
@@ -700,9 +690,9 @@ const activeStatusStyle = {
     "1px solid rgba(201,151,50,0.14)",
   background:
     "rgba(201,151,50,0.035)",
-  color: "#d9b15c",
-  fontSize: 6,
-  fontWeight: 950,
+  color: "#d4a853",
+  fontSize: 11,
+  fontWeight: 700,
   letterSpacing: 0.7,
   textTransform: "uppercase" as const,
 };
@@ -718,8 +708,8 @@ const inactiveStatusStyle = {
   background:
     "rgba(91,17,20,0.12)",
   color: "#e89191",
-  fontSize: 6,
-  fontWeight: 950,
+  fontSize: 11,
+  fontWeight: 700,
   letterSpacing: 0.7,
   textTransform: "uppercase" as const,
 };
@@ -738,7 +728,7 @@ const errorStateStyle = {
 
 const emptyStateStyle = {
   padding: "30px 22px",
-  borderRadius: 18,
+  borderRadius: 14,
   border:
     "1px dashed rgba(201,151,50,0.14)",
   background: "rgba(10,8,8,0.72)",
@@ -757,6 +747,6 @@ const emptyIconStyle = {
     "1px solid rgba(201,151,50,0.14)",
   background:
     "rgba(201,151,50,0.035)",
-  color: "#c99732",
+  color: "#d4a853",
   fontSize: 14,
 };

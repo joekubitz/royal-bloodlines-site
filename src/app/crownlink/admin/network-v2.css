@@ -1,0 +1,102 @@
+
+.rb-network-workspace {
+  width: 100%;
+  min-width: 0;
+  min-height: calc(100dvh - 70px);
+  padding: clamp(16px, 3vw, 32px);
+  background: #09090b;
+  color: #f4f4f5;
+  font-family: Arial, Helvetica, sans-serif;
+  container-type: inline-size;
+}
+
+.rb-network-workspace .rb-network-section {
+  min-width: 0;
+  border-color: #29292f !important;
+  box-shadow: none !important;
+}
+
+.rb-network-workspace .rb-network-section[style] {
+  background: #151518 !important;
+  border-radius: 14px !important;
+}
+
+.rb-network-workspace .rb-network-title {
+  font-size: clamp(26px, 3vw, 34px) !important;
+  font-weight: 700 !important;
+  letter-spacing: -.035em !important;
+}
+
+.rb-network-workspace .rb-network-heading {
+  font-size: 19px !important;
+  font-weight: 650 !important;
+}
+
+.rb-network-workspace input:not([type="checkbox"]):not([type="radio"]),
+.rb-network-workspace select,
+.rb-network-workspace textarea {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 40px;
+  border: 1px solid #34343b !important;
+  border-radius: 8px !important;
+  background: #101013 !important;
+  color: #f4f4f5 !important;
+  font-size: 13px !important;
+}
+
+.rb-network-workspace input::placeholder,
+.rb-network-workspace textarea::placeholder {
+  color: #a1a1aa;
+}
+
+.rb-network-workspace button {
+  min-height: 34px;
+  border-radius: 8px !important;
+  cursor: pointer;
+  font-size: 12px !important;
+}
+
+.rb-network-workspace button:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+.rb-network-workspace a,
+.rb-network-workspace button {
+  transition: filter .15s, border-color .15s;
+}
+
+.rb-network-workspace a:hover,
+.rb-network-workspace button:not(:disabled):hover {
+  filter: brightness(1.12);
+}
+
+.rb-network-workspace article {
+  min-width: 0;
+  border-color: #29292f !important;
+  border-radius: 12px !important;
+  background: #151518 !important;
+  box-shadow: none !important;
+}
+
+.rb-network-workspace :focus-visible {
+  outline: 2px solid #d4a853;
+  outline-offset: 3px;
+}
+
+@container (max-width: 650px) {
+  .rb-network-workspace .rb-network-section {
+    padding: 16px !important;
+  }
+
+  .rb-network-workspace article {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-network-workspace * {
+    transition: none !important;
+  }
+}
