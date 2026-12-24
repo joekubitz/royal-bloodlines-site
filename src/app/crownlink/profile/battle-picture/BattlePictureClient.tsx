@@ -1,5 +1,7 @@
 "use client";
 
+
+import "../../member-services.css";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -92,147 +94,133 @@ export default function BattlePictureClient() {
     }
   }
 
+
   return (
-    <main style={{
-      minHeight: "100vh",
-      background: "radial-gradient(ellipse at top, #351511, #080808 65%)",
-      color: "#fff",
-      padding: "32px 16px"
-    }}>
-      <div style={{ maxWidth: 650, margin: "0 auto" }}>
-        <Link href="/bloodline-arena/profile/setup"
-          style={{ color: "#d9b15c", textDecoration: "none" }}>
-          ← Back to Profile
+    <main className="rb-service-workspace">
+      <header className="rb-sw-header">
+        <div>
+          <p className="rb-sw-eyebrow">Account Settings</p>
+          <h1>Profile Picture</h1>
+          <p>Manage your profile and official battle flyer picture.</p>
+        </div>
+        <Link
+          href="/bloodline-arena/profile/setup"
+          className="rb-sw-secondary"
+        >
+          Back to Profile
         </Link>
+      </header>
 
-        <header style={{ margin: "30px 0" }}>
-          <p style={{
-            color: "#c99732",
-            letterSpacing: 3,
-            fontSize: 11,
-            fontWeight: 800
-          }}>
-            ROYALS FLYER STUDIO
-          </p>
-          <h1 style={{ fontSize: 36, margin: "8px 0" }}>
-            Your Profile Picture
-          </h1>
-          <p style={{ color: "#aaa", lineHeight: 1.6 }}>
-            Personalize your Royals Bloodline account. Upload a clear
-            picture of yourself for your profile and official event flyers.
-          </p>
-        </header>
-
-        <section style={{
-          border: "1px solid #574422",
-          borderRadius: 24,
-          padding: 24,
-          background: "#141211"
-        }}>
-          <div style={{
-            width: "100%",
-            maxWidth: 320,
-            aspectRatio: "1",
-            borderRadius: 20,
-            border: "2px dashed #84672e",
-            background: "#090909",
-            overflow: "hidden",
-            margin: "0 auto 24px",
-            display: "grid",
-            placeItems: "center"
-          }}>
-            {preview || current ? (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img
-                src={preview || current}
-                alt="Your profile picture"
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover"
-                }}
-              />
-            ) : (
-              <div style={{ textAlign: "center", color: "#c99732" }}>
-                <div style={{ fontSize: 48 }}>♛</div>
-                {loading ? "Loading picture..." : "No profile picture yet"}
-              </div>
-            )}
+      <div className="rb-sw-picture-grid">
+        <section className="rb-sw-panel">
+          <div className="rb-sw-panel-header">
+            <h2>{file ? "New picture preview" : "Current picture"}</h2>
+            <p>{file ? "Save to apply your changes." : "Your account image."}</p>
           </div>
 
-          <label style={{
-            display: "block",
-            padding: 15,
-            border: "1px solid #84672e",
-            borderRadius: 12,
-            textAlign: "center",
-            cursor: "pointer",
-            color: "#d9b15c",
-            fontWeight: 800
-          }}>
-            {file ? "Choose a Different Picture" : "Choose Picture"}
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              disabled={busy}
-              style={{ display: "none" }}
-              onChange={event => {
-                const selected = event.target.files?.[0];
-                if (!selected) return;
-
-                setMessage("");
-                setError("");
-
-                if (selected.size > 4 * 1024 * 1024) {
-                  setError("Please choose an image under 4 MB.");
-                  return;
-                }
-
-                setFile(selected);
-              }}
-            />
-          </label>
-
-          <button
-            type="button"
-            onClick={upload}
-            disabled={!file || busy}
-            style={{
-              width: "100%",
-              marginTop: 12,
-              padding: 15,
-              border: 0,
-              borderRadius: 12,
-              background: "#c99732",
-              color: "#111",
-              fontWeight: 900,
-              opacity: !file || busy ? 0.45 : 1,
-              cursor: !file || busy ? "default" : "pointer"
-            }}
-          >
-            {busy ? "Saving Picture..." : "Save Profile Picture"}
-          </button>
-
-          {error && <p role="alert" style={{ color: "#ff9999" }}>{error}</p>}
-          {message && <p role="status" style={{ color: "#86d9a0" }}>{message}</p>}
-
-          <div style={{
-            marginTop: 24,
-            padding: 16,
-            background: "#1d1912",
-            borderRadius: 12,
-            color: "#bbb",
-            fontSize: 13,
-            lineHeight: 1.8
-          }}>
-            <strong style={{ color: "#d9b15c" }}>Picture guidelines</strong>
-            <div>• Use a clear, well-lit picture of yourself.</div>
-            <div>• Keep your face near the center.</div>
-            <div>• Avoid screenshots, text and heavy filters.</div>
-            <div>• Only upload pictures you have permission to use.</div>
-            <div>• This picture will be used for your profile and eligible battle flyers.</div>
+          <div className="rb-sw-picture-preview">
+            <div className="rb-sw-picture-frame">
+              {(file ? preview : current) ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={file ? preview : current}
+                  alt="Profile picture preview"
+                />
+              ) : (
+                <div className="rb-sw-empty">
+                  <div className="rb-sw-empty-icon">♛</div>
+                  <p>{loading ? "Loading..." : "No picture uploaded"}</p>
+                </div>
+              )}
+            </div>
+            <span className="rb-sw-picture-caption">
+              {file ? "Unsaved changes" : current ? "Saved picture" : "No picture"}
+            </span>
           </div>
         </section>
+
+        <div className="rb-sw-picture-controls">
+          <section className="rb-sw-panel">
+            <div className="rb-sw-panel-header">
+              <h2>Update your picture</h2>
+              <p>Choose a clear image that represents you.</p>
+            </div>
+
+            <div className="rb-sw-upload">
+              <label className="rb-sw-upload-label">
+                <strong>Choose an image</strong>
+                <span>JPEG, PNG or WebP · Up to 4 MB</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  disabled={busy}
+                  onChange={(event) => {
+                    const selected = event.target.files?.[0];
+                    if (!selected) return;
+
+                    setMessage("");
+                    setError("");
+
+                    if (selected.size > 4 * 1024 * 1024) {
+                      setError("Please choose an image under 4 MB.");
+                      event.target.value = "";
+                      return;
+                    }
+
+                    setFile(selected);
+                  }}
+                />
+              </label>
+
+              {file && (
+                <div className="rb-sw-file">
+                  <strong>{file.name}</strong>
+                  <span>{(file.size / 1024 / 1024).toFixed(2)} MB</span>
+                </div>
+              )}
+
+              {message && (
+                <div className="rb-sw-alert success" role="status">{message}</div>
+              )}
+
+              {error && (
+                <div className="rb-sw-alert error" role="alert">{error}</div>
+              )}
+
+              <div className="rb-sw-actions">
+                {file && (
+                  <button
+                    type="button"
+                    className="rb-sw-secondary"
+                    disabled={busy}
+                    onClick={() => setFile(null)}
+                  >
+                    Discard
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="rb-sw-primary"
+                  disabled={!file || busy}
+                  onClick={upload}
+                >
+                  {busy ? "Saving..." : "Save Profile Picture"}
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section className="rb-sw-panel">
+            <div className="rb-sw-panel-header">
+              <h2>Picture recommendations</h2>
+            </div>
+            <div className="rb-sw-guidelines">
+              <p>✓ Use a clear, well-lit picture of yourself.</p>
+              <p>✓ Keep your face visible and centered.</p>
+              <p>✓ Choose a high-quality image suitable for battle flyers.</p>
+            </div>
+          </section>
+        </div>
       </div>
     </main>
   );

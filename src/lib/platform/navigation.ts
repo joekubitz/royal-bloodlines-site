@@ -122,9 +122,23 @@ export function getPlatformNavigation(
     });
 
     account.push({
+      label: "Support Center",
+      href: "/bloodline-arena/support",
+      icon: "support",
+    });
+
+    account.push({
       label: "Profile Picture",
       href: "/bloodline-arena/profile/battle-picture",
       icon: "profile",
+    });
+  }
+
+  if (access.isAdmin || access.isAgent) {
+    operations.push({
+      label: "Picture Manager",
+      href: "/bloodline-arena/flyers/pictures",
+      icon: "image",
     });
   }
 

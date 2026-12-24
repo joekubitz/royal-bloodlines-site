@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+
+import "../member-services.css";
 import { FormEvent, useEffect, useState } from "react";
 import { createClient } from "@/app/supabase/client";
 import CreatorTicketConversation from "./CreatorTicketConversation";
@@ -32,6 +33,9 @@ type Ticket = {
 
 export default function CrownLinkSupportPage() {
   const supabase = createClient();
+
+  const [showForm, setShowForm] = useState(false);
+  const [filter, setFilter] = useState<Ticket["status"] | "all">("all");
 
   const [category, setCategory] = useState(categories[0]);
   const [subject, setSubject] = useState("");
@@ -178,6 +182,8 @@ export default function CrownLinkSupportPage() {
       setSubject("");
       setMessage("");
       setCategory(categories[0]);
+      setShowForm(false);
+      setFilter("all");
 
       setSuccess(
         "Your support request was submitted successfully. You can track it below."
@@ -195,604 +201,208 @@ export default function CrownLinkSupportPage() {
     }
   }
 
+
+  const statuses = [
+    ["open", "Open"],
+    ["in_progress", "In Progress"],
+    ["resolved", "Resolved"],
+  ] as const;
+
+  const visibleTickets = tickets.filter(
+    (ticket) => filter === "all" || ticket.status === filter
+  );
+
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        color: "#f7f1e8",
-        background: `
-          radial-gradient(circle at 14% 7%, rgba(88, 7, 12, 0.42), transparent 30%),
-          radial-gradient(circle at 88% 26%, rgba(116, 22, 0, 0.10), transparent 30%),
-          radial-gradient(circle at 50% 100%, rgba(66, 5, 9, 0.15), transparent 38%),
-          linear-gradient(180deg, #080808 0%, #040404 46%, #010101 100%)
-        `,
-        padding: "30px 20px 70px",
-      }}
-    >
-      <div
-        style={{
-          width: "100%",
-          maxWidth: 900,
-          margin: "0 auto",
-        }}
-      >
-        <div style={{ marginBottom: 18 }}>
-          <Link
-            href="/bloodline-arena"
-            prefetch={false}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 7,
-              color: "#d9b15c",
-              textDecoration: "none",
-              fontSize: 10,
-              fontWeight: 950,
-              textTransform: "uppercase",
-              letterSpacing: 1,
-            }}
-          >
-            ← Back to Bloodline Arena
-          </Link>
+    <main className="rb-service-workspace">
+      <header className="rb-sw-header">
+        <div>
+          <p className="rb-sw-eyebrow">Help & Support</p>
+          <h1>Support Center</h1>
+          <p>Manage your requests and connect with our support team.</p>
         </div>
-
-        {/* HEADER */}
-        <section
-          style={{
-            position: "relative",
-            overflow: "hidden",
-            padding: "30px 28px",
-            borderRadius: 28,
-            border:
-              "1px solid rgba(201,151,50,0.22)",
-            background:
-              "linear-gradient(135deg, rgba(45,5,9,0.94), rgba(12,10,10,0.96) 50%, rgba(3,3,3,0.98))",
-            boxShadow:
-              "0 30px 70px rgba(0,0,0,0.58), 0 0 55px rgba(88,7,12,0.12)",
-            marginBottom: 20,
-          }}
+        <button
+          type="button"
+          className="rb-sw-primary"
+          onClick={() => setShowForm(!showForm)}
+          aria-expanded={showForm}
         >
-          <div
-            style={{
-              position: "absolute",
-              width: 260,
-              height: 260,
-              borderRadius: "50%",
-              right: -80,
-              top: -130,
-              background:
-                "rgba(232,111,0,0.08)",
-              filter: "blur(70px)",
-            }}
-          />
+          {showForm ? "Close Form" : "+ New Ticket"}
+        </button>
+      </header>
 
-          <div style={{ position: "relative" }}>
-            <p style={eyebrowStyle}>
-              Royals Bloodline
-            </p>
+      <div className="rb-sw-stats">
+        {statuses.map(([status, label]) => (
+          <button
+            key={status}
+            type="button"
+            className={filter === status ? "selected" : ""}
+            onClick={() => setFilter(status)}
+            aria-pressed={filter === status}
+          >
+            <span>{label}</span>
+            <strong>
+              {loadingTickets ? "—" : tickets.filter(
+                (ticket) => ticket.status === status
+              ).length}
+            </strong>
+          </button>
+        ))}
+      </div>
 
-            <h1
-              style={{
-                margin: "8px 0 0",
-                fontSize: "clamp(32px,5vw,48px)",
-                lineHeight: 1,
-                fontWeight: 950,
-                letterSpacing: -2,
-                color: "#f9f4ed",
-              }}
-            >
-              Support
-            </h1>
+      {success && (
+        <div className="rb-sw-alert success" role="status">{success}</div>
+      )}
 
-            <p
-              style={{
-                margin: "12px 0 0",
-                color:
-                  "rgba(247,241,232,0.48)",
-                maxWidth: 620,
-                fontSize: 13,
-                lineHeight: 1.7,
-              }}
-            >
-              Submit a support request, track its
-              status, and chat directly with the
-              support team.
-            </p>
-          </div>
-        </section>
+      {error && (
+        <div className="rb-sw-alert error" role="alert">{error}</div>
+      )}
 
-        {/* NEW REQUEST */}
-        <section
-          style={{
-            padding: 28,
-            borderRadius: 26,
-            border:
-              "1px solid rgba(201,151,50,0.14)",
-            background:
-              "linear-gradient(145deg, rgba(18,15,15,0.94), rgba(5,5,5,0.97))",
-            boxShadow:
-              "0 24px 55px rgba(0,0,0,0.4)",
-          }}
-        >
-          <div style={{ marginBottom: 24 }}>
-            <p style={eyebrowStyle}>
-              Help Center
-            </p>
-
-            <h2
-              style={{
-                margin: "7px 0 0",
-                color: "#f9f4ed",
-                fontSize: 25,
-                fontWeight: 950,
-                letterSpacing: -0.7,
-              }}
-            >
-              Submit a Support Request
-            </h2>
-
-            <p
-              style={{
-                margin: "8px 0 0",
-                color:
-                  "rgba(247,241,232,0.4)",
-                fontSize: 12,
-                lineHeight: 1.6,
-              }}
-            >
-              Your account information is
-              automatically attached to your
-              request.
-            </p>
+      {showForm && (
+        <section className="rb-sw-panel rb-sw-form-panel">
+          <div className="rb-sw-panel-header">
+            <h2>Create a support ticket</h2>
+            <p>Your account information is automatically attached.</p>
           </div>
 
-          {success && (
-            <div
-              style={{
-                marginBottom: 20,
-                padding: "15px 17px",
-                borderRadius: 16,
-                border:
-                  "1px solid rgba(34,197,94,0.22)",
-                background:
-                  "rgba(34,197,94,0.08)",
-                color: "#86efac",
-                fontSize: 12,
-                lineHeight: 1.6,
-              }}
-            >
-              {success}
-            </div>
-          )}
-
-          {error && (
-            <div
-              style={{
-                marginBottom: 20,
-                padding: "15px 17px",
-                borderRadius: 16,
-                border:
-                  "1px solid rgba(239,68,68,0.25)",
-                background:
-                  "rgba(239,68,68,0.08)",
-                color: "#fca5a5",
-                fontSize: 12,
-                lineHeight: 1.6,
-              }}
-            >
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={submitTicket}>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns:
-                  "repeat(auto-fit, minmax(240px, 1fr))",
-                gap: 16,
-              }}
-            >
-              <FormField label="Issue Type">
+          <form onSubmit={submitTicket} className="rb-sw-form">
+            <div className="rb-sw-fields">
+              <label>
+                Issue type
                 <select
                   value={category}
-                  onChange={(event) =>
-                    setCategory(event.target.value)
-                  }
-                  style={inputStyle}
+                  onChange={(event) => setCategory(event.target.value)}
                 >
                   {categories.map((item) => (
-                    <option
-                      key={item}
-                      value={item}
-                    >
-                      {item}
-                    </option>
+                    <option key={item} value={item}>{item}</option>
                   ))}
                 </select>
-              </FormField>
+              </label>
 
-              <FormField label="Subject">
+              <label>
+                Subject
                 <input
-                  type="text"
                   value={subject}
-                  onChange={(event) =>
-                    setSubject(event.target.value)
-                  }
-                  placeholder="Short description of the issue"
-                  maxLength={120}
-                  style={inputStyle}
+                  onChange={(event) => setSubject(event.target.value)}
+                  placeholder="Brief description of the issue"
+                  required
                 />
-              </FormField>
+              </label>
             </div>
 
-            <div style={{ marginTop: 16 }}>
-              <FormField label="What happened?">
-                <textarea
-                  value={message}
-                  onChange={(event) =>
-                    setMessage(event.target.value)
-                  }
-                  placeholder="Explain the issue, what you were trying to do, and what happened instead..."
-                  rows={8}
-                  maxLength={4000}
-                  style={{
-                    ...inputStyle,
-                    resize: "vertical",
-                    minHeight: 180,
-                    lineHeight: 1.6,
-                  }}
-                />
-              </FormField>
-            </div>
+            <label>
+              Description
+              <textarea
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+                placeholder="Tell us what happened..."
+                rows={5}
+                required
+              />
+            </label>
 
-            <div
-              style={{
-                marginTop: 22,
-                paddingTop: 20,
-                borderTop:
-                  "1px solid rgba(201,151,50,0.09)",
-                display: "flex",
-                justifyContent:
-                  "space-between",
-                alignItems: "center",
-                gap: 16,
-                flexWrap: "wrap",
-              }}
-            >
-              <p
-                style={{
-                  margin: 0,
-                  color:
-                    "rgba(247,241,232,0.28)",
-                  fontSize: 10,
-                  lineHeight: 1.6,
-                  maxWidth: 470,
-                }}
+            <div className="rb-sw-actions">
+              <button
+                type="button"
+                className="rb-sw-secondary"
+                onClick={() => setShowForm(false)}
+                disabled={submitting}
               >
-                Please do not submit passwords or
-                other sensitive information.
-              </p>
-
+                Cancel
+              </button>
               <button
                 type="submit"
+                className="rb-sw-primary"
                 disabled={submitting}
-                style={{
-                  padding: "12px 18px",
-                  borderRadius: 999,
-                  border:
-                    "1px solid rgba(232,111,0,0.4)",
-                  background: submitting
-                    ? "rgba(232,111,0,0.08)"
-                    : "linear-gradient(180deg, rgba(232,111,0,0.18), rgba(76,18,0,0.26))",
-                  color: submitting
-                    ? "#9f7655"
-                    : "#e98322",
-                  fontSize: 10,
-                  fontWeight: 950,
-                  letterSpacing: 0.8,
-                  textTransform: "uppercase",
-                  cursor: submitting
-                    ? "not-allowed"
-                    : "pointer",
-                }}
               >
-                {submitting
-                  ? "Submitting..."
-                  : "Submit Request"}
+                {submitting ? "Submitting..." : "Submit Ticket"}
               </button>
             </div>
           </form>
         </section>
+      )}
 
-        {/* MY TICKETS */}
-        <section style={{ marginTop: 30 }}>
-          <p style={eyebrowStyle}>
-            Your Requests
-          </p>
+      <section className="rb-sw-panel">
+        <div className="rb-sw-panel-header">
+          <h2>My tickets</h2>
+          <p>Review your requests and continue conversations.</p>
+        </div>
 
-          <h2
-            style={{
-              margin: "7px 0 0",
-              color: "#f9f4ed",
-              fontSize: 25,
-              fontWeight: 950,
-            }}
+        <div className="rb-sw-tabs">
+          <button
+            type="button"
+            aria-pressed={filter === "all"}
+            className={filter === "all" ? "selected" : ""}
+            onClick={() => setFilter("all")}
           >
-            My Support Requests
-          </h2>
+            All tickets
+          </button>
 
-          <p
-            style={{
-              margin: "8px 0 18px",
-              color:
-                "rgba(247,241,232,0.4)",
-              fontSize: 11,
-              lineHeight: 1.6,
-            }}
-          >
-            Track your open requests and reply to
-            support.
-          </p>
+          {statuses.map(([status, label]) => (
+            <button
+              key={status}
+              type="button"
+              aria-pressed={filter === status}
+              className={filter === status ? "selected" : ""}
+              onClick={() => setFilter(status)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
 
-          {loadingTickets ? (
-            <TicketEmpty text="Loading your support requests..." />
-          ) : tickets.length === 0 ? (
-            <TicketEmpty text="You haven't submitted any support requests yet." />
-          ) : (
-            <div
-              style={{
-                display: "grid",
-                gap: 14,
+        {loadingTickets ? (
+          <div className="rb-sw-empty">Loading your tickets...</div>
+        ) : visibleTickets.length === 0 ? (
+          <div className="rb-sw-empty">
+            <div className="rb-sw-empty-icon">?</div>
+            <h3>No tickets to display</h3>
+            <p>
+              {filter === "all"
+                ? "Need assistance? Create a support ticket to get started."
+                : "There are no tickets with this status."}
+            </p>
+            <button
+              type="button"
+              className="rb-sw-secondary"
+              onClick={() => {
+                setFilter("all");
+                setShowForm(true);
               }}
             >
-              {tickets.map((ticket) => (
-                <article
-                  key={ticket.id}
-                  id={`ticket-${ticket.id}`}
-                  style={{
-                    padding: 20,
-                    borderRadius: 20,
-                    border:
-                      "1px solid rgba(201,151,50,0.12)",
-                    background:
-                      "linear-gradient(145deg, rgba(18,15,15,0.94), rgba(5,5,5,0.97))",
-                    boxShadow:
-                      "0 15px 34px rgba(0,0,0,0.27)",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent:
-                        "space-between",
-                      alignItems:
-                        "flex-start",
-                      gap: 14,
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    <div>
-                      <div
-                        style={{
-                          display: "flex",
-                          gap: 7,
-                          flexWrap: "wrap",
-                          marginBottom: 10,
-                        }}
-                      >
-                        <StatusBadge
-                          status={ticket.status}
-                        />
-
-                        <span
-                          style={categoryBadgeStyle}
-                        >
-                          {ticket.category}
-                        </span>
-                      </div>
-
-                      <h3
-                        style={{
-                          margin: 0,
-                          color: "#f9f4ed",
-                          fontSize: 17,
-                          fontWeight: 950,
-                        }}
-                      >
-                        {ticket.subject}
-                      </h3>
-                    </div>
-
-                    <span
-                      style={{
-                        color:
-                          "rgba(247,241,232,0.24)",
-                        fontSize: 8,
-                      }}
-                    >
-                      {new Date(
-                        ticket.created_at
-                      ).toLocaleString()}
-                    </span>
+              Create a Ticket
+            </button>
+          </div>
+        ) : (
+          <div className="rb-sw-ticket-list">
+            {visibleTickets.map((ticket) => (
+              <details key={ticket.id} className="rb-sw-ticket">
+                <summary>
+                  <div className="rb-sw-ticket-title">
+                    <strong>{ticket.subject}</strong>
+                    <span>{ticket.category}</span>
                   </div>
+                  <span className={"rb-sw-status " + ticket.status}>
+                    {statuses.find(([value]) => value === ticket.status)?.[1]
+                      ?? ticket.status}
+                  </span>
+                  <time dateTime={ticket.created_at}>
+                    {new Date(ticket.created_at).toLocaleDateString()}
+                  </time>
+                  <span aria-hidden="true">⌄</span>
+                </summary>
 
-                  <div
-                    style={{
-                      marginTop: 14,
-                      padding: 14,
-                      borderRadius: 14,
-                      background:
-                        "rgba(0,0,0,0.25)",
-                    }}
-                  >
-                    <p
-                      style={{
-                        margin: 0,
-                        color:
-                          "rgba(247,241,232,0.6)",
-                        fontSize: 11,
-                        lineHeight: 1.6,
-                        whiteSpace: "pre-wrap",
-                      }}
-                    >
-                      {ticket.message}
-                    </p>
-                  </div>
-
+                <div className="rb-sw-ticket-body">
+                  <p className="rb-sw-description">{ticket.message}</p>
                   <CreatorTicketConversation
                     ticketId={ticket.id}
-                    ticketOwnerUserId={
-                      currentUserId ??
-                      ticket.user_id
-                    }
+                    ticketOwnerUserId={currentUserId ?? ticket.user_id}
                   />
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
+                </div>
+              </details>
+            ))}
+          </div>
+        )}
+      </section>
     </main>
   );
 }
-
-function FormField({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <label style={{ display: "block" }}>
-      <span
-        style={{
-          display: "block",
-          marginBottom: 8,
-          color: "#d9b15c",
-          fontSize: 9,
-          fontWeight: 950,
-          letterSpacing: 1.5,
-          textTransform: "uppercase",
-        }}
-      >
-        {label}
-      </span>
-
-      {children}
-    </label>
-  );
-}
-
-function TicketEmpty({
-  text,
-}: {
-  text: string;
-}) {
-  return (
-    <div
-      style={{
-        padding: 24,
-        borderRadius: 18,
-        border:
-          "1px solid rgba(201,151,50,0.1)",
-        background:
-          "rgba(0,0,0,0.2)",
-        color:
-          "rgba(247,241,232,0.35)",
-        fontSize: 11,
-        textAlign: "center",
-      }}
-    >
-      {text}
-    </div>
-  );
-}
-
-function StatusBadge({
-  status,
-}: {
-  status: Ticket["status"];
-}) {
-  let label = "Open";
-  let color = "#fca5a5";
-  let background =
-    "rgba(239,68,68,0.08)";
-  let border =
-    "rgba(239,68,68,0.20)";
-
-  if (status === "in_progress") {
-    label = "In Progress";
-    color = "#fdba74";
-    background =
-      "rgba(249,115,22,0.08)";
-    border =
-      "rgba(249,115,22,0.20)";
-  }
-
-  if (status === "resolved") {
-    label = "Resolved";
-    color = "#86efac";
-    background =
-      "rgba(34,197,94,0.08)";
-    border =
-      "rgba(34,197,94,0.20)";
-  }
-
-  return (
-    <span
-      style={{
-        padding: "5px 8px",
-        borderRadius: 999,
-        border: `1px solid ${border}`,
-        background,
-        color,
-        fontSize: 8,
-        fontWeight: 950,
-        letterSpacing: 0.7,
-        textTransform: "uppercase",
-      }}
-    >
-      {label}
-    </span>
-  );
-}
-
-const eyebrowStyle = {
-  margin: 0,
-  color: "#c99732",
-  fontSize: 9,
-  fontWeight: 950,
-  letterSpacing: 2.5,
-  textTransform: "uppercase" as const,
-};
-
-const categoryBadgeStyle = {
-  padding: "5px 8px",
-  borderRadius: 999,
-  border:
-    "1px solid rgba(255,255,255,0.06)",
-  background:
-    "rgba(255,255,255,0.025)",
-  color:
-    "rgba(247,241,232,0.45)",
-  fontSize: 8,
-  fontWeight: 900,
-  textTransform: "uppercase" as const,
-  letterSpacing: 0.7,
-};
-
-const inputStyle = {
-  width: "100%",
-  boxSizing: "border-box" as const,
-  borderRadius: 14,
-  border:
-    "1px solid rgba(201,151,50,0.15)",
-  background:
-    "rgba(0,0,0,0.32)",
-  color: "#f9f4ed",
-  padding: "13px 14px",
-  outline: "none",
-  fontSize: 13,
-};
