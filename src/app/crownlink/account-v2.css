@@ -1,0 +1,165 @@
+.rb-auth-v2 {
+  background: #09090b !important;
+  color: #f4f4f5 !important;
+  min-height: 100dvh;
+  font-family: inherit !important;
+}
+
+.rb-auth-v2 [class*="cl-glow"],
+.rb-auth-v2 [class*="cl-red-glow"],
+.rb-auth-v2 .cl-orange-glow,
+.rb-auth-v2 .cl-fire-line {
+  display: none !important;
+}
+
+.rb-auth-v2 .cl-shell {
+  background: #111114 !important;
+  border: 1px solid #29292f !important;
+  border-radius: 22px !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+
+.rb-auth-v2 .cl-brand-side {
+  background: linear-gradient(
+    145deg, #22201a, #151518
+  ) !important;
+  border-color: #29292f !important;
+}
+
+.rb-auth-v2 .cl-login-side,
+.rb-auth-v2 .cl-card,
+.rb-auth-v2 .cl-hero {
+  background: #151518 !important;
+  border-color: #29292f !important;
+  box-shadow: none !important;
+  border-radius: 16px !important;
+}
+
+.rb-auth-v2 .cl-card,
+.rb-auth-v2 .cl-hero {
+  padding: clamp(22px, 4vw, 36px) !important;
+}
+
+.rb-auth-v2 h1 {
+  color: #f4f4f5 !important;
+  letter-spacing: -1.2px !important;
+  line-height: 1.15 !important;
+  text-transform: none !important;
+}
+
+.rb-auth-v2 h2,
+.rb-auth-v2 h3 {
+  color: #f4f4f5 !important;
+  letter-spacing: -.4px !important;
+}
+
+.rb-auth-v2 .cl-description,
+.rb-auth-v2 .cl-register-note,
+.rb-auth-v2 .cl-tagline {
+  color: #a1a1aa !important;
+  line-height: 1.65 !important;
+}
+
+.rb-auth-v2 .cl-crown,
+.rb-auth-v2 .cl-eyebrow,
+.rb-auth-v2 .cl-section-label,
+.rb-auth-v2 .cl-section-eyebrow {
+  color: #d4a853 !important;
+  text-shadow: none !important;
+}
+
+.rb-auth-v2 label {
+  color: #d4d4d8 !important;
+}
+
+.rb-auth-v2 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.rb-auth-v2 select,
+.rb-auth-v2 textarea {
+  background: #09090b !important;
+  border: 1px solid #35353b !important;
+  border-radius: 10px !important;
+  color: #f4f4f5 !important;
+  min-height: 46px;
+  font-size: 14px !important;
+  box-shadow: none !important;
+}
+
+.rb-auth-v2 input:focus,
+.rb-auth-v2 select:focus,
+.rb-auth-v2 textarea:focus {
+  border-color: #d4a853 !important;
+  outline: 2px solid #d4a85330;
+}
+
+.rb-auth-v2 button[type="submit"],
+.rb-auth-v2 .cl-login-button,
+.rb-auth-v2 .cl-reset-button,
+.rb-auth-v2 .cl-save,
+.rb-auth-v2 button.cl-register-button,
+.rb-auth-v2 .cl-button {
+  background: #d4a853 !important;
+  color: #111113 !important;
+  border: 1px solid #d4a853 !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  font-size: 14px !important;
+  min-height: 46px;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+.rb-auth-v2 button:disabled {
+  opacity: .5 !important;
+  cursor: not-allowed;
+}
+
+.rb-auth-v2 a:not(.cl-button) {
+  color: #d4a853 !important;
+}
+
+.rb-auth-v2 .cl-divider {
+  border-color: #29292f !important;
+}
+
+.rb-auth-v2 .cl-footer,
+.rb-auth-v2 .cl-bottom-brand {
+  color: #71717a !important;
+  font-size: 11px !important;
+}
+
+.rb-auth-v2 button:focus-visible,
+.rb-auth-v2 a:focus-visible {
+  outline: 2px solid #d4a853;
+  outline-offset: 4px;
+}
+
+@media (max-width: 600px) {
+  .rb-auth-v2 .cl-shell {
+    border-radius: 14px !important;
+  }
+
+  .rb-auth-v2 .cl-card,
+  .rb-auth-v2 .cl-hero {
+    padding: 22px 18px !important;
+  }
+
+  .rb-auth-v2 input {
+    font-size: 16px !important;
+  }
+}
+
+/* Preserve dark fields during browser autofill. */
+.rb-auth-v2 input:-webkit-autofill,
+.rb-auth-v2 input:-webkit-autofill:hover,
+.rb-auth-v2 input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #09090b inset !important;
+  -webkit-text-fill-color: #f4f4f5 !important;
+  caret-color: #f4f4f5;
+}
+
+.rb-auth-v2 input::placeholder {
+  color: #85858e !important;
+  opacity: 1;
+}

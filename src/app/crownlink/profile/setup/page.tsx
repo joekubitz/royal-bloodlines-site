@@ -1,5 +1,6 @@
 "use client";
 
+import "../../account-v2.css";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/app/supabase/client";
@@ -629,7 +630,7 @@ export default function CrownLinkProfileSetupPage() {
   }
 
   return (
-    <main className="cl-page">
+    <main className="cl-page rb-auth-v2">
       <div className="cl-glow cl-glow-one" />
       <div className="cl-glow cl-glow-two" />
 

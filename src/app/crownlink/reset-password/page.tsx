@@ -1,5 +1,6 @@
 "use client";
 
+import "../account-v2.css";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -170,7 +171,7 @@ export default function ResetPasswordPage() {
 
   return (
     <>
-      <main className="cl-page">
+      <main className="cl-page rb-auth-v2">
         <div className="cl-glow cl-glow-one" />
         <div className="cl-glow cl-glow-two" />
 

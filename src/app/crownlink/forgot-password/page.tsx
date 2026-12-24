@@ -1,5 +1,6 @@
 "use client";
 
+import "../account-v2.css";
 import Link from "next/link";
 import { useState } from "react";
 import { createClient } from "@/app/supabase/client";
@@ -47,7 +48,7 @@ export default function CrownLinkForgotPasswordPage() {
   }
 
   return (
-    <main className="cl-page">
+    <main className="cl-page rb-auth-v2">
       <div className="cl-red-glow cl-red-glow-one" />
       <div className="cl-red-glow cl-red-glow-two" />
       <div className="cl-orange-glow" />

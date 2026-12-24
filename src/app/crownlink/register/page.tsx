@@ -1,5 +1,6 @@
 "use client";
 
+import "../account-v2.css";
 import Link from "next/link";
 import { useState } from "react";
 import { createClient } from "@/app/supabase/client";
@@ -93,7 +94,7 @@ export default function CrownLinkRegisterPage() {
   }
 
   return (
-    <main className="cl-page">
+    <main className="cl-page rb-auth-v2">
       <div className="cl-register-container">
         <div className="cl-brand">
           <div className="cl-crown">♛</div>
