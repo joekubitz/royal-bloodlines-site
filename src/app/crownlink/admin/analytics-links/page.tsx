@@ -1,3 +1,4 @@
+import "../admin-services-v2.css";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 
@@ -9,7 +10,11 @@ import AnalyticsLinkActions from "./AnalyticsLinkActions";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export default async function AnalyticsLinksAdminPage() {
+export default async function AnalyticsLinksAdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
   const supabase = await createClient();
   const adminSupabase = createAdminClient();
 
@@ -103,140 +108,208 @@ export default async function AnalyticsLinksAdminPage() {
     })
   );
 
+  const params = await searchParams;
+  const query = (params.q ?? "").trim().toLowerCase();
+
+  const matchedCount = enrichedRequests.filter(
+    (request) => Boolean(request.backstage)
+  ).length;
+
+  const missingCount = enrichedRequests.length - matchedCount;
+
+  const filtered = enrichedRequests.filter((request) =>
+    [
+      request.requested_username,
+      request.requested_creator_record_id,
+      request.profile?.display_name,
+      request.profile?.tiktok_username,
+      request.backstage?.username,
+      request.backstage?.manager,
+    ].filter(Boolean).join(" ").toLowerCase().includes(query)
+  );
+
   return (
-    <main className="min-h-screen bg-black px-5 py-10 text-white">
-      <div className="mx-auto max-w-6xl">
-        <Link
-          href="/crownlink/admin"
-          className="inline-flex rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-gray-300 transition hover:bg-white/10 hover:text-white"
-        >
-          ← Back to Admin
+    <main className="rb-admin-services rb-link-center">
+      <header className="rb-link-header">
+        <div>
+          <span className="rb-link-eyebrow">ADMINISTRATION / ACCOUNT ACCESS</span>
+          <h1>Account Linking Center</h1>
+          <p>Review requests to connect creator accounts with TikTok Backstage analytics.</p>
+        </div>
+        <Link href="/bloodline-arena/admin" className="rb-link-button">
+          Admin Dashboard
         </Link>
+      </header>
 
-        <div className="mt-8">
-          <p className="text-xs font-bold uppercase tracking-[0.28em] text-orange-500">
-            Royals Bloodline
-          </p>
+      <div className="rb-link-metrics">
+        {[
+          {
+            label: "Pending requests",
+            value: enrichedRequests.length,
+            description: "Awaiting administrator review",
+          },
+          {
+            label: "Backstage record found",
+            value: matchedCount,
+            description: "Requests with available analytics records",
+          },
+          {
+            label: "Record unavailable",
+            value: missingCount,
+            description: "Requests without a matching record",
+          },
+        ].map((metric) => (
+          <div className="rb-link-metric" key={metric.label}>
+            <span>{metric.label}</span>
+            <strong>{metric.value.toLocaleString()}</strong>
+            <small>{metric.description}</small>
+          </div>
+        ))}
+      </div>
 
-          <h1 className="mt-2 text-4xl font-black">
-            Analytics Link Requests
-          </h1>
+      {error && (
+        <div className="rb-link-error" role="alert">
+          Account linking requests could not be loaded. Please refresh and try again.
+        </div>
+      )}
 
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-gray-400">
-            Review creator requests to connect their
-            Royals Battles account to their TikTok
-            Backstage analytics.
-          </p>
+      <section className="rb-link-panel">
+        <div className="rb-link-panel-heading">
+          <div>
+            <h2>Approval queue</h2>
+            <p>Compare creator accounts before approving or rejecting a request.</p>
+          </div>
+          <span className="rb-link-count">{filtered.length} pending</span>
         </div>
 
-        {enrichedRequests.length === 0 ? (
-          <div className="mt-8 rounded-3xl border border-white/10 bg-white/[0.03] p-8">
-            <h2 className="text-xl font-black">
-              No pending requests
-            </h2>
+        <form method="get" className="rb-link-search">
+          <input
+            name="q"
+            defaultValue={params.q ?? ""}
+            placeholder="Search creator, username, manager or creator ID..."
+            aria-label="Search account linking requests"
+          />
+          <button type="submit">Search</button>
+          <Link href="/bloodline-arena/admin/analytics-links">Reset</Link>
+        </form>
 
-            <p className="mt-2 text-sm text-gray-500">
-              There are currently no creator analytics
-              requests waiting for approval.
-            </p>
-          </div>
-        ) : (
-          <div className="mt-8 space-y-4">
-            {enrichedRequests.map((request) => (
-              <div
-                key={request.id}
-                className="rounded-3xl border border-white/10 bg-white/[0.03] p-6"
-              >
-                <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-400">
-                      Requested Profile
-                    </p>
+        <div className="rb-link-table-wrap">
+          <table className="rb-link-table">
+            <thead>
+              <tr>
+                <th>Creator account</th>
+                <th>Requested account</th>
+                <th>Manager</th>
+                <th>Record status</th>
+                <th>Review</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((request) => (
+                <tr key={request.id}>
+                  <td>
+                    <strong>{request.profile?.display_name || "Creator"}</strong>
+                    <small>
+                      {request.profile?.tiktok_username
+                        ? "@" + request.profile.tiktok_username
+                        : "Username not set"}
+                    </small>
+                  </td>
+                  <td>
+                    <details>
+                      <summary>@{request.requested_username}</summary>
+                      <div className="rb-link-details">
+                        <span>Backstage username</span>
+                        <strong>
+                          {request.backstage?.username
+                            ? "@" + request.backstage.username
+                            : "Not found"}
+                        </strong>
+                        <span>Creator ID</span>
+                        <strong>{request.requested_creator_record_id}</strong>
+                        <span>Diamonds</span>
+                        <strong>
+                          {request.backstage
+                            ? Number(request.backstage.diamonds ?? 0).toLocaleString()
+                            : "Unavailable"}
+                        </strong>
+                        <span>Requested</span>
+                        <strong>
+                          {new Date(request.created_at).toLocaleDateString("en-US")}
+                        </strong>
+                      </div>
+                    </details>
+                  </td>
+                  <td>{request.backstage?.manager || "Not listed"}</td>
+                  <td>
+                    <span className={
+                      "rb-link-status " +
+                      (request.backstage ? "is-found" : "is-missing")
+                    }>
+                      {request.backstage ? "Record found" : "Unavailable"}
+                    </span>
+                  </td>
+                  <td>
+                    <AnalyticsLinkActions requestId={request.id} />
+                  </td>
+                </tr>
+              ))}
 
-                    <h2 className="mt-2 text-2xl font-black">
-                      @{request.requested_username}
-                    </h2>
-
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                      <Info
-                        label="Account Display Name"
-                        value={
-                          request.profile?.display_name ||
-                          "Not set"
-                        }
-                      />
-
-                      <Info
-                        label="Account TikTok"
-                        value={
-                          request.profile?.tiktok_username
-                            ? `@${request.profile.tiktok_username}`
-                            : "Not set"
-                        }
-                      />
-
-                      <Info
-                        label="Backstage Username"
-                        value={
-                          request.backstage?.username
-                            ? `@${request.backstage.username}`
-                            : "Not found"
-                        }
-                      />
-
-                      <Info
-                        label="Manager"
-                        value={
-                          request.backstage?.manager ||
-                          "Not listed"
-                        }
-                      />
-
-                      <Info
-                        label="Diamonds"
-                        value={Number(
-                          request.backstage?.diamonds ?? 0
-                        ).toLocaleString()}
-                      />
-
-                      <Info
-                        label="Creator ID"
-                        value={
-                          request.requested_creator_record_id
-                        }
-                      />
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={5}>
+                    <div className="rb-link-empty">
+                      <div className="rb-link-empty-icon" aria-hidden="true">
+                        {error ? "!" : query ? "⌕" : "✓"}
+                      </div>
+                      <h3>
+                        {error
+                          ? "Requests unavailable"
+                          : query
+                            ? "No matching requests"
+                            : "You're all caught up"}
+                      </h3>
+                      <p>
+                        {error
+                          ? "Refresh the page to try again."
+                          : query
+                            ? "Try searching for a different creator or manager."
+                            : "There are no pending account linking requests requiring your attention."}
+                      </p>
                     </div>
-                  </div>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
 
-                  <AnalyticsLinkActions
-                    requestId={request.id}
-                  />
-                </div>
-              </div>
-            ))}
+        <footer className="rb-link-footer">
+          Oldest requests first · Expand a requested account to review its details.
+        </footer>
+      </section>
+
+      <section className="rb-link-guidance">
+        <span className="rb-link-eyebrow">REVIEW GUIDELINES</span>
+        <h2>Before approving a request</h2>
+        <div className="rb-link-guidance-grid">
+          <div>
+            <span>01</span>
+            <strong>Verify the creator</strong>
+            <p>Confirm the requesting account belongs to the correct creator.</p>
           </div>
-        )}
-      </div>
+          <div>
+            <span>02</span>
+            <strong>Compare Backstage records</strong>
+            <p>Check the username, manager and creator ID for accuracy.</p>
+          </div>
+          <div>
+            <span>03</span>
+            <strong>Review and decide</strong>
+            <p>Approve verified requests or reject incorrect account links.</p>
+          </div>
+        </div>
+      </section>
     </main>
-  );
-}
-
-function Info({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
-  return (
-    <div>
-      <p className="text-[10px] font-bold uppercase tracking-wider text-gray-600">
-        {label}
-      </p>
-
-      <p className="mt-1 break-all text-sm font-semibold text-gray-300">
-        {value}
-      </p>
-    </div>
   );
 }

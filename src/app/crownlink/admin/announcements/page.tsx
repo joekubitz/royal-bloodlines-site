@@ -1,3 +1,4 @@
+import "../admin-services-v2.css";
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/supabase/server";
 import { createAdminClient } from "@/app/supabase/admin";
@@ -201,7 +202,7 @@ export default async function AnnouncementsPage() {
     );
 
   return (
-    <main
+    <main className="rb-admin-services rb-as-announcements"
       style={{
         minHeight: "100vh",
         color: "#f7f1e8",
@@ -261,7 +262,7 @@ export default async function AnnouncementsPage() {
               letterSpacing: -1.5,
             }}
           >
-            Notification Center
+            Announcement Center
           </h1>
 
           <p
@@ -322,10 +323,19 @@ export default async function AnnouncementsPage() {
                 fontWeight: 950,
               }}
             >
-              Compose Notification
+              New announcement
             </h2>
 
            <NotificationComposer>
+              <div className="rb-announcement-editor">
+                <div className="rb-announcement-section-title">
+                  <span>01</span>
+                  <div>
+                    <h3>Compose message</h3>
+                    <p>Write the update your audience will receive.</p>
+                  </div>
+                </div>
+
               <label>
                 <span style={labelStyle}>
                   Title
@@ -336,7 +346,7 @@ export default async function AnnouncementsPage() {
                   required
                   maxLength={150}
                   style={inputStyle}
-                  placeholder="September Battle Update"
+                  placeholder="Enter an announcement title"
                 />
               </label>
 
@@ -359,7 +369,18 @@ export default async function AnnouncementsPage() {
                 />
               </label>
 
-              <label>
+
+              </div>
+
+              <div className="rb-announcement-delivery">
+                <div className="rb-announcement-section-title">
+                  <span>02</span>
+                  <div>
+                    <h3>Audience & delivery</h3>
+                    <p>Choose recipients and notification channels.</p>
+                  </div>
+                </div>
+<label>
                 <span style={labelStyle}>
                   Audience
                 </span>
@@ -539,7 +560,9 @@ export default async function AnnouncementsPage() {
                 </p>
               </div>
 
-            </NotificationComposer>
+
+              </div>
+</NotificationComposer>
           </section>
 
           {/* HISTORY */}

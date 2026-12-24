@@ -54,7 +54,7 @@ export default function NotificationComposer({
   return (
     <form
       ref={formRef}
-      style={{ display: "grid", gap: 16 }}
+      className="rb-announcement-form"
       onChange={(event) => {
         const data = new FormData(event.currentTarget);
 
@@ -162,7 +162,19 @@ export default function NotificationComposer({
           gap: 16,
         }}
       >
+
+      <div className="rb-announcement-fields">
         {children}
+      </div>
+
+      <div className="rb-announcement-review-heading">
+        <span>03</span>
+        <div>
+          <h3>Preview & delivery review</h3>
+          <p>Review your message and verify recipients before publishing.</p>
+        </div>
+      </div>
+
 
         <div style={{
           padding: 20,

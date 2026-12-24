@@ -233,6 +233,29 @@ export function getPlatformNavigation(
         : [],
     },
     { label: "Tools", items: operations },
+
+    {
+      label: "Administration Services",
+      items: access.isAdmin
+        ? [
+            {
+              label: "Announcements",
+              href: "/bloodline-arena/admin/announcements",
+              icon: "bell" as const,
+            },
+            {
+              label: "Activity Log",
+              href: "/bloodline-arena/admin/activity",
+              icon: "settings" as const,
+            },
+            {
+              label: "Account Linking",
+              href: "/bloodline-arena/admin/analytics-links",
+              icon: "users" as const,
+            },
+          ]
+        : [],
+    },
     { label: "Administration", items: administration },
     { label: "Account", items: account },
   ].filter((group) => group.items.length > 0);

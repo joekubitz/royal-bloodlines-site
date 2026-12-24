@@ -1,3 +1,4 @@
+import "../admin-services-v2.css";
 import { redirect } from "next/navigation";
 import { createClient } from "@/app/supabase/server";
 
@@ -22,7 +23,11 @@ function getSourceBadge(source: string) {
   }
 }
 
-export default async function ActivityLogPage() {
+export default async function ActivityLogPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; source?: string }>;
+}) {
   const supabase = await createClient();
 
   const {
@@ -62,175 +67,199 @@ export default async function ActivityLogPage() {
     );
   }
 
+  const params = await searchParams;
+  const query = (params.q ?? "").trim().toLowerCase();
+  const source = ["ai", "system", "other"].includes(params.source ?? "")
+    ? params.source
+    : "all";
+
+  const records = activities ?? [];
+  const aiCount = records.filter((a) => a.source === "ai").length;
+  const systemCount = records.filter((a) => a.source === "system").length;
+  const otherCount = records.length - aiCount - systemCount;
+
+  const filters = [
+    { value: "all", label: "All activity", count: records.length },
+    { value: "ai", label: "AI actions", count: aiCount },
+    { value: "system", label: "System", count: systemCount },
+    { value: "other", label: "Other", count: otherCount },
+  ];
+
+  const filtered = records.filter((activity) => {
+    const sourceMatches =
+      source === "all" ||
+      activity.source === source ||
+      (source === "other" &&
+        !["ai", "system"].includes(activity.source));
+
+    const searchable = [
+      activity.action_label,
+      activity.description,
+      activity.actor_name,
+      activity.actor_role,
+      activity.target_name,
+      activity.target_type,
+      activity.area,
+      activity.source,
+    ].filter(Boolean).join(" ").toLowerCase();
+
+    return sourceMatches && searchable.includes(query);
+  });
+
+  function filterHref(value: string) {
+    const next = new URLSearchParams();
+    if (value !== "all") next.set("source", value);
+    if (params.q) next.set("q", params.q);
+    const suffix = next.toString();
+    return "/bloodline-arena/admin/activity" +
+      (suffix ? "?" + suffix : "");
+  }
+
   return (
-    <main className="min-h-screen bg-black text-white">
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-orange-400">
-            Royals Battles Administration
-          </p>
-
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Activity Log
-          </h1>
-
-          <p className="mt-3 max-w-3xl text-sm leading-6 text-zinc-400">
-            Review important administrative,
-            system, and AI actions across
-            Royals Battles.
-          </p>
+    <main className="rb-admin-services rb-audit-center">
+      <header className="rb-audit-header">
+        <div>
+          <span className="rb-audit-eyebrow">ADMINISTRATION / AUDIT</span>
+          <h1>Activity Log</h1>
+          <p>Monitor administrative, automated and system activity.</p>
         </div>
+        <a className="rb-audit-button" href={filterHref(source ?? "all")}>
+          Refresh log
+        </a>
+      </header>
 
-        <div className="mb-6 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-white/10 bg-zinc-950 p-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
-              Loaded Activity
-            </p>
-
-            <p className="mt-2 text-3xl font-bold">
-              {activities?.length ?? 0}
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-white/10 bg-zinc-950 p-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
-              AI Actions
-            </p>
-
-            <p className="mt-2 text-3xl font-bold">
-              {activities?.filter(
-                (activity) =>
-                  activity.source === "ai"
-              ).length ?? 0}
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-white/10 bg-zinc-950 p-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
-              System Actions
-            </p>
-
-            <p className="mt-2 text-3xl font-bold">
-              {activities?.filter(
-                (activity) =>
-                  activity.source === "system"
-              ).length ?? 0}
-            </p>
-          </div>
-        </div>
-
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-zinc-950">
-          <div className="border-b border-white/10 px-5 py-4">
-            <h2 className="font-semibold">
-              Recent Activity
-            </h2>
-
-            <p className="mt-1 text-sm text-zinc-500">
-              Newest activity appears first.
-            </p>
-          </div>
-
-          {!activities ||
-          activities.length === 0 ? (
-            <div className="px-6 py-16 text-center">
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-orange-500/20 bg-orange-500/10 text-xl">
-                ◷
-              </div>
-
-              <h3 className="font-semibold">
-                No activity yet
-              </h3>
-
-              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-500">
-                Once we connect actions around
-                Royals Battles, analytics,
-                support, announcements, and RB
-                AI, they will appear here.
-              </p>
-            </div>
-          ) : (
-            <div className="divide-y divide-white/5">
-              {activities.map((activity) => (
-                <div
-                  key={activity.id}
-                  className="px-5 py-5 transition hover:bg-white/[0.02]"
-                >
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-semibold text-white">
-                          {activity.action_label}
-                        </h3>
-
-                        <span
-                          className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${getSourceBadge(
-                            activity.source
-                          )}`}
-                        >
-                          {activity.source}
-                        </span>
-
-                        <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] font-medium text-zinc-400">
-                          {activity.area}
-                        </span>
-                      </div>
-
-                      {activity.description && (
-                        <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-400">
-                          {activity.description}
-                        </p>
-                      )}
-
-                      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-zinc-500">
-                        <span>
-                          By{" "}
-                          <span className="font-medium text-zinc-300">
-                            {activity.actor_name ||
-                              "System"}
-                          </span>
-                        </span>
-
-                        {activity.actor_role && (
-                          <span>
-                            Role:{" "}
-                            <span className="text-zinc-300">
-                              {activity.actor_role}
-                            </span>
-                          </span>
-                        )}
-
-                        {activity.target_name && (
-                          <span>
-                            Target:{" "}
-                            <span className="text-zinc-300">
-                              {activity.target_name}
-                            </span>
-                          </span>
-                        )}
-
-                        {activity.target_type && (
-                          <span>
-                            Type:{" "}
-                            <span className="text-zinc-300">
-                              {activity.target_type}
-                            </span>
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="shrink-0 text-xs text-zinc-500 sm:text-right">
-                      {formatDate(
-                        activity.created_at
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+      <div className="rb-audit-metrics">
+        {filters.map((item) => (
+          <a
+            key={item.value}
+            href={filterHref(item.value)}
+            className={"rb-audit-metric " +
+              (source === item.value ? "is-selected" : "")}
+          >
+            <span>{item.label}</span>
+            <strong>{item.count.toLocaleString()}</strong>
+            <small>View records</small>
+          </a>
+        ))}
       </div>
+
+      {error && (
+        <div className="rb-audit-error" role="alert">
+          Activity records could not be loaded. Please refresh and try again.
+        </div>
+      )}
+
+      <section className="rb-audit-panel">
+        <div className="rb-audit-panel-heading">
+          <div>
+            <h2>Activity records</h2>
+            <p>Review the latest 250 available audit records.</p>
+          </div>
+          <span className="rb-audit-count">
+            {filtered.length} of {records.length} loaded
+          </span>
+        </div>
+
+        <div className="rb-audit-tabs">
+          {filters.map((item) => (
+            <a
+              key={item.value}
+              href={filterHref(item.value)}
+              aria-current={source === item.value ? "page" : undefined}
+              className={source === item.value ? "is-active" : ""}
+            >
+              {item.label}
+              <span>{item.count}</span>
+            </a>
+          ))}
+        </div>
+
+        <form className="rb-audit-search" method="get">
+          {source !== "all" && (
+            <input type="hidden" name="source" value={source} />
+          )}
+          <input
+            name="q"
+            aria-label="Search activity records"
+            defaultValue={params.q ?? ""}
+            placeholder="Search actions, actors, targets or descriptions..."
+          />
+          <button type="submit">Search</button>
+          <a href="/bloodline-arena/admin/activity">Reset</a>
+        </form>
+
+        <div className="rb-audit-table-wrap">
+          <table className="rb-audit-table">
+            <thead>
+              <tr>
+                <th>Action</th>
+                <th>Source</th>
+                <th>Area</th>
+                <th>Actor</th>
+                <th>Date & time</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((activity) => (
+                <tr key={activity.id}>
+                  <td>
+                    <details>
+                      <summary>{activity.action_label}</summary>
+                      <div className="rb-audit-details">
+                        {activity.description && <p>{activity.description}</p>}
+                        {activity.actor_role && <p>Role: {activity.actor_role}</p>}
+                        {activity.target_name && <p>Target: {activity.target_name}</p>}
+                        {activity.target_type && <p>Type: {activity.target_type}</p>}
+                      </div>
+                    </details>
+                  </td>
+                  <td>
+                    <span className={"rb-audit-source " + getSourceBadge(activity.source)}>
+                      {activity.source}
+                    </span>
+                  </td>
+                  <td>{activity.area}</td>
+                  <td>{activity.actor_name || "System"}</td>
+                  <td>{formatDate(activity.created_at)}</td>
+                </tr>
+              ))}
+
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={5}>
+                    <div className="rb-audit-empty">
+                      <div className="rb-audit-empty-icon" aria-hidden="true">◷</div>
+                      <h3>
+                        {error
+                          ? "Activity unavailable"
+                          : records.length
+                            ? "No matching activity"
+                            : "No activity recorded"}
+                      </h3>
+                      <p>
+                        {error
+                          ? "Refresh the page to try again."
+                          : records.length
+                            ? "Try a different search or source filter."
+                            : "Recorded administrative, system and AI actions will appear here."}
+                      </p>
+                      {records.length > 0 && (
+                        <a href="/bloodline-arena/admin/activity">
+                          Clear filters
+                        </a>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <footer className="rb-audit-footer">
+          Newest records first · Select an action to view its details
+        </footer>
+      </section>
     </main>
   );
 }
