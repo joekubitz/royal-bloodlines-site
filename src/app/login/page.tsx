@@ -106,6 +106,18 @@ export default function LoginPage() {
         CREATORS GO DIRECTLY
         TO BLOODLINE ARENA
       */
+      const sharedEvent = new URLSearchParams(
+        window.location.search
+      ).get("event");
+
+      if (sharedEvent && hasActiveRole) {
+        router.push(
+          `/bloodline-arena/events?event=${encodeURIComponent(sharedEvent)}`
+        );
+        router.refresh();
+        return;
+      }
+
       if (
         userRole?.role === "creator" &&
         userRole?.status === "active"

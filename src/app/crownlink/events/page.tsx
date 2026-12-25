@@ -11,7 +11,14 @@ import {
   getEasternToday,
 } from "@/app/lib/crownlink/time";
 
-export default async function CrownLinkEventsPage() {
+export default async function CrownLinkEventsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ event?: string }>;
+}) {
+  const params = await searchParams;
+  const selectedEvent =
+    typeof params.event === "string" ? params.event : null;
   const supabase = await createClient();
 
   const {
@@ -19,6 +26,9 @@ export default async function CrownLinkEventsPage() {
   } = await supabase.auth.getUser();
 
   if (!user) {
+    if (selectedEvent) {
+      redirect(`/login?event=${encodeURIComponent(selectedEvent)}`);
+    }
     redirect("/bloodline-arena/login");
   }
 
@@ -56,7 +66,7 @@ export default async function CrownLinkEventsPage() {
    * how far apart each battle begins.
    */
   const {
-    data: events,
+    data: allEvents,
     error: eventsError,
   } = await adminSupabase
     .from("crownlink_events")
@@ -78,6 +88,10 @@ export default async function CrownLinkEventsPage() {
     .order("event_time", {
       ascending: true,
     });
+
+  const events = selectedEvent
+    ? (allEvents ?? []).filter(event => event.id === selectedEvent)
+    : allEvents;
 
   if (eventsError) {
     console.error(
@@ -213,7 +227,7 @@ export default async function CrownLinkEventsPage() {
         <header className="rb-member-heading">
           <div>
             <p className="rb-member-eyebrow">BLOODLINE ARENA</p>
-            <h1>Upcoming Events</h1>
+            <h1>{selectedEvent ? "Event Registration" : "Upcoming Events"}</h1>
             <p className="rb-member-description">
               Explore competitions, register for events and manage your availability.
             </p>
@@ -226,6 +240,16 @@ export default async function CrownLinkEventsPage() {
           </Link>
         </header>
 
+        {selectedEvent && (
+          <div style={{ marginBottom: 20 }}>
+            <Link
+              href="/bloodline-arena/events"
+              className="rb-member-button"
+            >
+              View All Upcoming Events
+            </Link>
+          </div>
+        )}
         <div className="rb-member-stats">
           <div>
             <span>Upcoming events</span>
@@ -265,8 +289,9 @@ export default async function CrownLinkEventsPage() {
                 "rgba(255,255,255,0.5)",
             }}
           >
-            No upcoming Bloodline Arena events
-            right now.
+            {selectedEvent
+              ? "This event is no longer available or could not be found."
+              : "No upcoming Bloodline Arena events right now."}
           </div>
         ) : (
           <div

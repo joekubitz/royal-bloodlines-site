@@ -10,6 +10,7 @@ import RemoveEventDateButton from "./RemoveEventDateButton";
 import RemoveSignupButton from "./RemoveSignupButton";
 import DeleteEventButton from "./DeleteEventButton";
 import ArchiveEventButton from "./ArchiveEventButton";
+import ShareEvent from "./ShareEvent";
 
 export default async function CrownLinkEventsAdminPage() {
   const supabase = await createClient();
@@ -684,6 +685,12 @@ export default async function CrownLinkEventsAdminPage() {
                           "1px solid rgba(201,151,50,0.08)",
                       }}
                     >
+                      <ShareEvent
+                        eventId={event.id}
+                        eventName={event.name}
+                        eventDate={formatDate(event.event_date)}
+                        eventTime={formatTime(event.event_time)}
+                      />
                       <ArchiveEventButton
                         eventId={event.id}
                         eventName={event.name}
